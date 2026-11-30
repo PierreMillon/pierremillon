@@ -38,6 +38,25 @@ en faire une règle générale.
 Et quand un vol monte, son sommet tombe en moyenne à **37 % du
 parcours** : la descente est bien plus longue que la montée.
 
+### Les détenteurs de records sont les mêmes dans les deux règles
+
+Les deux palmarès ont été recalculés séparément, de bout en bout,
+jusqu'à 10⁸ : **59 détenteurs de durée et 40 d'altitude de chaque côté,
+listes identiques, même ordre d'apparition.** Pas un nombre d'écart.
+Seules les valeurs changent — rapport 2 sur les sommets (1 pour les tout
+premiers, qui ne montent pas), et pour la durée un écart égal au nombre
+de pas impairs : n = 63 728 127 fait 592 pas en compressé et 949 en
+classique, soit 357 pas impairs.
+
+La coïncidence sur la durée **n'allait pas de soi** : classique =
+compressé + nombre de pas impairs, et cette addition n'est pas monotone.
+Rien n'interdisait a priori qu'un nombre batte le record dans une
+écriture et pas dans l'autre. C'est donc un constat vérifié jusqu'à 10⁸,
+pas une démonstration.
+
+Conséquence pratique : le tableau des Records vaut quelle que soit la
+règle choisie dans le jeu.
+
 Repères vérifiés dans le navigateur :
 
 | n | règle | pas | sommet |
