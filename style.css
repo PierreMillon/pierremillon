@@ -130,3 +130,126 @@ main {
   letter-spacing: 0.2em;
   color: var(--accent);
 }
+
+/* Chapitre « Contrôle continu décembre » : menu déroulant en haut de page */
+.cc {
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.cc summary {
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cc summary::-webkit-details-marker {
+  display: none;
+}
+
+.cc-main > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 1.1rem;
+  padding: 1.15rem 0.25rem;
+}
+
+.cc-main > summary .index {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--accent);
+  min-width: 1.4rem;
+}
+
+.cc-main > summary .name {
+  flex: 1;
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: letter-spacing 0.3s ease, color 0.3s ease;
+}
+
+.cc-main > summary:hover .name,
+.cc-main > summary:focus-visible .name {
+  letter-spacing: 0.2em;
+  color: var(--accent);
+}
+
+.chev {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 1px solid var(--ink-soft);
+  border-bottom: 1px solid var(--ink-soft);
+  transform: rotate(45deg);
+  transition: transform 0.25s ease;
+  align-self: center;
+  margin-right: 0.3rem;
+}
+
+.cc-main[open] > summary .chev {
+  transform: rotate(-135deg);
+}
+
+.cc-body {
+  padding: 0 0 0.6rem 2.5rem;
+}
+
+.cc-sub {
+  border-top: 1px solid var(--hairline);
+}
+
+.cc-sub > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 0.25rem;
+}
+
+.cc-sub .sname {
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cc-sub .date {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.cc-links {
+  padding: 0 0.25rem 1rem;
+}
+
+.cc-links a {
+  display: block;
+  padding: 0.7rem 0;
+  border-top: 1px dotted var(--hairline);
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.cc-links a:first-child {
+  border-top: 0;
+}
+
+.cc-links a:hover,
+.cc-links a:focus-visible {
+  color: var(--accent);
+}
+
+.cc-links .vide {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
