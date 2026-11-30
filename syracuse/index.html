@@ -126,6 +126,7 @@
     <span><b id="nOut">27</b></span>
     <span><span data-t="steps">Pas</span> <b id="stepOut">0</b></span>
     <span><span data-t="peak">Sommet</span> <b id="peakOut">0</b></span>
+    <span id="zoomOut" hidden><b></b></span>
     <span class="ver"><button id="verBtn">v1</button></span>
   </div>
   <div class="hint" id="hint" data-t="hint">Glisse sur le graphique pour changer de nombre</div>
@@ -148,6 +149,7 @@
   <div class="row">
     <button id="ruleBtn" style="flex:1 1 auto">(3n+1)/2</button>
     <button id="scaleBtn" style="flex:1 1 auto" data-t="linear">Linéaire</button>
+    <button id="zoomBtn" style="flex:0 0 auto" aria-pressed="false" aria-label="Zoom">⤢</button>
   </div>
 </div>
 
@@ -196,6 +198,9 @@
   var RECORDS = {"limite":100000000,"secondes":5.8,"duree":[{"n":2,"v":1},{"n":3,"v":5},{"n":6,"v":6},{"n":7,"v":11},{"n":9,"v":13},{"n":18,"v":14},{"n":25,"v":16},{"n":27,"v":70},{"n":54,"v":71},{"n":73,"v":73},{"n":97,"v":75},{"n":129,"v":77},{"n":171,"v":79},{"n":231,"v":81},{"n":313,"v":83},{"n":327,"v":91},{"n":649,"v":92},{"n":703,"v":108},{"n":871,"v":113},{"n":1161,"v":115},{"n":2223,"v":116},{"n":2463,"v":132},{"n":2919,"v":137},{"n":3711,"v":150},{"n":6171,"v":165},{"n":10971,"v":169},{"n":13255,"v":174},{"n":17647,"v":176},{"n":23529,"v":178},{"n":26623,"v":194},{"n":34239,"v":196},{"n":35655,"v":204},{"n":52527,"v":214},{"n":77031,"v":221},{"n":106239,"v":223},{"n":142587,"v":236},{"n":156159,"v":241},{"n":216367,"v":243},{"n":230631,"v":278},{"n":410011,"v":282},{"n":511935,"v":295},{"n":626331,"v":319},{"n":837799,"v":329},{"n":1117065,"v":331},{"n":1501353,"v":333},{"n":1723519,"v":349},{"n":2298025,"v":351},{"n":3064033,"v":353},{"n":3542887,"v":366},{"n":3732423,"v":374},{"n":5649499,"v":384},{"n":6649279,"v":416},{"n":8400511,"v":429},{"n":11200681,"v":431},{"n":14934241,"v":433},{"n":15733191,"v":441},{"n":31466382,"v":442},{"n":36791535,"v":466},{"n":63728127,"v":592}],"altitude":[{"n":2,"v":2},{"n":3,"v":8},{"n":7,"v":26},{"n":15,"v":80},{"n":27,"v":4616},{"n":255,"v":6560},{"n":447,"v":19682},{"n":639,"v":20762},{"n":703,"v":125252},{"n":1819,"v":638468},{"n":4255,"v":3405068},{"n":4591,"v":4076810},{"n":9663,"v":13557212},{"n":20895,"v":25071632},{"n":26623,"v":53179010},{"n":31911,"v":60506432},{"n":60975,"v":296639576},{"n":77671,"v":785412368},{"n":113383,"v":1241055674},{"n":138367,"v":1399161680},{"n":159487,"v":8601188876},{"n":270271,"v":12324038948},{"n":665215,"v":26241642656},{"n":704511,"v":28495741760},{"n":1042431,"v":45119577824},{"n":1212415,"v":69823368404},{"n":1441407,"v":75814787186},{"n":1875711,"v":77952174848},{"n":1988859,"v":78457189112},{"n":2643183,"v":95229909242},{"n":2684647,"v":176308906472},{"n":3041127,"v":311358950810},{"n":3873535,"v":429277584788},{"n":4637979,"v":659401147466},{"n":5656191,"v":1206246808304},{"n":6416623,"v":2399998472684},{"n":6631675,"v":30171305459816},{"n":19638399,"v":153148462601876},{"n":38595583,"v":237318849425546},{"n":80049391,"v":1092571914585050}]};
 
   var VERSIONS = [
+    { v: "v2",
+      fr: "Une loupe, au bouton ⤢. Allumée, le glissé ne change plus de nombre : il promène la vue, et on agrandit à deux doigts, à la double-touche ou à la molette — toujours autour de l'endroit visé, qui reste sous le doigt. Les graduations suivent la fenêtre regardée au lieu du vol entier. Éteinte, le glissé revient au balayage des nombres et la vue d'ensemble est rétablie. Une double-touche au grossissement maximal ramène aussi à la vue d'ensemble, pour pouvoir ressortir sans le bouton.",
+      en: "A magnifier, on the ⤢ button. Switched on, dragging no longer changes the number: it moves the view around, and you zoom with two fingers, a double-tap or the wheel — always around the spot you aimed at, which stays under your finger. The tick marks follow the window you are looking at rather than the whole flight. Switched off, dragging goes back to sweeping through numbers and the full view is restored. A double-tap at maximum magnification also returns to the full view, so you can get out without the button." },
     { v: "v1",
       fr: "Premier jet : on suit un nombre pas à pas jusqu'à 1. Règle compressée (3n+1)/2 par défaut, règle classique 3n+1 au choix. Le graphique se recadre tout seul sur les deux axes, le nombre se change au curseur ou en glissant sur la courbe, et l'échelle passe du linéaire au logarithmique. Les records de durée et d'altitude ont été calculés hors ligne.",
       en: "First pass: follow a number step by step down to 1. Compressed rule (3n+1)/2 by default, classic 3n+1 on demand. The graph rescales itself on both axes, the number changes with the slider or by dragging across the curve, and the scale switches between linear and logarithmic. The duration and altitude records were computed offline." }
@@ -206,8 +211,9 @@
       back: "← Portfolio", hist: "Historique", close: "Fermer",
       rec: "⊞ Records", best: "★ Record", rand: "⟳ Hasard",
       steps: "Pas", peak: "Sommet", nLbl: "n",
-      linear: "Linéaire", log: "Log",
+      linear: "Linéaire", log: "Log", zoom: "Loupe",
       hint: "Glisse sur le graphique pour changer de nombre",
+      hintZoom: "Loupe : glisse pour te promener, double-touche ou deux doigts pour agrandir",
       hintZero: "0 se renvoie à lui-même : la suite ne part jamais",
       thN: "n", thSteps: "pas", thPeak: "sommet atteint",
       recDur: "Records de durée", recAlt: "Records d'altitude",
@@ -219,8 +225,9 @@
       back: "← Portfolio", hist: "History", close: "Close",
       rec: "⊞ Records", best: "★ Record", rand: "⟳ Random",
       steps: "Steps", peak: "Peak", nLbl: "n",
-      linear: "Linear", log: "Log",
+      linear: "Linear", log: "Log", zoom: "Magnifier",
       hint: "Drag across the graph to change the number",
+      hintZoom: "Magnifier: drag to move around, double-tap or two fingers to zoom in",
       hintZero: "0 maps to itself: the sequence never starts",
       thN: "n", thSteps: "steps", thPeak: "peak reached",
       recDur: "Duration records", recAlt: "Altitude records",
@@ -238,6 +245,13 @@
   var n = 27;
   var compresse = true;        // (3n+1)/2 plutôt que 3n+1
   var log = false;
+  // La loupe. z = 1 montre tout le vol ; au-delà, (cx, cy) dit quel point
+  // du dessin reste au centre. Les coordonnées sont normalisées entre 0
+  // et 1, donc le cadrage automatique continue de travailler dessous :
+  // zoomer ne fige pas l'échelle, il découpe dedans.
+  var zoomOn = false;
+  var vue = { z: 1, cx: 0.5, cy: 0.5 };
+  var ZMAX = 64;
   var lang = store.get("lang") === "en" ? "en" : "fr";
   var suite = [];
 
@@ -292,7 +306,12 @@
   function dessine() {
     ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
     ctx.lineJoin = "round"; ctx.lineCap = "round";
-    var gauche = 44, droite = 10, haut = 26, bas = 34;   // de quoi loger les graduations SOUS la courbe, au-dessus de l'indice
+    // La marge du bas se mesure : l'indice passe sur deux lignes selon la
+    // langue et la largeur, et les graduations ne doivent jamais tomber
+    // dessus.
+    var indice = document.getElementById("hint");
+    var gauche = 44, droite = 10, haut = 26;
+    var bas = 16 + (indice ? indice.offsetHeight : 14);
     var x0 = gauche, x1 = W - droite, y0 = haut, y1 = H - bas;
     if (x1 <= x0 || y1 <= y0) return;
 
@@ -314,34 +333,44 @@
     var hautVal = log ? Math.log(vmax) : vmax;
     cadre = { x0: x0, x1: x1, y0: y0, y1: y1, vmax: vmax, L: L };
 
-    var px = function (k) { return x0 + (x1 - x0) * (L ? k / L : 0.5); };
-    var py = function (v) {
-      var t = log ? (Math.log(Math.max(1, v)) / Math.max(1e-9, hautVal)) : v / vmax;
-      return y1 - (y1 - y0) * t;
+    // position d'un point dans le dessin complet, entre 0 et 1
+    var ux = function (k) { return L ? k / L : 0.5; };
+    var uy = function (v) {
+      return log ? (Math.log(Math.max(1, v)) / Math.max(1e-9, hautVal)) : v / vmax;
     };
+    // puis la loupe : on recentre sur (cx, cy) et on écarte de z
+    var px = function (k) { return x0 + (x1 - x0) * ((ux(k) - vue.cx) * vue.z + 0.5); };
+    var py = function (v) { return y1 - (y1 - y0) * ((uy(v) - vue.cy) * vue.z + 0.5); };
 
     // --- graduations : quatre repères en ordonnée, bornes en abscisse ---
     ctx.font = "9.5px ui-monospace, monospace";
     ctx.strokeStyle = "rgba(" + GREEN + ",0.12)";
     ctx.fillStyle = "rgba(" + GREEN + ",0.45)";
     ctx.lineWidth = 1;
+    // Les graduations suivent la fenêtre visible, pas le vol entier :
+    // zoomé, on veut lire les valeurs de l'endroit regardé.
+    var marge = 0.5 / vue.z;
+    var tBas = vue.cy - marge, tHaut = vue.cy + marge;
+    var uGauche = vue.cx - marge, uDroite = vue.cx + marge;
     ctx.textAlign = "right";
     for (i = 0; i <= 4; i++) {
-      var t = i / 4;
+      var t = tBas + (tHaut - tBas) * (i / 4);
       var val = log ? Math.exp(hautVal * t) : vmax * t;
-      var y = y1 - (y1 - y0) * t;
+      var y = y1 - (y1 - y0) * (i / 4);
       ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
-      ctx.fillText(court(val), x0 - 5, y + 3);
+      ctx.fillText(court(Math.max(0, val)), x0 - 5, y + 3);
     }
     ctx.textAlign = "left";
-    ctx.fillText("0", x0, y1 + 13);
+    ctx.fillText(String(Math.max(0, Math.round(uGauche * L))), x0, y1 + 13);
     ctx.textAlign = "right";
-    ctx.fillText(String(L), x1, y1 + 13);
+    ctx.fillText(String(Math.min(L, Math.round(uDroite * L))), x1, y1 + 13);
     ctx.textAlign = "center";
     ctx.fillText(lang === "fr" ? "pas" : "steps", (x0 + x1) / 2, y1 + 13);
     ctx.textAlign = "left";
 
-    // --- la courbe ---
+    // --- la courbe, découpée au cadre : zoomée, elle sort largement ---
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip();
     ctx.strokeStyle = "rgba(" + GREEN + ",0.85)";
     ctx.lineWidth = 1.3;
     ctx.beginPath();
@@ -352,7 +381,7 @@
     ctx.stroke();
 
     // --- les points, tant qu'ils ne se touchent pas ---
-    var ecart = (x1 - x0) / Math.max(1, L);
+    var ecart = (x1 - x0) * vue.z / Math.max(1, L);
     if (ecart >= 4) {
       ctx.fillStyle = "#000";
       ctx.strokeStyle = "rgba(" + GREEN + ",0.9)";
@@ -372,6 +401,30 @@
     ctx.setLineDash([]);
     ctx.fillStyle = "rgba(" + GREEN + ",0.9)";
     ctx.beginPath(); ctx.arc(px(k), py(vmax), 2.8, 0, 6.2832); ctx.fill();
+    ctx.restore();
+
+  }
+
+  // --------------------------------------------------------------- loupe
+  function borneVue() {
+    vue.z = Math.max(1, Math.min(ZMAX, vue.z));
+    var m = 0.5 / vue.z;
+    vue.cx = Math.max(m, Math.min(1 - m, vue.cx));
+    vue.cy = Math.max(m, Math.min(1 - m, vue.cy));
+  }
+  function resetVue() { vue.z = 1; vue.cx = 0.5; vue.cy = 0.5; }
+  // Agrandir autour d'un point de l'écran : ce point doit rester où il
+  // est, sinon on perd ce qu'on visait au moment même où on l'agrandit.
+  function zoomVers(sx, sy, facteur) {
+    var lx = cadre.x1 - cadre.x0, ly = cadre.y1 - cadre.y0;
+    if (lx <= 0 || ly <= 0) return;
+    var dx = (sx - (cadre.x0 + cadre.x1) / 2) / lx;
+    var dy = (sy - (cadre.y0 + cadre.y1) / 2) / ly;
+    var uu = vue.cx + dx / vue.z, tt = vue.cy - dy / vue.z;
+    vue.z = Math.max(1, Math.min(ZMAX, vue.z * facteur));
+    vue.cx = uu - dx / vue.z;
+    vue.cy = tt + dy / vue.z;
+    borneVue();
   }
 
   // --------------------------------------------------------- interface
@@ -385,13 +438,23 @@
     document.getElementById("nOut").textContent = "n = " + n;
     var L = suite.length - 1, vmax = 1;
     for (var i = 0; i < suite.length; i++) if (suite[i] > vmax) vmax = suite[i];
+    var zo = document.getElementById("zoomOut");
+    zo.hidden = vue.z <= 1.01;
+    zo.firstChild.textContent = "×" + (vue.z < 10 ? vue.z.toFixed(1) : String(Math.round(vue.z)));
     document.getElementById("stepOut").textContent = n < 1 ? "—" : String(L);
     document.getElementById("peakOut").textContent = n < 1 ? "—" : fmt(vmax);
+    var zb = document.getElementById("zoomBtn");
+    zb.setAttribute("aria-pressed", zoomOn ? "true" : "false");
+    zb.setAttribute("aria-label", TXT[lang].zoom);
+    // En loupe, le navigateur ne doit plus rien intercepter : les gestes
+    // à deux doigts sont gérés à la main.
+    cv.style.touchAction = zoomOn ? "none" : "manipulation";
     ruleBtn.textContent = compresse ? "(3n+1)/2" : "3n+1";
     scaleBtn.textContent = TXT[lang][log ? "log" : "linear"];
     scaleBtn.setAttribute("aria-pressed", log ? "true" : "false");
     document.getElementById("verBtn").textContent = VERSIONS[0].v;
-    document.getElementById("hint").textContent = n < 1 ? TXT[lang].hintZero : TXT[lang].hint;
+    document.getElementById("hint").textContent =
+      n < 1 ? TXT[lang].hintZero : (zoomOn ? TXT[lang].hintZoom : TXT[lang].hint);
   }
   function rafraichis() { majSuite(); syncUI(); dessine(); }
 
@@ -401,20 +464,104 @@
     n = v; rafraichis();
   }
 
-  // Glisser sur le graphique balaie les nombres : on découvre la forme
-  // des vols en passant de l'un à l'autre, sans viser un curseur.
-  var pointe = null;
+  // Le doigt fait deux choses selon le bouton ⤢ :
+  //   loupe éteinte — glisser balaie les nombres, on découvre la forme
+  //     des vols en passant de l'un à l'autre sans viser le curseur ;
+  //   loupe allumée — glisser déplace la vue, deux doigts l'agrandissent,
+  //     et une double-touche agrandit autour de l'endroit touché.
+  // Les deux ne peuvent pas cohabiter : un même glissé ne peut pas à la
+  // fois changer de nombre et se promener dans le dessin.
+  var doigts = new Map();      // pointeurs posés en ce moment
+  var geste = null;            // ce qu'on est en train de faire
+  var derniereTouche = { t: 0, x: 0, y: 0 };
+
+  function local(e) {
+    var r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function ecart() {
+    var v = Array.from(doigts.values());
+    var dx = v[0].x - v[1].x, dy = v[0].y - v[1].y;
+    return { d: Math.hypot(dx, dy), mx: (v[0].x + v[1].x) / 2, my: (v[0].y + v[1].y) / 2 };
+  }
+
   cv.addEventListener("pointerdown", function (e) {
     cv.setPointerCapture(e.pointerId);
-    pointe = { x: e.clientX, n: n };
+    doigts.set(e.pointerId, local(e));
+    if (doigts.size === 2 && zoomOn) {
+      var p = ecart();
+      geste = { type: "pince", d0: p.d, z0: vue.z, mx: p.mx, my: p.my, bouge: true };
+    } else if (doigts.size === 1) {
+      var q = local(e);
+      geste = { type: zoomOn ? "deplace" : "nombre",
+                x: q.x, y: q.y, n0: n, cx0: vue.cx, cy0: vue.cy, bouge: false };
+    }
   });
+
   cv.addEventListener("pointermove", function (e) {
-    if (!pointe) return;
-    setN(pointe.n + Math.round((e.clientX - pointe.x) / 6));
+    if (!doigts.has(e.pointerId)) return;
+    doigts.set(e.pointerId, local(e));
+    if (!geste) return;
+    if (geste.type === "pince") {
+      if (doigts.size < 2) return;
+      var p = ecart();
+      if (geste.d0 > 8) {
+        var cible = Math.max(1, Math.min(ZMAX, geste.z0 * (p.d / geste.d0)));
+        zoomVers(p.mx, p.my, cible / vue.z);
+        syncUI(); dessine();
+      }
+      return;
+    }
+    var q = local(e);
+    var dx = q.x - geste.x, dy = q.y - geste.y;
+    if (!geste.bouge && Math.abs(dx) + Math.abs(dy) > 6) geste.bouge = true;
+    if (geste.type === "nombre") {
+      setN(geste.n0 + Math.round(dx / 6));
+    } else if (geste.bouge) {
+      var lx = cadre.x1 - cadre.x0, ly = cadre.y1 - cadre.y0;
+      if (lx > 0 && ly > 0) {
+        vue.cx = geste.cx0 - (dx / lx) / vue.z;
+        vue.cy = geste.cy0 + (dy / ly) / vue.z;
+        borneVue();
+        dessine();
+      }
+    }
   });
-  function finPointe() { pointe = null; }
-  cv.addEventListener("pointerup", finPointe);
-  cv.addEventListener("pointercancel", finPointe);
+
+  function finDoigt(e) {
+    var etait = geste;
+    doigts.delete(e.pointerId);
+    if (doigts.size === 0) {
+      geste = null;
+      // double-touche : on agrandit autour de l'endroit visé. Au-delà du
+      // maximum on revient à la vue d'ensemble, pour toujours pouvoir
+      // ressortir sans passer par le bouton.
+      if (zoomOn && etait && etait.type === "deplace" && !etait.bouge) {
+        var q = local(e), m = Date.now();
+        if (m - derniereTouche.t < 320 &&
+            Math.abs(q.x - derniereTouche.x) < 28 && Math.abs(q.y - derniereTouche.y) < 28) {
+          if (vue.z >= ZMAX - 0.01) resetVue(); else zoomVers(q.x, q.y, 2);
+          syncUI(); dessine();
+          derniereTouche.t = 0;
+          return;
+        }
+        derniereTouche = { t: m, x: q.x, y: q.y };
+      }
+    } else if (etait && etait.type === "pince") {
+      geste = null;            // un doigt reste posé : on ne reprend rien
+    }
+  }
+  cv.addEventListener("pointerup", finDoigt);
+  cv.addEventListener("pointercancel", finDoigt);
+
+  // À la souris, la molette agrandit aussi — même règle, même centre.
+  cv.addEventListener("wheel", function (e) {
+    if (!zoomOn) return;
+    e.preventDefault();
+    var q = local(e);
+    zoomVers(q.x, q.y, e.deltaY < 0 ? 1.18 : 1 / 1.18);
+    syncUI(); dessine();
+  }, { passive: false });
 
   // iOS ignore user-scalable=no pour le pincement : on bloque à la main.
   document.addEventListener("touchmove", function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
@@ -443,6 +590,12 @@
     compresse = !compresse;
     store.set("rule", compresse ? "1" : "0");
     rafraichis();
+  });
+  document.getElementById("zoomBtn").addEventListener("click", function () {
+    zoomOn = !zoomOn;
+    if (!zoomOn) resetVue();          // on ressort toujours sur la vue d'ensemble
+    store.set("zoom", zoomOn ? "1" : "0");
+    syncUI(); dessine();
   });
   scaleBtn.addEventListener("click", function () {
     log = !log;
@@ -513,6 +666,7 @@
   var sn = parseInt(store.get("n"), 10); if (sn >= 0 && sn <= 1000) n = sn;
   if (store.get("rule") === "0") compresse = false;
   if (store.get("log") === "1") log = true;
+  if (store.get("zoom") === "1") zoomOn = true;
   majSuite();
   applyLang();
   window.addEventListener("resize", resize);
@@ -522,8 +676,9 @@
   // Poignée de lecture, pour vérifier depuis la console ou un test.
   window.syracuse = {
     get n() { return n; }, get suite() { return suite; }, get compresse() { return compresse; },
-    get log() { return log; }, RECORDS: RECORDS, VERSIONS: VERSIONS,
-    setN: setN, calcule: calcule
+    get log() { return log; }, get zoomOn() { return zoomOn; }, get vue() { return vue; },
+    RECORDS: RECORDS, VERSIONS: VERSIONS,
+    setN: setN, calcule: calcule, resetVue: resetVue
   };
 })();
 </script>

@@ -51,6 +51,19 @@ Fait :
 - n réglable **de 0 à 1000**, au curseur, aux flèches, au hasard, ou en
   **glissant à même la courbe** — c'est ainsi qu'on voit la forme des
   vols changer d'un nombre au suivant.
+- **Loupe** (bouton ⤢), qui prend la main sur le doigt plutôt que de se
+  superposer : les deux usages du glissé ne peuvent pas cohabiter.
+  - Allumée : le glissé promène la vue, on agrandit à deux doigts, à la
+    double-touche ou à la molette. Le point visé reste sous le doigt —
+    sinon on perd ce qu'on regardait au moment même où on l'agrandit.
+  - Les graduations suivent alors la **fenêtre visible**, pas le vol
+    entier ; le facteur apparaît dans la ligne d'état.
+  - Éteinte : la vue d'ensemble est rétablie et le glissé reprend le
+    balayage des nombres.
+  - Une double-touche au grossissement maximal (×64) ramène à la vue
+    d'ensemble : on peut toujours ressortir sans le bouton.
+  - Le mode est conservé d'une visite à l'autre, le grossissement non —
+    on rouvre toujours sur le vol entier.
 - Les deux règles au choix : (3n+1)/2 et 3n+1.
 - Sommet marqué d'un trait pointillé jusqu'à l'axe.
 - Cas limites : 0 se renvoie à lui-même (la suite ne part jamais), 1 est
@@ -97,7 +110,10 @@ Respecté :
 - Script de mise à jour automatique présent dès le premier commit,
   `localStorage`/`sessionStorage` préfixés `syracuse`.
 - Batterie : aucune boucle d'animation. Une image n'est calculée que
-  lorsque quelque chose change.
+  lorsque quelque chose change, y compris pendant un geste de loupe.
+- Gestes multi-doigts gérés à la main (`touch-action: none` sur le
+  canevas quand la loupe est allumée, `manipulation` sinon), comme le
+  permet `../CLAUDE.md` pour les projets qui en ont besoin.
 - Tuto par la pratique : la page s'ouvre sur 27, le vol le plus célèbre,
   et l'indice dit le seul geste à connaître.
 - Français et anglais dès le premier jet.
