@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Syracuse</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2">
+<style>
+  :root { --ink: #5ef0a0; --soft: #3a8f62; --warn: #d8c25a; }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none;
+    background: #000; color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+  body {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    padding: max(6px, env(safe-area-inset-top)) 10px max(6px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  header { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  header .right { margin-left: auto; display: flex; gap: 6px; }
+  a.back, button {
+    font: inherit; font-size: 12px; color: var(--ink);
+    background: transparent; border: 1px solid var(--soft); border-radius: 7px;
+    padding: 7px 10px; text-decoration: none; white-space: nowrap;
+    touch-action: manipulation; cursor: pointer;
+  }
+  button:active, a.back:active { background: rgba(94,240,160,0.14); }
+  button[aria-pressed="true"] { border-color: var(--ink); background: rgba(94,240,160,0.12); }
+  button:disabled { opacity: 0.35; }
+
+  .stage { flex: 1 1 auto; position: relative; min-height: 0; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud {
+    position: absolute; top: 4px; left: 8px; right: 8px;
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline;
+    font-size: 11.5px; color: var(--soft); pointer-events: none;
+  }
+  .hud b { color: var(--ink); }
+  /* Le numéro de version se tient en haut ; on peut le toucher, il ouvre
+     l'Historique — c'est la règle commune à tous les programmes. */
+  .hud .ver { margin-left: auto; pointer-events: auto; }
+  .hud .ver button { border: 0; padding: 0 2px; font-size: 11.5px; color: var(--soft); opacity: 0.85; }
+  .hint {
+    position: absolute; left: 8px; right: 8px; bottom: 4px; text-align: center;
+    font-size: 10.5px; color: var(--soft); pointer-events: none; line-height: 1.45;
+  }
+
+  .panel { flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row > button { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .row.keys { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .row.keys > button { padding: 9px 2px; text-align: center; }
+  .slider { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .slider label { font-size: 11px; color: var(--soft); flex: 0 0 auto; }
+  .slider output { font-size: 11.5px; min-width: 4.4em; text-align: right; flex: 0 0 auto; }
+  input[type=range] {
+    flex: 1 1 auto; min-width: 0; -webkit-appearance: none; appearance: none;
+    height: 22px; background: transparent;
+  }
+  input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--soft); }
+  input[type=range]::-moz-range-track { height: 1px; background: var(--soft); }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 17px; height: 17px; margin-top: -8px;
+    border-radius: 50%; background: #000; border: 1.6px solid var(--ink);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 17px; height: 17px; border-radius: 50%; background: #000; border: 1.6px solid var(--ink);
+  }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+    padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 12px; z-index: 10;
+  }
+  .modal[hidden] { display: none; }
+  .row[hidden], .slider[hidden] { display: none; }
+  .modal h2 { margin: 0; font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+  .modal h3 { margin: 20px 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .modal .scroll { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .modal p { font-size: 11.5px; line-height: 1.6; color: var(--soft); margin: 0 0 10px; }
+  .modal ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+  .modal li { font-size: 11.5px; line-height: 1.55; color: var(--soft); }
+  .modal li b { color: var(--ink); margin-right: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { text-align: right; padding: 4px 2px; border-bottom: 1px solid rgba(58,143,98,0.3); }
+  th { color: var(--soft); font-weight: 400; text-align: right; }
+  td:first-child, th:first-child { text-align: left; }
+  td.n { color: var(--ink); }
+  tr.posable { cursor: pointer; }
+  tr.posable td.n::after { content: " ↩"; color: var(--soft); }
+  tr.posable:active td { background: rgba(94,240,160,0.12); }
+  @media (max-width: 380px) {
+    /* L'en-tête tient à quatre pixels près sur un écran de 320 : on
+       resserre les espaces et les boutons plutôt que d'amputer un mot. */
+    a.back, button { font-size: 11px; padding: 6px 6px; }
+    header { gap: 5px; }
+    header .right { gap: 4px; }
+    .hud { font-size: 10.5px; gap: 9px; }
+    .row.keys > button { padding: 8px 1px; }
+    table { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="../" data-t="back">← Portfolio</a>
+  <div class="right">
+    <button id="langBtn">EN</button>
+    <button id="recBtn" data-t="rec">⊞ Records</button>
+    <button id="histBtn" data-t="hist">Historique</button>
+  </div>
+</header>
+
+<div class="stage">
+  <canvas id="cv"></canvas>
+  <div class="hud">
+    <span><b id="nOut">27</b></span>
+    <span><span data-t="steps">Pas</span> <b id="stepOut">0</b></span>
+    <span><span data-t="peak">Sommet</span> <b id="peakOut">0</b></span>
+    <span class="ver"><button id="verBtn">v1</button></span>
+  </div>
+  <div class="hint" id="hint" data-t="hint">Glisse sur le graphique pour changer de nombre</div>
+</div>
+
+<div class="panel">
+  <div class="row keys">
+    <button id="prevBtn">◀</button>
+    <button id="nextBtn">▶</button>
+    <button id="randBtn" data-t="rand">⟳ Hasard</button>
+    <button id="recordBtn" data-t="best">★ Record</button>
+  </div>
+  <div class="row">
+    <div class="slider">
+      <label for="nIn" data-t="nLbl">n</label>
+      <input id="nIn" type="range" min="0" max="1000" step="1" value="27">
+      <output id="nVal">27</output>
+    </div>
+  </div>
+  <div class="row">
+    <button id="ruleBtn" style="flex:1 1 auto">(3n+1)/2</button>
+    <button id="scaleBtn" style="flex:1 1 auto" data-t="linear">Linéaire</button>
+  </div>
+</div>
+
+<div class="modal" id="rec" hidden>
+  <h2 data-t="rec">⊞ Records</h2>
+  <div class="scroll">
+    <p data-t="recIntro"></p>
+    <h3 data-t="recDur">Records de durée</h3>
+    <table><thead><tr><th data-t="thN">n</th><th data-t="thSteps">pas</th></tr></thead><tbody id="tabDur"></tbody></table>
+    <h3 data-t="recAlt">Records d'altitude</h3>
+    <table><thead><tr><th data-t="thN">n</th><th data-t="thPeak">sommet atteint</th></tr></thead><tbody id="tabAlt"></tbody></table>
+    <p data-t="recNote"></p>
+  </div>
+  <button id="recClose" data-t="close">Fermer</button>
+</div>
+
+<div class="modal" id="hist" hidden>
+  <h2 data-t="hist">Historique</h2>
+  <div class="scroll">
+    <p data-t="intro"></p>
+    <ul id="histList"></ul>
+  </div>
+  <button id="histClose" data-t="close">Fermer</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ======================================================================
+  // Syracuse — on part d'un entier, et on applique toujours la même règle :
+  // pair, on divise par deux ; impair, on le triple et on ajoute un.
+  //
+  // Ce jeu-ci utilise par défaut la version COMPRESSÉE : sur un impair on
+  // fait (3n+1)/2 d'un seul coup. C'est légitime et ce n'est pas un
+  // raccourci d'affichage — si n est impair, 3n+1 est forcément pair,
+  // donc la division par deux qui suit est certaine. C'est la « fonction
+  // de Syracuse » proprement dite, et elle supprime un pas sur deux.
+  //
+  // Personne ne sait démontrer que toute suite finit par retomber sur 1.
+  // C'est la conjecture de Collatz, ouverte depuis 1937.
+  // ======================================================================
+
+  var GREEN = "94,240,160";
+
+  var RECORDS = {"limite":100000000,"secondes":5.8,"duree":[{"n":2,"v":1},{"n":3,"v":5},{"n":6,"v":6},{"n":7,"v":11},{"n":9,"v":13},{"n":18,"v":14},{"n":25,"v":16},{"n":27,"v":70},{"n":54,"v":71},{"n":73,"v":73},{"n":97,"v":75},{"n":129,"v":77},{"n":171,"v":79},{"n":231,"v":81},{"n":313,"v":83},{"n":327,"v":91},{"n":649,"v":92},{"n":703,"v":108},{"n":871,"v":113},{"n":1161,"v":115},{"n":2223,"v":116},{"n":2463,"v":132},{"n":2919,"v":137},{"n":3711,"v":150},{"n":6171,"v":165},{"n":10971,"v":169},{"n":13255,"v":174},{"n":17647,"v":176},{"n":23529,"v":178},{"n":26623,"v":194},{"n":34239,"v":196},{"n":35655,"v":204},{"n":52527,"v":214},{"n":77031,"v":221},{"n":106239,"v":223},{"n":142587,"v":236},{"n":156159,"v":241},{"n":216367,"v":243},{"n":230631,"v":278},{"n":410011,"v":282},{"n":511935,"v":295},{"n":626331,"v":319},{"n":837799,"v":329},{"n":1117065,"v":331},{"n":1501353,"v":333},{"n":1723519,"v":349},{"n":2298025,"v":351},{"n":3064033,"v":353},{"n":3542887,"v":366},{"n":3732423,"v":374},{"n":5649499,"v":384},{"n":6649279,"v":416},{"n":8400511,"v":429},{"n":11200681,"v":431},{"n":14934241,"v":433},{"n":15733191,"v":441},{"n":31466382,"v":442},{"n":36791535,"v":466},{"n":63728127,"v":592}],"altitude":[{"n":2,"v":2},{"n":3,"v":8},{"n":7,"v":26},{"n":15,"v":80},{"n":27,"v":4616},{"n":255,"v":6560},{"n":447,"v":19682},{"n":639,"v":20762},{"n":703,"v":125252},{"n":1819,"v":638468},{"n":4255,"v":3405068},{"n":4591,"v":4076810},{"n":9663,"v":13557212},{"n":20895,"v":25071632},{"n":26623,"v":53179010},{"n":31911,"v":60506432},{"n":60975,"v":296639576},{"n":77671,"v":785412368},{"n":113383,"v":1241055674},{"n":138367,"v":1399161680},{"n":159487,"v":8601188876},{"n":270271,"v":12324038948},{"n":665215,"v":26241642656},{"n":704511,"v":28495741760},{"n":1042431,"v":45119577824},{"n":1212415,"v":69823368404},{"n":1441407,"v":75814787186},{"n":1875711,"v":77952174848},{"n":1988859,"v":78457189112},{"n":2643183,"v":95229909242},{"n":2684647,"v":176308906472},{"n":3041127,"v":311358950810},{"n":3873535,"v":429277584788},{"n":4637979,"v":659401147466},{"n":5656191,"v":1206246808304},{"n":6416623,"v":2399998472684},{"n":6631675,"v":30171305459816},{"n":19638399,"v":153148462601876},{"n":38595583,"v":237318849425546},{"n":80049391,"v":1092571914585050}]};
+
+  var VERSIONS = [
+    { v: "v1",
+      fr: "Premier jet : on suit un nombre pas à pas jusqu'à 1. Règle compressée (3n+1)/2 par défaut, règle classique 3n+1 au choix. Le graphique se recadre tout seul sur les deux axes, le nombre se change au curseur ou en glissant sur la courbe, et l'échelle passe du linéaire au logarithmique. Les records de durée et d'altitude ont été calculés hors ligne.",
+      en: "First pass: follow a number step by step down to 1. Compressed rule (3n+1)/2 by default, classic 3n+1 on demand. The graph rescales itself on both axes, the number changes with the slider or by dragging across the curve, and the scale switches between linear and logarithmic. The duration and altitude records were computed offline." }
+  ];
+
+  var TXT = {
+    fr: {
+      back: "← Portfolio", hist: "Historique", close: "Fermer",
+      rec: "⊞ Records", best: "★ Record", rand: "⟳ Hasard",
+      steps: "Pas", peak: "Sommet", nLbl: "n",
+      linear: "Linéaire", log: "Log",
+      hint: "Glisse sur le graphique pour changer de nombre",
+      hintZero: "0 se renvoie à lui-même : la suite ne part jamais",
+      thN: "n", thSteps: "pas", thPeak: "sommet atteint",
+      recDur: "Records de durée", recAlt: "Records d'altitude",
+      recIntro: "",
+      recNote: "Attention à la comparaison : sous la règle compressée, le sommet atteint vaut la moitié de celui qu'on lit d'habitude, puisqu'on ne pose jamais 3n+1 avant de le diviser. Le record classique de 56 991 483 520 pour n = 704 511 se lit ici 28 495 741 760.",
+      intro: "Pair, on divise par deux. Impair, on triple et on ajoute un. La règle compressée fait (3n+1)/2 d'un coup sur un impair — c'est exact, puisque 3n+1 est alors forcément pair. Personne ne sait démontrer que toute suite finit par retomber sur 1 : c'est la conjecture de Collatz, ouverte depuis 1937. Astuce : ajoute la page à ton écran d'accueil, elle s'ouvre alors en plein écran."
+    },
+    en: {
+      back: "← Portfolio", hist: "History", close: "Close",
+      rec: "⊞ Records", best: "★ Record", rand: "⟳ Random",
+      steps: "Steps", peak: "Peak", nLbl: "n",
+      linear: "Linear", log: "Log",
+      hint: "Drag across the graph to change the number",
+      hintZero: "0 maps to itself: the sequence never starts",
+      thN: "n", thSteps: "steps", thPeak: "peak reached",
+      recDur: "Duration records", recAlt: "Altitude records",
+      recIntro: "",
+      recNote: "Careful when comparing: under the compressed rule the peak is half the usually quoted one, since 3n+1 is never written down before being halved. The classic record of 56,991,483,520 for n = 704,511 reads 28,495,741,760 here.",
+      intro: "Even, halve it. Odd, triple it and add one. The compressed rule does (3n+1)/2 in one go on an odd number — which is exact, since 3n+1 is then necessarily even. Nobody knows how to prove every sequence falls back to 1: that is the Collatz conjecture, open since 1937. Tip: add the page to your home screen, it then opens full screen."
+    }
+  };
+
+  var store = {
+    get: function (k) { try { return localStorage.getItem("syracuse_" + k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem("syracuse_" + k, v); } catch (e) {} }
+  };
+
+  var n = 27;
+  var compresse = true;        // (3n+1)/2 plutôt que 3n+1
+  var log = false;
+  var lang = store.get("lang") === "en" ? "en" : "fr";
+  var suite = [];
+
+  // Le vol complet. On plafonne par sécurité : si la conjecture était
+  // fausse pour ce nombre, la boucle ne s'arrêterait pas.
+  function calcule(dep) {
+    var v = dep, out = [dep], garde = 0;
+    if (dep < 1) return out;
+    while (v !== 1 && garde < 4000) {
+      if (v % 2 === 0) v = v / 2;
+      else v = compresse ? (3 * v + 1) / 2 : 3 * v + 1;
+      out.push(v); garde++;
+    }
+    return out;
+  }
+  function majSuite() {
+    suite = calcule(n);
+    store.set("n", String(n));
+  }
+
+  // ------------------------------------------------------------- dessin
+  var cv = document.getElementById("cv");
+  var ctx = cv.getContext("2d");
+  var W = 0, H = 0, dpr = 1;
+  var cadre = { x0: 0, x1: 0, y0: 0, y1: 0, vmax: 1, lmax: 1 };
+
+  function resize() {
+    var r = cv.parentNode.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, Math.round(r.width));
+    H = Math.max(1, Math.round(r.height));
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dessine();
+  }
+
+  function fmt(v) {
+    if (v < 1000) return String(v);
+    return v.toLocaleString(lang === "fr" ? "fr-FR" : "en-US");
+  }
+  // Un nombre court pour les graduations : 1,1 M plutôt que 1 100 000.
+  function court(v) {
+    if (v < 1000) return String(Math.round(v));
+    var u = lang === "fr" ? ["k", "M", "G", "T", "P"] : ["k", "M", "G", "T", "P"];
+    var i = -1, x = v;
+    while (x >= 1000 && i < u.length - 1) { x /= 1000; i++; }
+    var s = x < 10 ? x.toFixed(1) : String(Math.round(x));
+    if (lang === "fr") s = s.replace(".", ",");
+    return s + u[i];
+  }
+
+  function dessine() {
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    var gauche = 44, droite = 10, haut = 26, bas = 34;   // de quoi loger les graduations SOUS la courbe, au-dessus de l'indice
+    var x0 = gauche, x1 = W - droite, y0 = haut, y1 = H - bas;
+    if (x1 <= x0 || y1 <= y0) return;
+
+    if (n < 1 || suite.length < 2) {                 // 0 et 1 n'ont pas de vol
+      ctx.strokeStyle = "rgba(" + GREEN + ",0.25)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.fillStyle = "rgba(" + GREEN + ",0.55)";
+      ctx.font = "12px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(n < 1 ? "0" : "1", (x0 + x1) / 2, (y0 + y1) / 2);
+      ctx.textAlign = "left";
+      return;
+    }
+
+    // --- cadrage automatique, sur les deux axes ---
+    var L = suite.length - 1, vmax = 1, i;
+    for (i = 0; i < suite.length; i++) if (suite[i] > vmax) vmax = suite[i];
+    var hautVal = log ? Math.log(vmax) : vmax;
+    cadre = { x0: x0, x1: x1, y0: y0, y1: y1, vmax: vmax, L: L };
+
+    var px = function (k) { return x0 + (x1 - x0) * (L ? k / L : 0.5); };
+    var py = function (v) {
+      var t = log ? (Math.log(Math.max(1, v)) / Math.max(1e-9, hautVal)) : v / vmax;
+      return y1 - (y1 - y0) * t;
+    };
+
+    // --- graduations : quatre repères en ordonnée, bornes en abscisse ---
+    ctx.font = "9.5px ui-monospace, monospace";
+    ctx.strokeStyle = "rgba(" + GREEN + ",0.12)";
+    ctx.fillStyle = "rgba(" + GREEN + ",0.45)";
+    ctx.lineWidth = 1;
+    ctx.textAlign = "right";
+    for (i = 0; i <= 4; i++) {
+      var t = i / 4;
+      var val = log ? Math.exp(hautVal * t) : vmax * t;
+      var y = y1 - (y1 - y0) * t;
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      ctx.fillText(court(val), x0 - 5, y + 3);
+    }
+    ctx.textAlign = "left";
+    ctx.fillText("0", x0, y1 + 13);
+    ctx.textAlign = "right";
+    ctx.fillText(String(L), x1, y1 + 13);
+    ctx.textAlign = "center";
+    ctx.fillText(lang === "fr" ? "pas" : "steps", (x0 + x1) / 2, y1 + 13);
+    ctx.textAlign = "left";
+
+    // --- la courbe ---
+    ctx.strokeStyle = "rgba(" + GREEN + ",0.85)";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (i = 0; i <= L; i++) {
+      var x = px(i), y = py(suite[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // --- les points, tant qu'ils ne se touchent pas ---
+    var ecart = (x1 - x0) / Math.max(1, L);
+    if (ecart >= 4) {
+      ctx.fillStyle = "#000";
+      ctx.strokeStyle = "rgba(" + GREEN + ",0.9)";
+      ctx.lineWidth = 1;
+      var r = Math.min(2.6, ecart * 0.3);
+      for (i = 0; i <= L; i++) {
+        ctx.beginPath(); ctx.arc(px(i), py(suite[i]), r, 0, 6.2832);
+        ctx.fill(); ctx.stroke();
+      }
+    }
+
+    // --- le sommet, marqué ---
+    var k = suite.indexOf(vmax);
+    ctx.strokeStyle = "rgba(" + GREEN + ",0.4)";
+    ctx.setLineDash([2, 3]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px(k), py(vmax)); ctx.lineTo(px(k), y1); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(" + GREEN + ",0.9)";
+    ctx.beginPath(); ctx.arc(px(k), py(vmax), 2.8, 0, 6.2832); ctx.fill();
+  }
+
+  // --------------------------------------------------------- interface
+  var nIn = document.getElementById("nIn");
+  var ruleBtn = document.getElementById("ruleBtn");
+  var scaleBtn = document.getElementById("scaleBtn");
+
+  function syncUI() {
+    nIn.value = String(n);
+    document.getElementById("nVal").textContent = String(n);
+    document.getElementById("nOut").textContent = "n = " + n;
+    var L = suite.length - 1, vmax = 1;
+    for (var i = 0; i < suite.length; i++) if (suite[i] > vmax) vmax = suite[i];
+    document.getElementById("stepOut").textContent = n < 1 ? "—" : String(L);
+    document.getElementById("peakOut").textContent = n < 1 ? "—" : fmt(vmax);
+    ruleBtn.textContent = compresse ? "(3n+1)/2" : "3n+1";
+    scaleBtn.textContent = TXT[lang][log ? "log" : "linear"];
+    scaleBtn.setAttribute("aria-pressed", log ? "true" : "false");
+    document.getElementById("verBtn").textContent = VERSIONS[0].v;
+    document.getElementById("hint").textContent = n < 1 ? TXT[lang].hintZero : TXT[lang].hint;
+  }
+  function rafraichis() { majSuite(); syncUI(); dessine(); }
+
+  function setN(v) {
+    v = Math.max(0, Math.min(1000, Math.round(v)));
+    if (v === n) return;
+    n = v; rafraichis();
+  }
+
+  // Glisser sur le graphique balaie les nombres : on découvre la forme
+  // des vols en passant de l'un à l'autre, sans viser un curseur.
+  var pointe = null;
+  cv.addEventListener("pointerdown", function (e) {
+    cv.setPointerCapture(e.pointerId);
+    pointe = { x: e.clientX, n: n };
+  });
+  cv.addEventListener("pointermove", function (e) {
+    if (!pointe) return;
+    setN(pointe.n + Math.round((e.clientX - pointe.x) / 6));
+  });
+  function finPointe() { pointe = null; }
+  cv.addEventListener("pointerup", finPointe);
+  cv.addEventListener("pointercancel", finPointe);
+
+  // iOS ignore user-scalable=no pour le pincement : on bloque à la main.
+  document.addEventListener("touchmove", function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (g) {
+    document.addEventListener(g, function (e) { e.preventDefault(); }, { passive: false });
+  });
+
+  nIn.addEventListener("input", function () { setN(parseInt(nIn.value, 10) || 0); });
+  document.getElementById("prevBtn").addEventListener("click", function () { setN(n - 1); });
+  document.getElementById("nextBtn").addEventListener("click", function () { setN(n + 1); });
+  document.getElementById("randBtn").addEventListener("click", function () {
+    setN(1 + Math.floor(Math.random() * 1000));
+  });
+  // Le plus long vol sous 1000 : 871. 113 pas en règle compressée, 178 en
+  // règle classique — on le recalcule plutôt que de l'écrire en dur, pour
+  // que le bouton suive la règle choisie.
+  document.getElementById("recordBtn").addEventListener("click", function () {
+    var meilleur = 1, duree = -1;
+    for (var k = 1; k <= 1000; k++) {
+      var s = calcule(k).length - 1;
+      if (s > duree) { duree = s; meilleur = k; }
+    }
+    setN(meilleur);
+  });
+  ruleBtn.addEventListener("click", function () {
+    compresse = !compresse;
+    store.set("rule", compresse ? "1" : "0");
+    rafraichis();
+  });
+  scaleBtn.addEventListener("click", function () {
+    log = !log;
+    store.set("log", log ? "1" : "0");
+    syncUI(); dessine();
+  });
+  document.getElementById("langBtn").addEventListener("click", function () {
+    lang = lang === "fr" ? "en" : "fr";
+    store.set("lang", lang);
+    applyLang();
+  });
+  function ouvre(id) { document.getElementById(id).hidden = false; }
+  function ferme(id) { document.getElementById(id).hidden = true; }
+  document.getElementById("recBtn").addEventListener("click", function () { ouvre("rec"); });
+  document.getElementById("recClose").addEventListener("click", function () { ferme("rec"); });
+  document.getElementById("histBtn").addEventListener("click", function () { ouvre("hist"); });
+  document.getElementById("histClose").addEventListener("click", function () { ferme("hist"); });
+  document.getElementById("verBtn").addEventListener("click", function () { ouvre("hist"); });
+
+  // Les records que le curseur peut atteindre (n ≤ 1000) se posent d'une
+  // touche : la table sert alors de raccourci vers les vols remarquables,
+  // pas seulement de liste à lire.
+  function tableau(id, liste) {
+    var tb = document.getElementById(id);
+    tb.innerHTML = "";
+    liste.forEach(function (r) {
+      var tr = document.createElement("tr");
+      var a = document.createElement("td"); a.className = "n"; a.textContent = fmt(r.n);
+      var b = document.createElement("td"); b.textContent = fmt(r.v);
+      tr.appendChild(a); tr.appendChild(b);
+      if (r.n <= 1000 && r.n >= 1) {
+        tr.className = "posable";
+        tr.setAttribute("role", "button");
+        tr.setAttribute("tabindex", "0");
+        tr.addEventListener("click", function () { setN(r.n); ferme("rec"); });
+      }
+      tb.appendChild(tr);
+    });
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(function (el) {
+      var t = TXT[lang][el.dataset.t];
+      if (t !== undefined) el.textContent = t;
+    });
+    document.getElementById("langBtn").textContent = lang === "fr" ? "EN" : "FR";
+    var li = document.getElementById("histList");
+    li.innerHTML = "";
+    VERSIONS.forEach(function (e) {
+      var l = document.createElement("li");
+      var b = document.createElement("b"); b.textContent = e.v;
+      l.appendChild(b); l.appendChild(document.createTextNode(e[lang]));
+      li.appendChild(l);
+    });
+    var intro = document.querySelector("[data-t=recIntro]");
+    if (intro) intro.textContent = (lang === "fr"
+      ? "Tous les entiers jusqu'à " + fmt(RECORDS.limite) + " ont été suivis un par un, hors ligne, en "
+        + RECORDS.secondes.toFixed(0) + " secondes. Voici ceux qui, à leur tour, ont battu un record — règle compressée (3n+1)/2."
+      : "Every integer up to " + fmt(RECORDS.limite) + " was followed one by one, offline, in "
+        + RECORDS.secondes.toFixed(0) + " seconds. Here are the ones that broke a record in turn — compressed rule (3n+1)/2.");
+    tableau("tabDur", RECORDS.duree);
+    tableau("tabAlt", RECORDS.altitude);
+    syncUI(); dessine();
+  }
+
+  // ------------------------------------------------------------ démarrage
+  var sn = parseInt(store.get("n"), 10); if (sn >= 0 && sn <= 1000) n = sn;
+  if (store.get("rule") === "0") compresse = false;
+  if (store.get("log") === "1") log = true;
+  majSuite();
+  applyLang();
+  window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  resize();
+
+  // Poignée de lecture, pour vérifier depuis la console ou un test.
+  window.syracuse = {
+    get n() { return n; }, get suite() { return suite; }, get compresse() { return compresse; },
+    get log() { return log; }, RECORDS: RECORDS, VERSIONS: VERSIONS,
+    setN: setN, calcule: calcule
+  };
+})();
+</script>
+
+<script>
+  // Mise à jour automatique (copié de la page d'accueil du portfolio).
+  // Le paramètre anti-cache contourne le CDN devant GitHub Pages.
+  (function () {
+    var PAGE = "syracuse";
+    var lastCheck = 0;
+    async function checkForUpdate() {
+      var now0 = Date.now();
+      if (now0 - lastCheck < 1500) return;
+      lastCheck = now0;
+      try {
+        var url = (location.pathname || "index.html") + "?_cb=" + now0;
+        var res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        var tag = res.headers.get("etag") || res.headers.get("last-modified");
+        if (!tag) return;
+        var key = "pm_pageVersion_" + PAGE;
+        var stored = localStorage.getItem(key);
+        if (stored === null) { localStorage.setItem(key, tag); return; }
+        if (tag !== stored) {
+          var now = Date.now();
+          var guard = "pm_lastUpdateReload_" + PAGE;
+          var lastReload = 0;
+          try { lastReload = Number(sessionStorage.getItem(guard)) || 0; } catch (e) {}
+          if (now - lastReload < 10000) return;
+          try {
+            localStorage.setItem(key, tag);
+            sessionStorage.setItem(guard, String(now));
+          } catch (e) {}
+          location.replace(location.pathname + "?_r=" + now);
+        }
+      } catch (e) {}
+    }
+    checkForUpdate();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) checkForUpdate(); });
+    document.addEventListener("pointerdown", checkForUpdate, { passive: true });
+  })();
+</script>
+</body>
+</html>
