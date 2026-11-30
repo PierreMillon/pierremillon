@@ -13,10 +13,30 @@ forcément pair, donc la division par deux qui suit est certaine. C'est la
 « fonction de Syracuse » proprement dite, et elle supprime un pas sur
 deux.
 
-Conséquence à ne pas cacher : **le sommet atteint vaut la moitié** de
-celui qu'on lit d'habitude, puisqu'on ne pose jamais 3n+1 avant de le
-diviser. Le record classique de 56 991 483 520 pour n = 704 511 se lit
-ici 28 495 741 760. C'est dit dans le panneau Records.
+Conséquence à ne pas cacher, et elle est plus subtile qu'elle n'en a
+l'air. La suite compressée est exactement la suite classique privée des
+valeurs 3m+1 qui suivent un impair ; le sommet compressé ne peut donc
+jamais dépasser le sommet classique. Sur les mille premiers nombres :
+
+| cas | combien | rapport des sommets |
+|---|---|---|
+| le vol monte vraiment | 748 | exactement ×2 |
+| le vol ne monte jamais, dans les deux écritures | 142 | ×1, même sommet |
+| le vol ne monte que sans le facteur 1/2 | 109 | entre ×1 et ×2 |
+
+Autrement dit **le facteur 1/2 peut masquer une montée entière** : pour
+n = 10, la version compressée ne fait que descendre (sommet 10, au pas 0)
+alors que la classique culmine à 16 au pas 2. Les 142 cas à sommet
+identique sont exactement les vols qui ne dépassent jamais leur point de
+départ — vérifié sans exception.
+
+Pour les vols qui montent, et c'est le cas de tous les détenteurs de
+records, le rapport est bien de 2 : le record de 56 991 483 520 pour
+n = 704 511 se lit ici 28 495 741 760. Le panneau Records le dit, sans
+en faire une règle générale.
+
+Et quand un vol monte, son sommet tombe en moyenne à **37 % du
+parcours** : la descente est bien plus longue que la montée.
 
 Repères vérifiés dans le navigateur :
 
