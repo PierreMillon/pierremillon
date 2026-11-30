@@ -142,7 +142,7 @@
   <div class="row">
     <div class="slider">
       <label for="nIn" data-t="nLbl">n</label>
-      <input id="nIn" type="range" min="0" max="1000" step="1" value="27">
+      <input id="nIn" type="range" min="0" max="1000000" step="1" value="27">
       <output id="nVal">27</output>
     </div>
   </div>
@@ -198,6 +198,9 @@
   var RECORDS = {"limite":100000000,"secondes":5.8,"duree":[{"n":2,"v":1},{"n":3,"v":5},{"n":6,"v":6},{"n":7,"v":11},{"n":9,"v":13},{"n":18,"v":14},{"n":25,"v":16},{"n":27,"v":70},{"n":54,"v":71},{"n":73,"v":73},{"n":97,"v":75},{"n":129,"v":77},{"n":171,"v":79},{"n":231,"v":81},{"n":313,"v":83},{"n":327,"v":91},{"n":649,"v":92},{"n":703,"v":108},{"n":871,"v":113},{"n":1161,"v":115},{"n":2223,"v":116},{"n":2463,"v":132},{"n":2919,"v":137},{"n":3711,"v":150},{"n":6171,"v":165},{"n":10971,"v":169},{"n":13255,"v":174},{"n":17647,"v":176},{"n":23529,"v":178},{"n":26623,"v":194},{"n":34239,"v":196},{"n":35655,"v":204},{"n":52527,"v":214},{"n":77031,"v":221},{"n":106239,"v":223},{"n":142587,"v":236},{"n":156159,"v":241},{"n":216367,"v":243},{"n":230631,"v":278},{"n":410011,"v":282},{"n":511935,"v":295},{"n":626331,"v":319},{"n":837799,"v":329},{"n":1117065,"v":331},{"n":1501353,"v":333},{"n":1723519,"v":349},{"n":2298025,"v":351},{"n":3064033,"v":353},{"n":3542887,"v":366},{"n":3732423,"v":374},{"n":5649499,"v":384},{"n":6649279,"v":416},{"n":8400511,"v":429},{"n":11200681,"v":431},{"n":14934241,"v":433},{"n":15733191,"v":441},{"n":31466382,"v":442},{"n":36791535,"v":466},{"n":63728127,"v":592}],"altitude":[{"n":2,"v":2},{"n":3,"v":8},{"n":7,"v":26},{"n":15,"v":80},{"n":27,"v":4616},{"n":255,"v":6560},{"n":447,"v":19682},{"n":639,"v":20762},{"n":703,"v":125252},{"n":1819,"v":638468},{"n":4255,"v":3405068},{"n":4591,"v":4076810},{"n":9663,"v":13557212},{"n":20895,"v":25071632},{"n":26623,"v":53179010},{"n":31911,"v":60506432},{"n":60975,"v":296639576},{"n":77671,"v":785412368},{"n":113383,"v":1241055674},{"n":138367,"v":1399161680},{"n":159487,"v":8601188876},{"n":270271,"v":12324038948},{"n":665215,"v":26241642656},{"n":704511,"v":28495741760},{"n":1042431,"v":45119577824},{"n":1212415,"v":69823368404},{"n":1441407,"v":75814787186},{"n":1875711,"v":77952174848},{"n":1988859,"v":78457189112},{"n":2643183,"v":95229909242},{"n":2684647,"v":176308906472},{"n":3041127,"v":311358950810},{"n":3873535,"v":429277584788},{"n":4637979,"v":659401147466},{"n":5656191,"v":1206246808304},{"n":6416623,"v":2399998472684},{"n":6631675,"v":30171305459816},{"n":19638399,"v":153148462601876},{"n":38595583,"v":237318849425546},{"n":80049391,"v":1092571914585050}]};
 
   var VERSIONS = [
+    { v: "v3",
+      fr: "n va désormais jusqu'à un million, au lieu de mille. Le curseur sert au voyage grossier ; les flèches et le glissé sur la courbe avancent toujours d'un seul nombre, et c'est ce pas de un qui permet de voir deux voisins se rejoindre. Le bouton ★ Record saute au plus long vol de la plage, pris dans la table calculée hors ligne plutôt que recalculé à chaque appui.",
+      en: "n now goes up to a million instead of a thousand. The slider is for coarse travel; the arrows and dragging across the curve still move one number at a time, and it is that step of one that lets you watch two neighbours merge. The ★ Record button jumps to the longest flight in range, taken from the table computed offline rather than recomputed on every press." },
     { v: "v2",
       fr: "Une loupe, au bouton ⤢. Allumée, le glissé ne change plus de nombre : il promène la vue, et on agrandit à deux doigts, à la double-touche ou à la molette — toujours autour de l'endroit visé, qui reste sous le doigt. Les graduations suivent la fenêtre regardée au lieu du vol entier. Éteinte, le glissé revient au balayage des nombres et la vue d'ensemble est rétablie. Une double-touche au grossissement maximal ramène aussi à la vue d'ensemble, pour pouvoir ressortir sans le bouton.",
       en: "A magnifier, on the ⤢ button. Switched on, dragging no longer changes the number: it moves the view around, and you zoom with two fingers, a double-tap or the wheel — always around the spot you aimed at, which stays under your finger. The tick marks follow the window you are looking at rather than the whole flight. Switched off, dragging goes back to sweeping through numbers and the full view is restored. A double-tap at maximum magnification also returns to the full view, so you can get out without the button." },
@@ -252,6 +255,10 @@
   var zoomOn = false;
   var vue = { z: 1, cx: 0.5, cy: 0.5 };
   var ZMAX = 64;
+  // Borne du curseur. Le curseur sert au voyage grossier ; les flèches et
+  // le glissé sur la courbe avancent d'un seul nombre à la fois, et c'est
+  // ce pas de un qui permet de voir deux voisins se rejoindre.
+  var NMAX = 1000000;
   var lang = store.get("lang") === "en" ? "en" : "fr";
   var suite = [];
 
@@ -434,8 +441,8 @@
 
   function syncUI() {
     nIn.value = String(n);
-    document.getElementById("nVal").textContent = String(n);
-    document.getElementById("nOut").textContent = "n = " + n;
+    document.getElementById("nVal").textContent = fmt(n);
+    document.getElementById("nOut").textContent = "n = " + fmt(n);
     var L = suite.length - 1, vmax = 1;
     for (var i = 0; i < suite.length; i++) if (suite[i] > vmax) vmax = suite[i];
     var zo = document.getElementById("zoomOut");
@@ -459,7 +466,7 @@
   function rafraichis() { majSuite(); syncUI(); dessine(); }
 
   function setN(v) {
-    v = Math.max(0, Math.min(1000, Math.round(v)));
+    v = Math.max(0, Math.min(NMAX, Math.round(v)));
     if (v === n) return;
     n = v; rafraichis();
   }
@@ -575,14 +582,17 @@
   document.getElementById("randBtn").addEventListener("click", function () {
     setN(1 + Math.floor(Math.random() * 1000));
   });
-  // Le plus long vol sous 1000 : 871. 113 pas en règle compressée, 178 en
-  // règle classique — on le recalcule plutôt que de l'écrire en dur, pour
-  // que le bouton suive la règle choisie.
+  // Le plus long vol de la plage. On le prend dans la table des records,
+  // déjà calculée hors ligne jusqu'à cent millions : rebalayer un million
+  // de nombres à chaque appui n'apporterait rien. Les détenteurs sont les
+  // mêmes dans les deux règles, donc la table vaut pour l'une et l'autre.
   document.getElementById("recordBtn").addEventListener("click", function () {
-    var meilleur = 1, duree = -1;
-    for (var k = 1; k <= 1000; k++) {
-      var s = calcule(k).length - 1;
-      if (s > duree) { duree = s; meilleur = k; }
+    var meilleur = 27;
+    for (var i = 0; i < RECORDS.duree.length; i++)
+      if (RECORDS.duree[i].n <= NMAX) meilleur = RECORDS.duree[i].n;
+    if (meilleur === n) {          // déjà dessus : on va au suivant vers le bas
+      for (var j = RECORDS.duree.length - 1; j >= 0; j--)
+        if (RECORDS.duree[j].n < n) { meilleur = RECORDS.duree[j].n; break; }
     }
     setN(meilleur);
   });
@@ -626,7 +636,7 @@
       var a = document.createElement("td"); a.className = "n"; a.textContent = fmt(r.n);
       var b = document.createElement("td"); b.textContent = fmt(r.v);
       tr.appendChild(a); tr.appendChild(b);
-      if (r.n <= 1000 && r.n >= 1) {
+      if (r.n <= NMAX && r.n >= 1) {
         tr.className = "posable";
         tr.setAttribute("role", "button");
         tr.setAttribute("tabindex", "0");
@@ -663,7 +673,7 @@
   }
 
   // ------------------------------------------------------------ démarrage
-  var sn = parseInt(store.get("n"), 10); if (sn >= 0 && sn <= 1000) n = sn;
+  var sn = parseInt(store.get("n"), 10); if (sn >= 0 && sn <= NMAX) n = sn;
   if (store.get("rule") === "0") compresse = false;
   if (store.get("log") === "1") log = true;
   if (store.get("zoom") === "1") zoomOn = true;

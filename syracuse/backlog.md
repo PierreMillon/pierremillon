@@ -87,9 +87,14 @@ Fait :
   ordonnée, bornes et légende en abscisse.
 - Échelle **linéaire ou logarithmique** : sans le log, un vol qui monte à
   100 000 écrase tout le reste contre l'axe.
-- n réglable **de 0 à 1000**, au curseur, aux flèches, au hasard, ou en
-  **glissant à même la courbe** — c'est ainsi qu'on voit la forme des
-  vols changer d'un nombre au suivant.
+- n réglable **de 0 à 1 000 000**, au curseur, aux flèches, au hasard, ou
+  en **glissant à même la courbe**. Partage des rôles assumé : le curseur
+  sert au voyage grossier, les flèches et le glissé avancent d'un seul
+  nombre. C'est ce pas de un qui permet de voir deux voisins se
+  rejoindre, et c'est comme ça que Pierre a trouvé le couple 462 / 463.
+- Le bouton ★ Record saute au plus long vol de la plage, pris dans la
+  table calculée hors ligne ; un nouvel appui descend au record
+  précédent.
 - **Loupe** (bouton ⤢), qui prend la main sur le doigt plutôt que de se
   superposer : les deux usages du glissé ne peuvent pas cohabiter.
   - Allumée : le glissé promène la vue, on agrandit à deux doigts, à la
@@ -167,11 +172,86 @@ Respecté :
 - **Pas de lore absurde**, pas de multijoueur : sans objet pour un
   visualiseur.
 
+## La confluence : pourquoi deux voisins finissent identiques
+
+Pierre a remarqué que 462 et 463 affichent le même nombre de pas (82) et
+le même sommet (4 616), avec des courbes qui ne diffèrent qu'au début.
+Ce n'est pas une coïncidence, c'est le mécanisme central du problème.
+
+**Deux suites qui se rencontrent une fois ne se quittent plus**, parce
+que la règle ne dépend que de la valeur courante. Le premier nombre
+commun est le **point de confluence**.
+
+    462 → 231 → 347 → 521 → 782 → 391 → 587 → …
+    463 → 695 → 1043 → 1565 → 2348 → 1174 → 587 → …
+
+Les deux atteignent 587 au pas 6, puis partagent 77 valeurs.
+
+### Deux critères, à ne pas confondre
+
+- **Même nombre de pas ⟺ jonction atteinte en autant de pas des deux
+  côtés.** C'est une équivalence, pas une observation : si les deux
+  mettent *i* et *j* pas à rejoindre la valeur commune et que la queue
+  partagée fait *L* pas, les totaux valent *i*+*L* et *j*+*L*. Vérifié
+  sur 60 000 couples, sans contre-exemple.
+- **Même sommet en plus** : il faut que le sommet global soit atteint
+  *après* la jonction. Avant elle, les deux routes diffèrent et l'une
+  monte souvent plus haut que l'autre.
+
+### Répartition mesurée
+
+Couples (n, n+1), n jusqu'à 10⁶ :
+
+| | part |
+|---|---|
+| jonction en 3 pas | 12,5 % (exactement 1/8) |
+| jonction en 5 pas ou moins | 25 % |
+| jonction en 15 pas ou moins | 38 % |
+| **jonction en autant de pas des deux côtés → même compteur** | **47,7 %** |
+| plus longue jonction observée | 313 pas |
+
+Même nombre de pas **et** même sommet, n jusqu'à 10⁷ : seulement
+**6,8 %** des couples voisins. L'écart avec les 47,7 % vient entièrement
+de la condition sur le sommet.
+
+### Structure arithmétique
+
+Les fractions exactes trahissent une règle, et elle se lit modulo 16 :
+
+- **n ≡ 12 (mod 16) → jonction en 3 pas, toujours.**
+- **n ≡ 2 (mod 16) → jonction en 4 pas, toujours.**
+- n ≡ 4 (mod 8) → 2 ou 3 pas, jamais plus.
+- les autres restes : de quelques pas à plus de deux cents.
+
+### Plages d'entiers consécutifs identiques
+
+Entiers d'affilée partageant pas **et** sommet, n jusqu'à 10⁷ :
+
+| longueur | plages | part |
+|---|---|---|
+| 1 (isolé) | 8 813 909 | 94,54 % |
+| 2 | 366 769 | 3,93 % |
+| 3 | 128 595 | 1,38 % |
+| 4 | 5 740 | 0,06 % |
+| 5 | 5 991 | 0,06 % |
+| 6 | 1 868 | 0,02 % |
+
+À noter : les plages de 3 sont vingt fois plus fréquentes que celles de
+4, et celles de 5 sont même un peu plus nombreuses que celles de 4. La
+longueur 4 est anormalement rare.
+
+**Plus longue plage trouvée : 16 entiers consécutifs**, de 8 965 036 à
+8 965 051, tous à 223 pas et sommet 53 179 010. Les deux extrémités se
+rejoignent sur 378 641, au pas 22 de chaque côté.
+
 ## Pistes
 
 - Le son, donc : une note par pas, hauteur indexée sur la valeur.
 - Un mode « tous les vols » : les mille trajectoires superposées en
   faible intensité, la courante en clair par-dessus.
 - L'histogramme des durées pour n de 1 à 1000.
-- Monter la borne de n au-delà de 1000 (le calcul suit sans peine, c'est
-  l'affichage du curseur qui demande à être repensé).
+- Dessiner le voisin (n−1 ou n+1) en filigrane derrière la courbe, pour
+  **voir** la confluence au lieu de comparer deux captures d'écran.
+- Afficher le point de confluence avec le voisin dans la ligne d'état.
+- Monter encore la borne de n : le calcul suit sans peine, c'est la
+  précision du curseur qui devient le facteur limitant.
