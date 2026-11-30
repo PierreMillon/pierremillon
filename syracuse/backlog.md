@@ -132,6 +132,33 @@ Pour un n donné on s'arrête aussi dès que la suite passe **sous n** :
 tout ce qui est plus petit est déjà connu. Chaque entier n'est donc
 visité qu'un petit nombre de fois.
 
+### Le défaut de vitesse de la version 3
+
+La première version exacte mettait **1 500 s par milliard** et annonçait
+2,8 milliards de « recours à l'arithmétique illimitée » — soit presque
+un par nombre, alors qu'ils devaient être rarissimes. Le secours ne se
+déclenchait pas sur un débordement : dès que le vol redescendait sous
+son point de départ **en restant au-dessus de 10⁸**, la table mémoire ne
+pouvait rien dire, et tout le reste du vol était rejoué en BigInt.
+
+Correction : on ne descend plus « sous n » mais **jusqu'à 10⁸**, en
+doubles, et la table prend le relais exactement là où elle commence à
+savoir répondre. Plus aucun appel à BigInt dans la boucle chaude.
+
+| | version 3 | version 4 |
+|---|---|---|
+| par milliard | 1 500 s | ~200 s au début, ~540 s à la fin |
+| recours BigInt sur 10¹⁰ | ~9 milliards (projeté) | **4 472** |
+
+Le déclencheur des records d'altitude reste complet malgré l'arrêt
+anticipé : le sommet vrai vaut max(sommet partiel, sommet du point
+d'arrivée), et le sommet du point d'arrivée est toujours inférieur ou
+égal au record déjà atteint — pour n ≤ 10⁸ parce que le point d'arrivée
+est plus petit que n, au-delà parce que le plus haut sommet de toute la
+plage 10⁸ vaut 1,09 × 10¹⁵, sous tout record ultérieur. Un nouveau
+record exige donc que le **sommet partiel** batte le record courant :
+rien ne peut passer au travers.
+
 ### L'exactitude des entiers — et le piège qui a failli passer
 
 Le raisonnement initial était « le plus haut sommet tient sous 2⁵³, donc
@@ -167,7 +194,35 @@ trajectoire issue de n ≤ 10⁸ ne l'a donc jamais franchi, et toute son
 arithmétique était exacte. Les 99 détenteurs ont par ailleurs été
 rejoués un par un en entiers illimités : aucun écart.
 
-Mesures : les cent premiers millions en 5,8 s ; le milliard en 208 s.
+### Le balayage publié : dix milliards, en 75 minutes
+
+| | |
+|---|---|
+| portée | 10¹⁰ |
+| durée | 4 522 s (75 min) |
+| records de durée | 72 |
+| records d'altitude | 45 |
+| recours aux entiers illimités | 4 472 |
+| **record de durée** | n = 9 780 657 630, **707 pas** |
+| **record d'altitude** | n = 8 528 817 511, **9 072 297 468 678 299 012** |
+
+Le sommet record vaut **mille fois 2⁵³** : sans le secours en entiers
+illimités il était tout simplement inatteignable. Ce n'était donc pas
+une précaution théorique.
+
+Deux contrôles, indépendants l'un de l'autre :
+
+- les **117 détenteurs** ont été rejoués un par un en entiers illimités,
+  sans une seule dépendance au flottant : **aucun écart**, et les deux
+  listes sont strictement croissantes ;
+- les deux records se retrouvent dans la littérature sur la règle
+  classique 3n+1 : n = 9 780 657 630 est le record de durée connu, et
+  n = 8 528 817 511 celui d'excursion, à 18 144 594 937 356 598 024 —
+  **exactement le double** du sommet trouvé ici, ce que la règle
+  compressée impose pour un vol qui monte.
+
+Mesures : les cent premiers millions en 5,2 s ; le premier milliard en
+203 s ; le dixième en 548 s (les vols s'allongent avec n).
 
 ## Conformité à la charte (../REGLES-JEUX.md)
 
