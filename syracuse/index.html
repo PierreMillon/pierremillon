@@ -162,6 +162,12 @@
     <h3 data-t="recAlt">Records d'altitude</h3>
     <table><thead><tr><th data-t="thN">n</th><th data-t="thPeak">sommet atteint</th></tr></thead><tbody id="tabAlt"></tbody></table>
     <p data-t="recNote"></p>
+    <h3 data-t="voisHead">Courbes voisines</h3>
+    <p data-t="voisIntro"></p>
+    <table><thead><tr><th data-t="thUpTo">n jusqu'à</th><th>j&nbsp;≤&nbsp;4</th><th>j&nbsp;≤&nbsp;8</th><th data-t="thMed">médiane</th><th data-t="thSame">même durée</th></tr></thead><tbody id="tabJonc"></tbody></table>
+    <p data-t="voisMid"></p>
+    <table><thead><tr><th data-t="thUpTo">n jusqu'à</th><th data-t="thShare">part</th><th data-t="thRun">plus longue plage</th></tr></thead><tbody id="tabPlage"></tbody></table>
+    <p data-t="voisNote"></p>
   </div>
   <button id="recClose" data-t="close">Fermer</button>
 </div>
@@ -198,6 +204,9 @@
   var RECORDS = {"limite":100000000,"secondes":5.8,"duree":[{"n":2,"v":1},{"n":3,"v":5},{"n":6,"v":6},{"n":7,"v":11},{"n":9,"v":13},{"n":18,"v":14},{"n":25,"v":16},{"n":27,"v":70},{"n":54,"v":71},{"n":73,"v":73},{"n":97,"v":75},{"n":129,"v":77},{"n":171,"v":79},{"n":231,"v":81},{"n":313,"v":83},{"n":327,"v":91},{"n":649,"v":92},{"n":703,"v":108},{"n":871,"v":113},{"n":1161,"v":115},{"n":2223,"v":116},{"n":2463,"v":132},{"n":2919,"v":137},{"n":3711,"v":150},{"n":6171,"v":165},{"n":10971,"v":169},{"n":13255,"v":174},{"n":17647,"v":176},{"n":23529,"v":178},{"n":26623,"v":194},{"n":34239,"v":196},{"n":35655,"v":204},{"n":52527,"v":214},{"n":77031,"v":221},{"n":106239,"v":223},{"n":142587,"v":236},{"n":156159,"v":241},{"n":216367,"v":243},{"n":230631,"v":278},{"n":410011,"v":282},{"n":511935,"v":295},{"n":626331,"v":319},{"n":837799,"v":329},{"n":1117065,"v":331},{"n":1501353,"v":333},{"n":1723519,"v":349},{"n":2298025,"v":351},{"n":3064033,"v":353},{"n":3542887,"v":366},{"n":3732423,"v":374},{"n":5649499,"v":384},{"n":6649279,"v":416},{"n":8400511,"v":429},{"n":11200681,"v":431},{"n":14934241,"v":433},{"n":15733191,"v":441},{"n":31466382,"v":442},{"n":36791535,"v":466},{"n":63728127,"v":592}],"altitude":[{"n":2,"v":2},{"n":3,"v":8},{"n":7,"v":26},{"n":15,"v":80},{"n":27,"v":4616},{"n":255,"v":6560},{"n":447,"v":19682},{"n":639,"v":20762},{"n":703,"v":125252},{"n":1819,"v":638468},{"n":4255,"v":3405068},{"n":4591,"v":4076810},{"n":9663,"v":13557212},{"n":20895,"v":25071632},{"n":26623,"v":53179010},{"n":31911,"v":60506432},{"n":60975,"v":296639576},{"n":77671,"v":785412368},{"n":113383,"v":1241055674},{"n":138367,"v":1399161680},{"n":159487,"v":8601188876},{"n":270271,"v":12324038948},{"n":665215,"v":26241642656},{"n":704511,"v":28495741760},{"n":1042431,"v":45119577824},{"n":1212415,"v":69823368404},{"n":1441407,"v":75814787186},{"n":1875711,"v":77952174848},{"n":1988859,"v":78457189112},{"n":2643183,"v":95229909242},{"n":2684647,"v":176308906472},{"n":3041127,"v":311358950810},{"n":3873535,"v":429277584788},{"n":4637979,"v":659401147466},{"n":5656191,"v":1206246808304},{"n":6416623,"v":2399998472684},{"n":6631675,"v":30171305459816},{"n":19638399,"v":153148462601876},{"n":38595583,"v":237318849425546},{"n":80049391,"v":1092571914585050}]};
 
   var VERSIONS = [
+    { v: "v4",
+      fr: "Les courbes voisines ont leur section dans le menu Records. Deux entiers voisins finissent toujours par tomber sur un même nombre, et à partir de là les deux vols sont le même vol : c'est pour ça que 462 et 463 affichent 82 pas et le sommet 4 616 tous les deux. Le délai de jonction a été mesuré sur quatre ordres de grandeur, et sa part de tête ne bouge pas d'un dixième de point entre dix mille et trois millions — la condition ne dépend que des derniers chiffres binaires de n, pas de sa taille. Les plages d'entiers consécutifs parfaitement superposables, elles, s'allongent : 23 d'affilée à partir de 104 161 282.",
+      en: "Neighbouring curves get their own section in the Records menu. Two neighbouring integers always end up landing on the same number, and from there the two flights are one flight: that is why 462 and 463 both show 82 steps and peak 4,616. The junction delay was measured across four orders of magnitude, and its leading share does not shift by a tenth of a point between ten thousand and three million — the condition depends only on the last binary digits of n, not on its size. The runs of perfectly superposable consecutive integers, on the other hand, keep growing: 23 in a row from 104,161,282." },
     { v: "v3",
       fr: "n va désormais jusqu'à un million, au lieu de mille. Le curseur sert au voyage grossier ; les flèches et le glissé sur la courbe avancent toujours d'un seul nombre, et c'est ce pas de un qui permet de voir deux voisins se rejoindre. Le bouton ★ Record saute au plus long vol de la plage, pris dans la table calculée hors ligne plutôt que recalculé à chaque appui.",
       en: "n now goes up to a million instead of a thousand. The slider is for coarse travel; the arrows and dragging across the curve still move one number at a time, and it is that step of one that lets you watch two neighbours merge. The ★ Record button jumps to the longest flight in range, taken from the table computed offline rather than recomputed on every press." },
@@ -207,6 +216,25 @@
     { v: "v1",
       fr: "Premier jet : on suit un nombre pas à pas jusqu'à 1. Règle compressée (3n+1)/2 par défaut, règle classique 3n+1 au choix. Le graphique se recadre tout seul sur les deux axes, le nombre se change au curseur ou en glissant sur la courbe, et l'échelle passe du linéaire au logarithmique. Les records de durée et d'altitude ont été calculés hors ligne.",
       en: "First pass: follow a number step by step down to 1. Compressed rule (3n+1)/2 by default, classic 3n+1 on demand. The graph rescales itself on both axes, the number changes with the slider or by dragging across the curve, and the scale switches between linear and logarithmic. The duration and altitude records were computed offline." }
+  ];
+
+  // Mesures hors ligne sur les courbes voisines (voir backlog.md).
+  // JONCTION : pour chaque couple (n, n+1) on cherche le premier nombre
+  // commun aux deux vols ; j est le nombre de pas qu'il faut pour
+  // l'atteindre. Au-delà, les deux courbes sont rigoureusement confondues.
+  var JONCTION = [
+    { n: 1e4, j4: 18.7, j8: 32.0, med: 35, eg: 42.2 },
+    { n: 1e5, j4: 18.8, j8: 32.0, med: 46, eg: 45.4 },
+    { n: 1e6, j4: 18.8, j8: 32.0, med: 51, eg: 47.2 },
+    { n: 3e6, j4: 18.8, j8: 32.0, med: 54, eg: 47.9 }
+  ];
+  // PLAGES : entiers consécutifs ayant le même nombre de pas ET le même
+  // sommet — donc deux courbes superposables au point près, comme 462/463.
+  var PLAGES = [
+    { n: 1e6, part: 6.70, long: 13, debut: 795201 },
+    { n: 1e7, part: 6.77, long: 16, debut: 8965036 },
+    { n: 1e8, part: 6.82, long: 20, debut: 93186987 },
+    { n: 4e8, part: 6.83, long: 23, debut: 104161282 }
   ];
 
   var TXT = {
@@ -220,6 +248,15 @@
       hintZero: "0 se renvoie à lui-même : la suite ne part jamais",
       thN: "n", thSteps: "pas", thPeak: "sommet atteint",
       recDur: "Records de durée", recAlt: "Records d'altitude",
+      thUpTo: "n jusqu'à",
+      thMed: "médiane",
+      thSame: "même durée",
+      thShare: "part",
+      thRun: "plus longue plage",
+      voisHead: "Courbes voisines",
+      voisIntro: "Deux entiers voisins n et n+1 partent chacun de leur côté, puis tombent tôt ou tard sur un même nombre : à partir de ce point les deux vols sont le même vol, et les deux courbes sont rigoureusement confondues jusqu'à 1. Le délai de jonction j est le nombre de pas qu'il faut pour y arriver — c'est le seul paramètre qui dit à quel point les deux dessins se ressemblent. Il ne descend jamais sous 3.",
+      voisMid: "Ce tableau est l'étonnant : les proportions de tête ne bougent pas d'un dixième de point entre dix mille et trois millions. C'est que « se rejoindre en au plus j pas » ne dépend que des derniers chiffres binaires de n, pas de sa taille — la condition est locale et périodique, donc sa fréquence est fixée d'avance. Seule la queue grandit : la médiane passe de 35 à 54, parce qu'un vol plus haut met plus longtemps à se recoller. Quand les deux côtés atteignent la jonction en autant de pas, les deux vols ont la même longueur et le même sommet : c'est le cas de 462 et 463, jonction en 6 pas des deux côtés, 82 pas et sommet 4 616 pour les deux.",
+      voisNote: "Les plages s'allongent avec n — 23 entiers d'affilée à partir de 104 161 282 donnent tous 23 fois la même courbe — mais leur part reste collée à 6,8 %. Si l'on ne demande que le même nombre de pas, sans exiger le même sommet, c'est la moitié des couples voisins qui se confondent, et la plus longue plage atteint 130 entiers à partir de 361 486 064. Mesuré en arithmétique exacte jusqu'à quatre cents millions.",
       recIntro: "",
       recNote: "Attention à la comparaison : ces vols-là montent tous, et pour un vol qui monte le sommet compressé vaut exactement la moitié du sommet classique, puisqu'on ne pose jamais 3n+1 avant de le diviser. Le record de 56 991 483 520 pour n = 704 511 se lit donc ici 28 495 741 760. Ce n'est pas une règle générale pour autant : un vol qui ne dépasse jamais son point de départ a le même sommet dans les deux écritures, et il en existe même qui ne montent que sans le facteur 1/2 — 109 sur les mille premiers. En revanche la liste ci-dessus, elle, ne dépend pas de la règle : les deux palmarès ont été recalculés séparément jusqu'à cent millions et donnent exactement les mêmes nombres, dans le même ordre. Seules les valeurs de droite changent.",
       intro: "Pair, on divise par deux. Impair, on triple et on ajoute un. La règle compressée fait (3n+1)/2 d'un coup sur un impair — c'est exact, puisque 3n+1 est alors forcément pair. Personne ne sait démontrer que toute suite finit par retomber sur 1 : c'est la conjecture de Collatz, ouverte depuis 1937. Astuce : ajoute la page à ton écran d'accueil, elle s'ouvre alors en plein écran."
@@ -234,6 +271,15 @@
       hintZero: "0 maps to itself: the sequence never starts",
       thN: "n", thSteps: "steps", thPeak: "peak reached",
       recDur: "Duration records", recAlt: "Altitude records",
+      thUpTo: "n up to",
+      thMed: "median",
+      thSame: "same length",
+      thShare: "share",
+      thRun: "longest run",
+      voisHead: "Neighbouring curves",
+      voisIntro: "Two neighbouring integers n and n+1 each set off on their own, then sooner or later land on the same number: from that point on the two flights are one flight, and the two curves coincide exactly all the way down to 1. The junction delay j is the number of steps it takes to get there — the only parameter that says how alike the two drawings are. It never drops below 3.",
+      voisMid: "This table is the surprising one: the leading proportions do not shift by a tenth of a point between ten thousand and three million. That is because \u00ab merging within j steps \u00bb depends only on the last binary digits of n, not on its size — the condition is local and periodic, so its frequency is fixed in advance. Only the tail grows: the median goes from 35 to 54, because a higher flight takes longer to rejoin. When both sides reach the junction in the same number of steps, the two flights have the same length and the same peak: that is the case of 462 and 463, junction in 6 steps on both sides, 82 steps and peak 4,616 for both.",
+      voisNote: "The runs get longer with n — 23 consecutive integers from 104,161,282 all give the same curve 23 times over — but their share stays glued to 6.8%. If you only ask for the same number of steps, without requiring the same peak, half of all neighbouring pairs coincide, and the longest run reaches 130 integers from 361,486,064. Measured in exact arithmetic up to four hundred million.",
       recIntro: "",
       recNote: "Careful when comparing: these flights all climb, and for a climbing flight the compressed peak is exactly half the classic one, since 3n+1 is never written down before being halved. The record of 56,991,483,520 for n = 704,511 therefore reads 28,495,741,760 here. It is not a general rule though: a flight that never rises above its starting point has the same peak under both writings, and some even climb only without the 1/2 factor — 109 of the first thousand. The list above, on the other hand, does not depend on the rule: both tables were recomputed separately up to a hundred million and give exactly the same numbers, in the same order. Only the right-hand values change.",
       intro: "Even, halve it. Odd, triple it and add one. The compressed rule does (3n+1)/2 in one go on an odd number — which is exact, since 3n+1 is then necessarily even. Nobody knows how to prove every sequence falls back to 1: that is the Collatz conjecture, open since 1937. Tip: add the page to your home screen, it then opens full screen."
@@ -669,7 +715,34 @@
         + RECORDS.secondes.toFixed(0) + " seconds. Here are the ones that broke a record in turn — compressed rule (3n+1)/2.");
     tableau("tabDur", RECORDS.duree);
     tableau("tabAlt", RECORDS.altitude);
+    remplitVoisines();
     syncUI(); dessine();
+  }
+
+  // Les deux tableaux des courbes voisines. Chiffres mesurés hors ligne,
+  // en arithmétique exacte ; on ne refait pas le calcul sur le téléphone.
+  function remplitVoisines() {
+    var pc = function (x, d) { var t = x.toFixed(d === undefined ? 1 : d);
+      return lang === "fr" ? t.replace(".", ",") + " %" : t + "%"; };
+    var tj = document.getElementById("tabJonc");
+    tj.innerHTML = "";
+    JONCTION.forEach(function (e) {
+      var tr = document.createElement("tr");
+      [fmt(e.n), pc(e.j4), pc(e.j8), String(e.med), pc(e.eg)].forEach(function (t) {
+        var td = document.createElement("td"); td.textContent = t; tr.appendChild(td);
+      });
+      tj.appendChild(tr);
+    });
+    var tp = document.getElementById("tabPlage");
+    tp.innerHTML = "";
+    PLAGES.forEach(function (e) {
+      var tr = document.createElement("tr");
+      var mot = lang === "fr" ? " entiers dès " : " integers from ";
+      [fmt(e.n), pc(e.part, 2), e.long + mot + fmt(e.debut)].forEach(function (t) {
+        var td = document.createElement("td"); td.textContent = t; tr.appendChild(td);
+      });
+      tp.appendChild(tr);
+    });
   }
 
   // ------------------------------------------------------------ démarrage

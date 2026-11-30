@@ -276,6 +276,57 @@ longueur 4 est anormalement rare.
 8 965 051, tous à 223 pas et sommet 53 179 010. Les deux extrémités se
 rejoignent sur 378 641, au pas 22 de chaque côté.
 
+### À quelle hauteur de n le phénomène tient-il ? (mesure jusqu'à 4·10⁸)
+
+Mesure refaite en arithmétique exacte, sur quatre ordres de grandeur,
+pour répondre à la question « est-ce que ça se dilue quand n grandit ? ».
+
+Délai de jonction *j* des couples (n, n+1), par tranche de 200 000
+couples prise au voisinage de chaque borne :
+
+| n jusqu'à | j ≤ 4 | j ≤ 8 | j ≤ 16 | médiane | max | même durée |
+|---|---|---|---|---|---|---|
+| 10⁴ | 18,7 % | 32,0 % | 38,5 % | 35 | 153 | 42,2 % |
+| 10⁵ | 18,8 % | 32,0 % | 38,5 % | 46 | 208 | 45,4 % |
+| 10⁶ | 18,8 % | 32,0 % | 38,5 % | 51 | 272 | 47,2 % |
+| 3·10⁶ | 18,8 % | 32,0 % | 38,5 % | 54 | 276 | 47,9 % |
+
+**Les colonnes de tête ne bougent pas d'un dixième de point.** Ce n'est
+pas un hasard de l'échantillon : « se rejoindre en au plus *j* pas » est
+une condition sur les derniers chiffres binaires de n, pas sur sa
+taille. La condition est locale et périodique, donc sa fréquence est une
+fraction fixée d'avance — c'est la même raison qui donne les 12,5 % =
+1/8 de la jonction en 3 pas. Et *j* ≥ 3 toujours : aucun couple voisin
+ne se rejoint en moins de trois pas.
+
+Seule la **queue** grandit : médiane 35 → 54, max 153 → 276. Un vol qui
+monte plus haut met plus longtemps à retomber sur son voisin.
+
+Plages d'entiers consécutifs à même nombre de pas **et** même sommet :
+
+| n jusqu'à | couples | part | plus longue plage |
+|---|---|---|---|
+| 10⁶ | 66 998 | 6,70 % | 13 entiers dès 795 201 |
+| 10⁷ | 676 780 | 6,77 % | 16 entiers dès 8 965 036 |
+| 10⁸ | 6 815 101 | 6,82 % | 20 entiers dès 93 186 987 |
+| 4·10⁸ | 27 305 861 | 6,83 % | **23 entiers dès 104 161 282** |
+
+Même tableau en n'exigeant que le même nombre de pas (sommet libre) :
+
+| n jusqu'à | part | plus longue plage |
+|---|---|---|
+| 10⁶ | 47,72 % | 40 entiers dès 596 310 (67 pas) |
+| 10⁷ | 49,65 % | 65 entiers dès 5 772 712 (140 pas) |
+| 10⁸ | 51,24 % | 98 entiers dès 98 041 684 (114 pas) |
+| 4·10⁸ | 52,09 % | **130 entiers dès 361 486 064 (184 pas)** |
+
+Donc : la **part** est quasi constante (6,8 %, et 52 % sans la condition
+de sommet — elle monte très lentement), mais les **plages s'allongent**
+régulièrement avec n. Vingt-trois entiers d'affilée qui donnent
+exactement la même courbe, ce n'est plus une curiosité isolée.
+
+Scripts : `voisines.mjs` dans le bac à sable de la session.
+
 ## Pistes
 
 - Le son, donc : une note par pas, hauteur indexée sur la valeur.

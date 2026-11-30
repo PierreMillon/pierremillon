@@ -106,8 +106,13 @@
     background: #000; border: 2px solid var(--ink);
   }
   /* Le numéro de version se tient en haut, à droite de la ligne d'état :
-     visible dès l'ouverture, sans manger une ligne du panneau. */
-  .hud .verHud { margin-left: auto; opacity: 0.6; }
+     visible dès l'ouverture, sans manger une ligne du panneau. On peut le
+     toucher, il ouvre l'Historique — règle commune à tous les programmes. */
+  .hud .verHud { margin-left: auto; pointer-events: auto; }
+  .hud .verHud button {
+    border: 0; padding: 0 2px; font-size: 11.5px;
+    color: var(--ink); font-weight: 600; opacity: 0.6;
+  }
 
   /* Petit téléphone (320 px) : l'en-tête à quatre boutons ne tient plus à
      la taille normale — on resserre plutôt que de laisser déborder. */
@@ -179,7 +184,7 @@
     <span><span data-t="gen">Génération</span> <b id="genOut">0</b></span>
     <span><span data-t="pop">Vivants</span> <b id="popOut">0</b></span>
     <span><span data-t="ruleLbl">Règle</span> <b id="ruleOut">5766</b></span>
-    <span class="verHud"><b id="verOut">v1</b></span>
+    <span class="verHud"><button id="verOut">v1</button></span>
   </div>
   <div class="note" id="emptyMsg" hidden data-t="empty"></div>
   <div class="hint" id="hint" data-t="hint">Tourne au doigt · touche un cube pour l'ôter, l'étage éclairé pour en poser</div>
@@ -1184,6 +1189,9 @@
   ];
 
   var VERSIONS = [
+    { v: "v9",
+      fr: "Le numéro de version, en haut à droite, s'ouvre au toucher : il mène à l'Historique, comme sur les autres pages.",
+      en: "The version number, top right, opens on a tap: it leads to the History, as on the other pages." },
     { v: "v8",
       fr: "Le jeu sort du cube : il se joue maintenant en 1, 2, 3 ou 4 dimensions. Une cellule a 3^d − 1 voisines — 2 sur une ligne, 8 à plat, 26 en volume, 80 en 4D — donc les règles changent avec la dimension et ne sont pas transposables. En 1D on voit la trace du temps qui descend (le triangle de Sierpiński sort d'une seule cellule allumée) ; en 2D c'est le jeu de Conway ; en 4D l'hypercube est montré en tranches, n cubes côte à côte qui tournent ensemble. La règle 4D n'était pas connue : elle a été trouvée en balayant 53 460 règles, dont 594 tiennent sans remplir l'espace, et la retenue produit 39 familles d'oscillateurs. Le numéro de version est remonté en haut de l'écran.",
       en: "The game leaves the cube: it now plays in 1, 2, 3 or 4 dimensions. A cell has 3^d − 1 neighbours — 2 on a line, 8 on a grid, 26 in a volume, 80 in 4D — so the rules change with the dimension and do not carry over. In 1D you see time's trace running downward (the Sierpiński triangle grows from a single lit cell); in 2D it is Conway's game; in 4D the hypercube is shown as slices, n cubes side by side turning together. The 4D rule was not known: it was found by sweeping 53,460 rules, of which 594 hold without filling space, and the one kept produces 39 families of oscillators. The version number has moved to the top of the screen." },
@@ -2271,6 +2279,10 @@
     document.getElementById("pat").hidden = true;
   });
   document.getElementById("histBtn").addEventListener("click", function () {
+    document.getElementById("hist").hidden = false;
+  });
+  // Le numéro de version ouvre l'Historique (charte commune).
+  document.getElementById("verOut").addEventListener("click", function () {
     document.getElementById("hist").hidden = false;
   });
   document.getElementById("histClose").addEventListener("click", function () {
