@@ -132,8 +132,40 @@ Pour un n donné on s'arrête aussi dès que la suite passe **sous n** :
 tout ce qui est plus petit est déjà connu. Chaque entier n'est donc
 visité qu'un petit nombre de fois.
 
-Les entiers restent exacts : le plus haut sommet croisé tient très en
-dessous de 2⁵³, donc aucun arrondi.
+### L'exactitude des entiers — et le piège qui a failli passer
+
+Le raisonnement initial était « le plus haut sommet tient sous 2⁵³, donc
+aucun arrondi ». **Il est faux**, et il a coûté neuf records erronés sur
+un balayage à 10¹⁰.
+
+Ce n'est pas le sommet qui déborde en premier, c'est le **produit
+intermédiaire**. Écrire `(3*v+1)/2` fabrique 3v+1 avant de diviser, et
+3v+1 franchit 2⁵³ dès que v dépasse (2⁵³−1)/3 ≈ 3,002 × 10¹⁵ — soit
+trois fois plus tôt que le résultat. Au-delà, JavaScript arrondit en
+silence : la parité change, la trajectoire part ailleurs, et le vol
+calculé n'est plus celui du nombre demandé. Les neuf « records
+d'altitude » faux n'étaient pas de vraies altitudes, c'était du bruit
+d'arrondi pris pour des sommets.
+
+Deux corrections, dans cet ordre :
+
+1. **L'identité** : pour v impair, (3v+1)/2 = **v + (v+1)/2**, et (v+1)/2
+   est entier puisque v est impair. Aucun intermédiaire ne dépasse donc
+   le résultat lui-même, et le calcul est exact tant que le résultat tient
+   sous 2⁵³. Le seuil de sûreté passe de 3 × 10¹⁵ à
+   9 × 10¹⁵.
+2. **Le secours** : si le résultat devait franchir 2⁵³, on rejoue ce
+   nombre-là en entiers illimités (BigInt). C'est rarissime — zéro cas
+   sur 400 000 tirages jusqu'à 10¹⁰ — donc sans effet sur la durée, mais
+   les cas existent : n = 319 804 831 culmine réellement à
+   707 118 223 359 971 240, très au-dessus de 2⁵³.
+
+**La table publiée jusqu'à 10⁸ est intacte**, et c'est démontrable et non
+pas constaté : le plus haut sommet de toute la plage vaut
+1 092 571 914 585 050, bien sous le seuil de 3 × 10¹⁵ ; aucune
+trajectoire issue de n ≤ 10⁸ ne l'a donc jamais franchi, et toute son
+arithmétique était exacte. Les 99 détenteurs ont par ailleurs été
+rejoués un par un en entiers illimités : aucun écart.
 
 Mesures : les cent premiers millions en 5,8 s ; le milliard en 208 s.
 
