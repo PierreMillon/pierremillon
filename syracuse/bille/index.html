@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Du trait à la bille — Syracuse</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: carnet de recherche de Michael, terminal à phosphore vert comme son site L1
+   IDEA: un carnet de labo, une paillasse par étape, chaque étape nourrit la suivante
+   PICTURE: chaque étape a son instrument vivant (noyaux, dessin au doigt, blob tranché, billes)
+   COLOUR and TYPE: noir profond, vert phosphore, ambre pour ce qu'on cherche, rouge pour ce qui repousse ; VT323 + IBM Plex Mono
+   LAYOUT: fil rouge, 8 paillasses, Conway, M. Levy, plan */
+:root{color-scheme:light dark;--bg:light-dark(#f2f6f1,#050a06);--panel:light-dark(#fff,#0b140d);--ink:light-dark(#0f2a16,#b9f5c4);--dim:light-dark(#4c6b54,#5f9b6b);--g:light-dark(#127a32,#39ff6a);--amb:light-dark(#b45a00,#ffb43c);--red:light-dark(#b3261e,#ff5f56);--blu:light-dark(#1d5fb4,#6cb6ff);--line:light-dark(#cfe0d2,#163a1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Mono",ui-monospace,monospace;overflow-x:clip}
+html{scroll-padding-top:60px}
+.band{padding:clamp(20px,4vw,44px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:VT323,monospace;font-weight:400;line-height:1.05;color:var(--g);text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:34px}h3{font-size:26px;margin-top:18px}
+p,li{max-width:72ch}.dim{color:var(--dim)}.sm{font-size:13px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px)}
+.nav button.ver{flex:none;font:13px "IBM Plex Mono",monospace;color:var(--amb);background:none;border:1px solid var(--amb);border-radius:16px;padding:6px 10px;cursor:pointer}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:min(560px,92vw)}dialog li{margin:6px 0;font-size:14px}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:16px;padding:6px 10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.fig{position:relative;min-height:320px}.fig.tall{min-height:380px}.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.fig{min-height:270px}}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button.chip{font:14px "IBM Plex Mono",monospace;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.chip.on{border-color:var(--g);color:var(--g)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+label{display:block;font-size:13px;color:var(--dim)}
+input[type=range]{width:100%;accent-color:var(--g);min-height:32px}
+input[type=number],input[type=text]{width:100%;font:16px "IBM Plex Mono",monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px}
+:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}.fr>span:last-child{padding:0 4px}
+.out{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:15px}.out b{color:var(--g);font-weight:600}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.chain a{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.chain a b{font-family:VT323,monospace;font-size:24px;color:var(--g);display:block;font-weight:400}
+.chain small{display:block;color:var(--amb);margin-top:6px}
+@media(max-width:800px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.crit{border:1px solid var(--line);border-radius:10px;padding:6px 14px;margin:14px 0;font-size:14px;background:var(--panel)}.crit p{margin:8px 0}.crit .pro{color:var(--g)}.crit .con{color:var(--red)}
+.q{border-left:3px solid var(--amb);padding:4px 0 4px 14px;margin:14px 0}.q b{color:var(--amb)}
+.map{display:grid;gap:3px;margin-top:10px}
+.map button{font:12px "IBM Plex Mono",monospace;min-height:40px;border-radius:6px;border:1px solid var(--line);color:var(--ink);cursor:pointer;padding:0}
+.map button.sel{outline:2px solid var(--ink);outline-offset:1px}.map button.pv{box-shadow:inset 0 0 0 2px var(--blu)}
+.map .hd{font-size:12px;color:var(--dim);display:flex;align-items:center;justify-content:center}
+.seq{font-size:13px;color:var(--dim);overflow-wrap:anywhere;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:400}td.n{text-align:right;white-space:nowrap}
+ol.plan{padding-left:1.3em}ol.plan li{margin:0 0 12px}.st{font-size:12px;padding:1px 7px;border-radius:20px;border:1px solid currentColor;margin-left:6px;white-space:nowrap}
+.done{color:var(--g)}.todo{color:var(--dim)}.now{color:var(--amb)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--dim)}}
+</style></head><body>
+
+<nav class="nav"><a href="../../">← Portfolio</a><a href="../">← Syracuse</a><button class="ver" id="verBtn">Version v1</button><a href="#fil">Fil rouge</a><a href="#e1">1 Noyaux</a><a href="#e2">2 Dessin</a><a href="#e2b">2 bis Nœuds</a><a href="#e3">3 Tranche</a><a href="#e4">4 Blob 3D</a><a href="#e5">5 Trampoline</a><a href="#e6">6 Volume</a><a href="#e7">7 Champ</a><a href="#e8">8 Syracuse</a><a href="#e9">9 Vibration</a><a href="#conway">Conway</a><a href="#levy">M. Levy</a><a href="#plan">Plan</a></nav>
+
+<dialog id="hist"><h2>Historique</h2><ul>
+  <li><b>v1</b> — 1er déc. 2026 : mise en ligne dans le portfolio, sous Syracuse. 9 étapes liées (noyaux, dessin, nœuds en 3D, tranches, blob, trois billes, Syracuse (a, b, c), vibration), Conway, M. Levy, plan ; pour chaque étape : avantages, inconvénients et critique mathématique.</li>
+</ul><button class="chip" id="histClose">Fermer</button></dialog>
+<div class="band" id="fil">
+  <h1>Du trait à la bille : un seul fil rouge</h1>
+  <p class="sm" style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:72ch">Tout est <b>lié</b> : la courbe de l'étape 1 (ou celle que tu dessines à l'étape 2) devient le blob 3D de l'étape 4, le trampoline en volume de l'étape 6 et le champ de l'étape 7. Les 4 cas d'énergie de l'étape 5 règlent aussi les étapes 6 et 7. Les réglages de Syracuse (étape 8) pilotent l'étape 9.</p>
+  <p>Une question revient à chaque étape : <b style="color:var(--amb)">à partir de ce qu'on voit (une courbe, des tranches, une trajectoire), retrouver ce qui est caché (des noyaux, un squelette, un trampoline)</b>.</p>
+  <p class="sm dim">Vocabulaire de la feuille. <b>Noyau</b> : un point avec un poids (positif, il repousse la courbe vers l'extérieur ; négatif, il la tire vers l'intérieur). On évite « barycentre », qui a déjà un sens précis. <b>Squelette</b> : les noyaux de toutes les tranches, reliés entre eux.</p>
+  <div class="chain">
+    <a href="#e1"><b>Courbes à noyaux</b>Une courbe = des noyaux pondérés + une constante.<small>étapes 1 à 3</small></a>
+    <a href="#e4"><b>Solide et squelette</b>On tranche, chaque tranche a ses noyaux, on les relie.<small>étape 4</small></a>
+    <a href="#e5"><b>La bille</b>Trampoline plat, en volume, puis champ sans matière.<small>étapes 5 à 7</small></a>
+    <a href="#e8"><b>Syracuse</b>Une règle (a, b, c) = une bille. Trouver la forme qui va avec.<small>étape 8</small></a>
+  </div>
+</div>
+
+<!-- 1 -->
+<div class="band" id="e1">
+  <h2>1. Courbes à noyaux qui attirent ou repoussent</h2>
+  <p>La courbe est l'ensemble des points P tels que w₁·PF₁ + w₂·PF₂ + … = k. Avec des poids de signes différents, on obtient des formes concaves et convexes, plusieurs morceaux, des trous.</p>
+  <div class="panel">
+    <div class="fig tall"><canvas id="cv1" aria-label="Courbe définie par des noyaux pondérés"></canvas></div>
+    <div class="row" id="pre1"></div>
+    <div class="ctl">
+      <div><label for="w1">Poids du noyau choisi : <b id="w1o"></b></label><input id="w1" type="range" min="-3" max="3" step="0.1"></div>
+      <div><label for="k1">Constante k : <b id="k1o"></b></label><input id="k1" type="range" min="-6" max="16" step="0.1"></div>
+    </div>
+    <div class="row"><button class="chip" id="del1">Supprimer le noyau choisi</button></div>
+    <p class="sm dim">Touche le vide : nouveau noyau. Touche un noyau : il est choisi. Glisse : il bouge. Vert = poids positif, rouge = négatif, cercle ambre = noyau choisi.</p>
+  </div>
+  <div class="crit">
+    <p><b class="pro">Avantages du modèle.</b> Une seule formule pour l'ellipse, l'ovale de Descartes, l'hyperbole et les n-ellipses ; avec des poids négatifs, on obtient des creux.</p>
+    <p><b class="con">Inconvénients.</b> Si la somme des poids est nulle ou négative, la courbe s'ouvre à l'infini ou fait des morceaux parasites. Plusieurs jeux de noyaux peuvent donner la même courbe.</p>
+    <p><b>Critique mathématique.</b> <span class="pro">✅ Ce qui marche :</span> Si tous les poids sont positifs, F(P) = w₁·PF₁ + … est une somme de fonctions convexes, donc convexe : la courbe est le bord d'une forme convexe (prouvable en L1-L2). <span class="con">❌ Ce qui ne marche pas :</span> Dès qu'un poids est négatif, F n'est plus convexe : rien ne garantit le nombre de morceaux. F a une pointe (n'est pas dérivable) en chaque noyau.</p>
+  </div>
+</div>
+
+<!-- 2 -->
+<div class="band" id="e2">
+  <h2>2. Dessine une courbe, je retrouve ses noyaux</h2>
+  <p>Dessine au doigt une courbe fermée, aussi tordue que tu veux, même avec des croisements. Quand tu lâches, elle se ferme toute seule et se lisse : je garde ses premières harmoniques de Fourier, donc c'est une somme finie de sinus et de cosinus, dérivable à l'infini, sans pic. Ensuite les noyaux se placent tout seuls pour la reproduire.</p>
+  <div class="panel">
+    <div class="fig tall"><canvas id="cv2" aria-label="Zone de dessin et noyaux trouvés"></canvas></div>
+    <div class="ctl">
+      <div><label for="m2">Nombre de noyaux : <b id="m2o"></b></label><input id="m2" type="range" min="2" max="16" step="1" value="10"></div>
+      <div><label for="h2">Lissage (harmoniques gardées) : <b id="h2o"></b></label><input id="h2" type="range" min="3" max="40" step="1" value="18"></div>
+    </div>
+    <div class="row"><button class="chip on" id="neg2">Poids négatifs autorisés</button><button class="chip" id="ex2">Exemple</button><button class="chip" id="re2">Relancer la recherche</button></div>
+    <div class="out" id="o2"></div>
+    <p class="sm dim">Vert pâle : ta courbe lissée. Vert vif : la courbe produite par les noyaux. L'écart est la distance moyenne entre les deux, en pourcentage de la taille du dessin. Un croisement ne se reproduit qu'approximativement : une courbe de niveau ne peut se croiser qu'en un point très particulier (un col).</p>
+  </div>
+  <div class="q"><b>Question inverse.</b> Pour une courbe donnée, quel est le plus petit nombre de noyaux qui la reproduit à 1 % près ? Essaie le même dessin avec 2, 3, 4 noyaux : c'est un premier « invariant » de la forme.</div>
+  <div class="crit">
+    <p><b class="pro">Avantages du modèle.</b> N'importe quelle courbe fermée lisse est approchée avec peu de paramètres (3 par noyau : x, y, poids).</p>
+    <p><b class="con">Inconvénients.</b> La recherche (ajout glouton puis petits déplacements) peut s'arrêter sur une solution moins bonne ; la solution n'est pas unique ; un croisement ne se reproduit jamais exactement.</p>
+    <p><b>Critique mathématique.</b> <span class="pro">✅ Ce qui marche :</span> La série de Fourier tronquée est une somme finie de sinus et cosinus, donc dérivable à l'infini, et elle tend vers le dessin quand on garde plus d'harmoniques. À noyaux fixés, les meilleurs poids sont la solution exacte d'un problème de moindres carrés (une projection orthogonale, algèbre linéaire). <span class="con">❌ Ce qui ne marche pas :</span> Aucun théorème ici ne garantit que l'écart tend vers 0 quand on ajoute des noyaux. Ces sommes ressemblent aux « fonctions à base radiale » (avec φ(r) = r) : la théorie existe peut-être, à vérifier.</p>
+  </div>
+</div>
+
+
+<!-- 2b -->
+<div class="band" id="e2b">
+  <h2>2 bis. Une courbe qui se croise : elle voyage en 3D</h2>
+  <p>Une courbe qui repasse sur elle-même, comme des routes qui se croisent, crée des « pics » : une courbe de noyaux ne sait pas bien se croiser. Idée : la courbe ne se coupe pas vraiment. Elle fait un voyage en 3D, et c'est son ombre à plat qui se croise. À chaque croisement, un brin passe <b>dessus</b>, l'autre <b>dessous</b>, comme un pont. C'est exactement un diagramme de nœud (le domaine où Conway a aussi travaillé).</p>
+  <div class="panel">
+    <div class="row"><button class="chip on" data-k2="tre">Trèfle</button><button class="chip" data-k2="huit">Huit</button><button class="chip" data-k2="fleur">Étoile à 5 croisements</button><button class="chip" data-k2="mine">Ma courbe (étape 2)</button></div>
+    <div class="two" style="margin-top:10px">
+      <div class="fig"><canvas id="cv2c" aria-label="Diagramme à plat avec ponts dessus et dessous"></canvas></div>
+      <div class="fig"><canvas id="cv2d" aria-label="La même courbe en 3D, à faire tourner au doigt"></canvas></div>
+    </div>
+    <div class="ctl">
+      <div><label for="lift">Soulever la courbe : <b id="lifto"></b></label><input id="lift" type="range" min="0" max="1" step="0.01" value="1"></div>
+      <div><label for="m3d">Noyaux en 3D : <b id="m3do"></b></label><input id="m3d" type="range" min="2" max="12" step="1" value="7"></div>
+    </div>
+    <div class="row"><button class="chip on" id="alt2">Dessus / dessous en alternance</button><button class="chip" id="desc2">Toujours dessus au premier passage</button><button class="chip" id="anim2">Animer</button></div>
+    <div class="out" id="o2b"></div>
+    <p class="sm dim">À gauche : l'ombre à plat. Au croisement, le brin du dessous est coupé, comme sur un plan de route. À droite : la courbe en 3D (glisse pour tourner). La hauteur z est une somme finie de sinus et cosinus, donc la courbe 3D reste dérivable à l'infini. Elle est choisie pour que la courbe soit <b>la plus courte possible</b> (comme une corde tendue) tout en gardant un écart minimal aux ponts. Puis des <b>noyaux en 3D</b> (vert : poids positif, rouge : négatif) sont cherchés pour que la courbe soit posée sur la surface w₁·PF₁ + … = k ; les anneaux pâles sont quelques tranches de cette surface.</p>
+  </div>
+  <div class="q"><b>Ce qui est remarquable.</b> Le même dessin à plat donne deux objets 3D différents selon le choix dessus/dessous. En alternance, le trèfle est un vrai nœud : impossible de le dénouer sans couper. « Toujours dessus au premier passage », la courbe se dénoue toujours : c'est un simple anneau déformé. On peut toujours choisir l'alternance, pour n'importe quel dessin fermé. Le type de nœud est un invariant de la forme, comme le nombre minimal de noyaux de l'étape 2.</div>
+  <div class="q"><b>Pourquoi le trèfle résiste aux noyaux.</b> Une courbe tracée sur une bulle (une surface sans trou, comme une sphère déformée) n'est jamais nouée. Un trèfle ne peut donc pas vivre sur une bulle : il lui faut une surface avec un trou, comme un donut (un tore). Avec des noyaux de poids négatif au centre, la surface w₁·PF₁ + … = k peut se creuser en donut. Si l'écart reste grand en mode alternance, c'est cette raison topologique, pas un défaut du calcul.</div>
+  <div class="crit">
+    <p><b class="pro">Avantages du modèle.</b> Distingue un vrai croisement d'un faux ; montre qu'un même dessin à plat donne plusieurs objets 3D.</p>
+    <p><b class="con">Inconvénients.</b> La « longueur minimale » est approchée (8 harmoniques, pénalité aux ponts), pas prouvée minimale. Pour un nœud, l'écart aux noyaux 3D ne tombe jamais à 0.</p>
+    <p><b>Critique mathématique.</b> <span class="pro">✅ Ce qui marche :</span> On peut toujours rendre un diagramme alternant. Une courbe tracée sur une surface sans trou (sphère déformée) n'est jamais nouée : un trèfle ne peut pas vivre sur une bulle. Un diagramme alternant « réduit » avec au moins un croisement est vraiment noué (Kauffman, Murasugi, Thistlethwaite, 1987). <span class="con">❌ Ce qui ne marche pas :</span> La page ne vérifie pas si ton dessin est réduit : « vrai nœud » n'est qu'une possibilité pour une courbe dessinée au doigt.</p>
+  </div>
+</div>
+
+<!-- 3 -->
+<div class="band" id="e3">
+  <h2>3. Tourner une courbe, la trancher, trouver les noyaux de la tranche</h2>
+  <p>Un morceau de courbe sur [0 ; 1] tourne autour de l'axe : c'est un solide. Un plan incliné le coupe. On cherche les 2 noyaux qui reproduisent la tranche au mieux. Pour le cône, l'écart tombe à presque 0 : la tranche est une vraie ellipse et ses noyaux sont ses foyers (théorème de Dandelin). Pour les autres profils, l'écart mesure « de combien la tranche n'est pas une ellipse ».</p>
+  <div class="panel">
+    <div class="row" id="prof"></div>
+    <div class="two" style="margin-top:10px">
+      <div class="fig"><canvas id="cv3" aria-label="Solide, plan de coupe et squelette des noyaux"></canvas></div>
+      <div class="fig"><canvas id="cv3b" aria-label="Tranche à plat et ses deux noyaux"></canvas></div>
+    </div>
+    <div class="ctl">
+      <div><label for="hh">Hauteur du plan : <b id="hho"></b></label><input id="hh" type="range" min="-1" max="1" step="0.01" value="0.3"></div>
+      <div><label for="kk">Inclinaison du plan : <b id="kko"></b></label><input id="kk" type="range" min="0" max="2" step="0.01" value="1.6"></div>
+    </div>
+    <div class="out" id="o3"></div>
+    <p class="sm dim">À gauche, en ambre : les noyaux de toutes les tranches parallèles, reliés (le squelette). À droite : la tranche à plat, ses 2 noyaux, et la somme PF₁ + PF₂ mesurée sur tout le bord (si min = max, c'est une ellipse exacte).</p>
+  </div>
+  <div class="q"><b>Théorème à fabriquer.</b> « Toutes les tranches planes sont des ellipses ⇔ le profil est une droite (cône) ou… ? » Indice : la sphère (profil en demi-cercle) donne des cercles. Quels autres profils ? Le cas du cône est à ta portée en L1.</div>
+  <div class="crit">
+    <p><b class="pro">Avantages du modèle.</b> Vérifie le théorème de Dandelin à l'écran (cône : écart ≈ 0) et mesure de combien une tranche s'éloigne d'une ellipse.</p>
+    <p><b class="con">Inconvénients.</b> Seulement 2 noyaux par tranche ; le squelette saute quand la tranche touche le bord du solide (face plate en x = 1).</p>
+    <p><b>Critique mathématique.</b> <span class="pro">✅ Ce qui marche :</span> Cône et sphère : toutes les tranches planes fermées sont des ellipses ou des cercles (Dandelin, prouvé). Piste de théorème : les profils tels que f(x)² = a·x² + b·x + c donnent des quadriques, dont toutes les tranches sont des coniques. Exemple : y = √x donne f² = x, un paraboloïde, donc ses tranches fermées sont de vraies ellipses (vérifié à l'écran : écart 0,01 % pour hauteur 0,3 et inclinaison 2). <span class="con">❌ Ce qui ne marche pas :</span> La réciproque (« toutes les tranches sont des coniques ⇒ quadrique ») n'est pas démontrée ici. Pour sin et x², rien ne garantit que les noyaux varient continûment d'une tranche à l'autre.</p>
+  </div>
+</div>
+
+<!-- 4 -->
+<div class="band" id="e4">
+  <h2>4. Un blob en 3D, ses tranches, son squelette</h2>
+  <p>Par défaut, le blob est fait de <b>ta courbe de l'étape 1 ou 2</b> : ses noyaux sont posés dans le plan du milieu, donc la tranche du milieu est exactement ta courbe, et les autres tranches s'en déduisent. Le bouton propose aussi deux blobs de pâte à modeler. On la coupe en tranches horizontales. Chaque tranche est une courbe complexe ; ses noyaux sont recherchés comme à l'étape 2. On relie les noyaux d'une tranche à la suivante : c'est le squelette.</p>
+  <div class="panel">
+    <div class="fig tall"><canvas id="cv4" aria-label="Blob 3D tranché avec son squelette, à faire tourner au doigt"></canvas></div>
+    <div class="row"><button class="chip on" id="b4s">Tranches</button><button class="chip on" id="b4k">Squelette</button><button class="chip" id="b4r">Rotation auto</button><button class="chip" id="b4n">Blob : ta courbe 2D</button></div>
+    <div class="out" id="o4"></div>
+    <p class="sm dim">Glisse pour faire tourner. Taille d'un noyau = son poids. Le calcul des noyaux se fait tranche par tranche : chaque tranche part des noyaux de la précédente, ce qui garde le squelette continu.</p>
+  </div>
+  <div class="q"><b>Question.</b> Le squelette (points + poids + liens) suffit-il à reconstruire le blob ? Si oui, c'est une « carte d'identité » de la forme, comme le spectre chez M. Levy.</div>
+  <div class="crit">
+    <p><b class="pro">Avantages du modèle.</b> Le même objet est vu en 2D (étape 1) et en 3D ; le squelette des noyaux est visible et se tourne au doigt.</p>
+    <p><b class="con">Inconvénients.</b> Seule la tranche du milieu est exactement ta courbe ; les autres sont recalculées approximativement. Le squelette dépend du point de départ de la recherche.</p>
+    <p><b>Critique mathématique.</b> <span class="pro">✅ Ce qui marche :</span> Dans un plan z = c, la fonction w₁·√(d₁² + (c − z₁)²) + … est continue en (x, y) : chaque tranche est bien définie. <span class="con">❌ Ce qui ne marche pas :</span> Ce n'est plus une somme de distances planes, donc pas exactement une courbe de l'étape 1. « Le squelette reconstruit-il le blob ? » reste ouvert ; la non-unicité est probable.</p>
+  </div>
+</div>
+
+<!-- 5 -->
+<div class="band" id="e5">
+  <h2>5. La bille sur un trampoline plat</h2>
+  <p>Au moment du choc, la bille touche un morceau localement plat de la forme : c'est le zoom local. Le trampoline monte et descend avec une fréquence et une harmonique. Ce système est connu des physiciens : la balle sur un plateau vibrant, qui peut devenir chaotique, et dont on peut reconstruire toute la trajectoire à partir des seuls instants de choc.</p>
+  <div class="panel">
+    <div class="row"><span class="sm dim">Les 4 cas :</span><button class="chip on" data-c5="0">Bille garde, trampoline immobile</button><button class="chip" data-c5="1">Bille perd, immobile</button><button class="chip" data-c5="2">Bille perd, trampoline vibre</button><button class="chip" data-c5="3">Bille garde, trampoline vibre</button></div>
+    <div class="two" style="margin-top:10px">
+      <div class="fig"><canvas id="cv5" aria-label="Bille rebondissant sur un trampoline vibrant"></canvas></div>
+      <div class="fig"><svg id="sv5" aria-label="Hauteur de chaque rebond"></svg></div>
+    </div>
+    <div class="row"><button class="chip" data-spd>Vitesse ×1</button></div>
+    <div class="ctl">
+      <div><label for="e5e">Énergie gardée par la bille : <b id="e5eo"></b></label><input id="e5e" type="range" min="0.5" max="1" step="0.01" value="1"></div>
+      <div><label for="e5a">Amplitude du trampoline : <b id="e5ao"></b></label><input id="e5a" type="range" min="0" max="0.3" step="0.005" value="0"></div>
+      <div><label for="e5f">Fréquence : <b id="e5fo"></b></label><input id="e5f" type="range" min="1" max="12" step="0.1" value="5"></div>
+      <div><label for="e5h">Harmonique (fréquence double) : <b id="e5ho"></b></label><input id="e5h" type="range" min="0" max="1" step="0.05" value="0"></div>
+    </div>
+    <p class="sm dim">À droite : la hauteur de chaque rebond, comme la courbe d'une suite de Syracuse.</p>
+  </div>
+  <div class="crit">
+    <p><b class="pro">Avantages du modèle.</b> Système physique réel et bien étudié (balle sur plateau vibrant, Holmes 1982), qui peut devenir chaotique. Les 4 cas d'énergie sont réglables.</p>
+    <p><b class="con">Inconvénients.</b> Une seule dimension ; calcul pas à pas avec un petit pas de temps, donc de petites erreurs au moment des chocs.</p>
+    <p><b>Critique mathématique.</b> <span class="pro">✅ Ce qui marche :</span> Plateau immobile et bille élastique : toutes les hauteurs sont égales (énergie conservée). Bille qui garde une fraction e de sa vitesse : chaque hauteur est multipliée par e² (suite géométrique), exact. <span class="con">❌ Ce qui ne marche pas :</span> Le lien avec Syracuse est une analogie, pas une équivalence : la bille a un état continu (hauteur, vitesse, phase), Syracuse est discrète.</p>
+  </div>
+</div>
+
+<!-- 6 -->
+<div class="band" id="e6">
+  <h2>6. La bille autour d'un trampoline en volume</h2>
+  <p>Vue en coupe. La forme est <b>ta courbe de l'étape 1</b>, au centre, et elle attire la bille (comme une planète). Son bord vibre. La bille rebondit, part, fait le tour, revient. En option, chaque choc modifie un peu la forme.</p>
+  <div class="panel">
+    <div class="two">
+      <div class="fig"><canvas id="cv6" aria-label="Bille autour d'une forme vibrante"></canvas></div>
+      <div class="fig"><svg id="sv6" aria-label="En haut la distance maximale, en bas le temps entre deux chocs"></svg></div>
+    </div>
+    <div class="ctl">
+      <div><label for="e6e">Énergie gardée par la bille : <b id="e6eo"></b></label><input id="e6e" type="range" min="0.6" max="1" step="0.01" value="0.95"></div>
+      <div><label for="e6a">Vibration de la forme : <b id="e6ao"></b></label><input id="e6a" type="range" min="0" max="0.15" step="0.005" value="0.06"></div>
+      <div><label for="e6f">Fréquence : <b id="e6fo"></b></label><input id="e6f" type="range" min="0.5" max="8" step="0.1" value="3"></div>
+    </div>
+    <div class="row"><button class="chip" id="m6">La forme change à chaque choc</button><button class="chip" id="r6">Relancer</button><button class="chip" data-spd>Vitesse ×1</button></div>
+  </div>
+  <div class="crit">
+    <p><b class="pro">Avantages du modèle.</b> Montre des orbites où la bille ne touche rien pendant longtemps (le temps en miroir).</p>
+    <p><b class="con">Inconvénients.</b> La gravité est d'intensité constante vers le centre (pas en 1/r² comme Newton) ; la normale au bord est calculée de façon approchée ; forme en 2D seulement.</p>
+    <p><b>Critique mathématique.</b> <span class="pro">✅ Ce qui marche :</span> Entre deux chocs, la force est centrale : le moment cinétique (r × v) est conservé, comme pour une planète. <span class="con">❌ Ce qui ne marche pas :</span> Sur une forme non convexe, les chocs rasants sont mal gérés. Rien n'est prouvé sur la répartition des chocs.</p>
+  </div>
+</div>
+
+<!-- 7 -->
+<div class="band" id="e7">
+  <h2>7. Un trampoline sans matière : un champ</h2>
+  <p>Plus de surface : seulement les noyaux de <b>ta courbe de l'étape 1</b>, qui attirent (verts) ou repoussent (rouges). L'enveloppe pointillée est la courbe à noyaux de l'étape 1, w₁·PF₁ + … = k. La bille la traverse : chaque traversée vers l'intérieur compte comme un « choc ». Au passage, le champ peut donner ou prendre de l'énergie, et l'enveloppe peut changer.</p>
+  <div class="panel">
+    <div class="two">
+      <div class="fig"><canvas id="cv7" aria-label="Bille dans un champ de noyaux"></canvas></div>
+      <div class="fig"><svg id="sv7" aria-label="En haut la hauteur des immeubles, en bas le temps entre deux passages"></svg></div>
+    </div>
+    <div class="fig" style="min-height:190px;margin-top:10px"><svg id="sv7b" aria-label="La planète déroulée : position et hauteur des immeubles"></svg></div>
+    <p class="sm dim">Le tour de l'enveloppe est déroulé à plat, de 0° à 360° autour du centre des noyaux. Trait ambre : un immeuble, à sa position et à sa hauteur. Fond bleu : combien d'immeubles tombent dans chaque zone. Les « franges » où ils se concentrent sautent aux yeux. Au-dessus, en miroir sous les hauteurs : le temps passé entre deux passages.</p>
+    <div class="ctl">
+      <div><label for="e7g">Énergie donnée à chaque passage : <b id="e7go"></b></label><input id="e7g" type="range" min="0.9" max="1.1" step="0.005" value="1"></div>
+      <div><label for="e7d">Frottement de la bille : <b id="e7do"></b></label><input id="e7d" type="range" min="0" max="0.05" step="0.001" value="0"></div>
+    </div>
+    <div class="row"><button class="chip" id="m7">L'enveloppe change à chaque passage</button><button class="chip on" id="sp7">Immeubles</button><button class="chip" id="r7">Relancer</button><button class="chip" data-spd>Vitesse ×1</button></div>
+    <p class="sm dim">Chaque fois que la bille est au plus haut, un trait part d'elle et descend perpendiculairement jusqu'à l'enveloppe : un « immeuble » posé sur la planète. Ces immeubles s'accumulent, et leurs hauteurs sont exactement les barres du graphique (valeur de w₁·PF₁ + … − k la plus grande atteinte entre deux passages). Sans frottement ni don d'énergie, l'énergie est conservée : la bille ne peut ni s'échapper ni tomber au fond.</p>
+  </div>
+  <div class="crit">
+    <p><b class="pro">Avantages du modèle.</b> Même objet que l'étape 1 ; les immeubles et la planète déroulée font apparaître des franges de concentration.</p>
+    <p><b class="con">Inconvénients.</b> Les forces des noyaux ont une intensité bornée (pas newtonienne) ; une gravité de fond est ajoutée quand la somme des poids est petite ; la « hauteur » est F − k, pas une distance en mètres.</p>
+    <p><b>Critique mathématique.</b> <span class="pro">✅ Ce qui marche :</span> Sans frottement ni don d'énergie, le champ dérive d'un potentiel (légèrement adouci près des noyaux) : l'énergie v²/2 + potentiel est conservée, donc la hauteur atteinte est bornée (aux erreurs de calcul près). <span class="con">❌ Ce qui ne marche pas :</span> L'angle autour du centre n'est pas la position le long de l'enveloppe si la forme n'est pas étoilée. Les franges sont une observation, sans explication prouvée.</p>
+  </div>
+</div>
+
+<!-- 8 -->
+<div class="band" id="e8">
+  <h2>8. Syracuse (a, b, c) : la bille exacte</h2>
+  <p style="font-size:17px">Entiers uniquement. Si a divise n : f(n) = <span class="fr"><span>n</span><span>a</span></span> ; sinon : f(n) = b·n + c. Syracuse : a = 2, b = 3, c = 1.</p>
+  <div class="panel">
+    <div class="ctl">
+      <div><label for="ia">a : on divise par</label><input id="ia" type="number" min="2" max="6" value="2"></div>
+      <div><label for="ib">b : on multiplie par</label><input id="ib" type="number" min="1" max="20" value="3"></div>
+      <div><label for="ic">c : on ajoute</label><input id="ic" type="number" min="0" max="20" value="1"></div>
+      <div><label for="in">n : départ</label><input id="in" type="number" min="1" value="27"></div>
+    </div>
+    <div class="fig" style="margin-top:12px"><svg id="tr" role="img" aria-label="Trajectoire, hauteur = logarithme de n"></svg></div>
+    <div class="out" id="o8"></div>
+    <div class="seq" id="seq"></div>
+  </div>
+
+  <h3>Le dictionnaire exact entre la règle et la bille</h3>
+  <table class="stack"><thead><tr><th>Syracuse</th><th>La bille</th></tr></thead><tbody>
+    <tr><td>la valeur n</td><td>la hauteur de la bille = ln n (logarithme)</td></tr>
+    <tr><td>diviser par a</td><td>tomber de ln a</td></tr>
+    <tr><td>b·n + c</td><td>rebondir de ln b (plus un tout petit bonus ln(1 + <span class="fr"><span>c</span><span>b·n</span></span>))</td></tr>
+    <tr><td>le cycle 4 → 2 → 1</td><td>la bille posée au fond</td></tr>
+    <tr><td>la suite des pairs et impairs</td><td>le relief du trampoline sous la bille</td></tr>
+  </tbody></table>
+  <p>Ce dictionnaire est exact, ce n'est pas une image : chaque pas de Syracuse est un saut de hauteur ln b ou une chute de ln a. Tout le mystère est dans <b>le relief</b> : qui décide si la bille tombe sur « pair » ou sur « impair » ?</p>
+
+  <h3>Reconstruire le trampoline depuis la trajectoire (un théorème qui existe)</h3>
+  <p>Terras (1976) et Everett ont montré que les k premiers pairs/impairs (le « vecteur de parité ») déterminent n modulo 2<sup>k</sup>, et réciproquement : chaque mot de k lettres arrive exactement une fois. Donc la trajectoire locale reconstruit exactement le relief local. Essaie : écris un mot de P (pair) et I (impair), je retrouve le départ.</p>
+  <div class="panel">
+    <label for="pw">Mot de rebonds (règle de Syracuse, version f(n) = 3n + 1 si impair : après un I vient forcément un P)</label>
+    <input id="pw" type="text" value="IPIPIPPP" autocomplete="off">
+    <div class="out" id="opw"></div>
+  </div>
+
+  <h3>Carte des règles pour a = <span id="amap">2</span></h3>
+  <p>Chaque case (b, c) : pourcentage des départs 1 à 300 qui retombent. Contour bleu : cas <b>déjà prouvé</b> (preuve L1 possible, voir Conway plus bas). Sans contour : observé seulement.</p>
+  <div class="panel"><div class="map" id="map"></div></div>
+  <div class="crit">
+    <p><b class="pro">Avantages du modèle.</b> Dictionnaire exact règle ⇄ bille ; théorème de Terras reconstruit le relief ; carte des règles avec les cas prouvés.</p>
+    <p><b class="con">Inconvénients.</b> Carte limitée : n ≤ 300, au plus 3 000 pas, seuil 10¹⁴. « S'envole » veut dire « observé », pas « prouvé ».</p>
+    <p><b>Critique mathématique.</b> <span class="pro">✅ Ce qui marche :</span> Hauteur = ln n, saut de ln b (plus ln(1 + c/(b·n))), chute de ln a : identité exacte. Terras (1976) : les k premiers pairs/impairs ⇔ n modulo 2ᵏ, bijection prouvée. Cas a = 2 avec c pair, b pair ou b = 1 : preuves de niveau L1. <span class="con">❌ Ce qui ne marche pas :</span> Pour b = 5 (le 5n + 1), on croit que certaines trajectoires partent à l'infini, mais à ma connaissance ce n'est démontré pour aucune.</p>
+  </div>
+</div>
+
+<!-- 9 -->
+<div class="band" id="e9">
+  <h2>9. Retrouver la vibration de la bille dans Syracuse</h2>
+  <p>Réglages pris à l'étape 8 (a, b, c, n). La « vibration du trampoline » est la suite des pas : 1 quand on fait b·n + c (le trampoline pousse), 0 quand on divise par a (la bille tombe). On regarde sa fréquence moyenne et son spectre.</p>
+  <div class="panel">
+    <div class="fig" style="min-height:150px"><svg id="sv9a" aria-label="Signal du trampoline"></svg></div>
+    <div class="fig" style="min-height:200px;margin-top:8px"><svg id="sv9b" aria-label="Spectre du signal"></svg></div>
+    <div class="out" id="o9"></div>
+    <div class="fig" style="min-height:260px;margin-top:8px"><svg id="sv9c" aria-label="Fréquence des poussées pour tous les départs"></svg></div>
+    <p class="sm dim">En bas : pour chaque départ n de 8 à 3 000, la proportion ρ de poussées jusqu'à l'entrée dans le cycle. Vert : retombe ; rouge : s'envole. Ligne ambre : la fréquence critique ρ*.</p>
+  </div>
+  <div class="q"><b>Un vrai petit théorème (niveau L1).</b> Si n arrive à 1 après O poussées et E chutes (avec c &gt; 0), alors n · b<sup>O</sup> &lt; a<sup>E</sup>, car chaque poussée multiplie par b + <span class="fr"><span>c</span><span>x</span></span> &gt; b. Donc la fréquence des poussées vérifie ρ = <span class="fr"><span>O</span><span>O + E</span></span> &lt; ρ* = <span class="fr"><span>ln a</span><span>ln a + ln b</span></span>. Pour Syracuse, ρ* ≈ 0,387. Ce n'est pas une moyenne : c'est une inégalité exacte. La conjecture revient à dire que la bille ne peut pas vibrer plus vite que ρ* indéfiniment.</div>
+  <div class="q"><b>Ce que montre le spectre.</b> Pour Syracuse, après une poussée vient toujours une chute (3n + 1 est pair) : le signal ne contient jamais « 1, 1 ». D'où une bosse vers la fréquence <span class="fr"><span>1</span><span>2</span></span> (alternance). Le reste du spectre est presque plat, comme un bruit : cette absence de rythme régulier donne l'impression que la suite est « vivante ».</div>
+  <div class="crit">
+    <p><b class="pro">Avantages du modèle.</b> Une vraie inégalité, exacte et simple ; le spectre rend visible l'absence de rythme.</p>
+    <p><b class="con">Inconvénients.</b> Spectre calculé sur 512 pas au plus ; ρ mesuré jusqu'à l'entrée dans le cycle, ce qui biaise un peu les petits n.</p>
+    <p><b>Critique mathématique.</b> <span class="pro">✅ Ce qui marche :</span> Si n atteint 1 (avec c > 0), alors n·bᴼ < aᴱ, donc ρ < ρ* = ln a / (ln a + ln b) : preuve de niveau L1. <span class="con">❌ Ce qui ne marche pas :</span> La réciproque ne marche pas : être sous ρ* pendant un moment n'empêche pas de remonter ensuite. « Spectre plat = suite vivante » est une image, pas un théorème.</p>
+  </div>
+</div>
+
+<!-- Conway -->
+<div class="band" id="conway">
+  <h2>Conway : jusqu'où faut-il restreindre ?</h2>
+  <table class="stack"><thead><tr><th>Famille</th><th>Ce qu'on sait</th></tr></thead><tbody>
+    <tr><td>Toutes les règles « reste de n modulo d → fonction affine », d quelconque</td><td>Indécidable : aucune méthode générale (Conway 1972). Kurtz et Simon (2007) : c'est aussi dur que de savoir si une machine de Turing s'arrête sur toutes ses entrées.</td></tr>
+    <tr><td>Ta famille : seulement 2 branches, n/a ou b·n + c</td><td>Personne ne sait si elle est décidable. Elle contient Syracuse, donc la trancher en entier, c'est au moins résoudre Syracuse.</td></tr>
+    <tr><td>a = 2, c pair, b impair</td><td><b>Prouvé, ça monte</b> : n impair donne b·n + c impair et plus grand, pour toujours.</td></tr>
+    <tr><td>a = 2, b pair, c impair</td><td><b>Prouvé, ça monte</b> : même argument (b ≥ 2).</td></tr>
+    <tr><td>a = 2, b = 1, c impair</td><td><b>Prouvé, ça retombe dans un cycle</b> : si n &gt; c, deux pas donnent <span class="fr"><span>n + c</span><span>2</span></span> &lt; n.</td></tr>
+    <tr><td>a = 2, b = 3, c impair</td><td>Ouvert (c = 1 : Syracuse). Lagarias a étudié tous les 3x + c.</td></tr>
+    <tr><td>a = 2, b ≥ 5 impair, c impair</td><td>Ouvert, mais on croit que presque tout monte (facteur moyen <span class="fr"><span>b</span><span>4</span></span> &gt; 1).</td></tr>
+  </tbody></table>
+  <p><b>La frontière.</b> La restriction sépare « prouvable par un argument simple » et « ouvert » exactement là où le facteur moyen <span class="fr"><span>b</span><span>a²</span></span> (pour a = 2) passe de 1 à plus de 1. Syracuse (<span class="fr"><span>3</span><span>4</span></span>) est le premier cas où la moyenne descend mais où aucune inégalité simple ne marche à chaque pas.</p>
+  <p><b>Changer de cadre, comme ℂ pour les équations.</b> Ce qu'il faudrait trouver dans notre cadre : une forme (des noyaux et une constante) telle que la « hauteur » F(n) baisse à chaque rebond, sauf au fond. En maths, ça s'appelle une fonction de Lyapunov. Le résultat de Conway dit qu'il n'existe pas de méthode qui fabrique cette forme pour toutes les règles. Il ne dit pas qu'elle n'existe pas pour Syracuse. C'est exactement l'isomorphisme que tu cherches : une règle fixée ⇄ une forme qui l'enferme.</p>
+  <p><b>Cadres déjà essayés</b> (à connaître pour ne pas les refaire) : les nombres 2-adiques (Syracuse y devient un simple décalage des chiffres), les probabilités (Tao 2019 : presque toutes les trajectoires descendent presque jusqu'en bas), les approximations de <span class="fr"><span>ln 3</span><span>ln 2</span></span> pour exclure les cycles.</p>
+</div>
+
+<!-- Levy -->
+<div class="band" id="levy">
+  <h2>Le lien avec M. Levy : l'analyse spectrale</h2>
+  <p><b>Ce qu'il fait</b> (articles publics). Cyril Levy est maître de conférences à Champollion et à l'Institut de Mathématiques de Toulouse, en géométrie différentielle et analyse géométrique. Sa thèse (2009, avec Bruno Iochum) porte sur l'action spectrale en géométrie non commutative. Ses articles calculent l'action spectrale du tore non commutatif, avec des fonctions zêta, et montrent qu'une condition diophantienne y joue un rôle. Il a aussi travaillé sur les triplets spectraux pour des variétés à bord et sur les traces d'opérateurs pseudo-différentiels.</p>
+  <p><b>L'idée en une phrase.</b> Une forme (une variété) est remplacée par un triplet : des fonctions sur la forme, un espace de Hilbert, et un opérateur de Dirac (une sorte de racine carrée du Laplacien). Les valeurs propres de cet opérateur, son spectre, sont les « notes » de la forme. L'action spectrale additionne ces notes avec un filtre, et retrouve des quantités géométriques : volume, courbure.</p>
+  <p><b>Ce qui le relie à ton projet.</b> (1) Forme → notes → forme, comme ton squelette ; (2) les tores et les réseaux d'entiers, comme les entiers de Syracuse ; (3) une condition diophantienne : approcher un nombre par des fractions, comme <span class="fr"><span>ln 3</span><span>ln 2</span></span> chez Syracuse. Ce lien-là est une piste de ma part, à lui soumettre.</p>
+
+  <h3>Combien d'heures pour comprendre son travail ?</h3>
+  <p class="dim sm">Estimation de ma part, en ne gardant que ce qui sert à ce domaine, à partir de ton niveau actuel (L1). Ce sont des ordres de grandeur, pas des promesses.</p>
+  <table><thead><tr><th>Niveau visé</th><th class="n">Heures</th></tr></thead><tbody>
+    <tr><td><b>A. Comprendre de quoi il parle</b> : valeurs propres d'une matrice, séries de Fourier sur un cercle, notes d'une corde et d'un tambour, la question de Kac, l'idée du tore non commutatif</td><td class="n">30 à 50 h</td></tr>
+    <tr><td><b>B. Suivre un de ses exposés</b> : A + espaces de Hilbert, opérateurs autoadjoints et compacts, théorème spectral, Laplacien sur un tore, loi de Weyl, noyau de la chaleur</td><td class="n">300 à 450 h</td></tr>
+    <tr><td><b>C. Lire ses articles en entier</b> : B + calcul différentiel et variétés, distributions, opérateurs pseudo-différentiels et résidu de Wodzicki, C*-algèbres, triplets spectraux, opérateur de Dirac, fonctions zêta</td><td class="n">1 200 à 1 600 h</td></tr>
+  </tbody></table>
+  <p>Le détail du niveau C, bloc par bloc : algèbre linéaire et valeurs propres (100 h) ; analyse, séries, intégrale de Lebesgue minimale (200 h) ; topologie, espaces de Hilbert et de Banach (150 h) ; Fourier (80 h) ; calcul différentiel et variétés (200 h) ; théorie spectrale des opérateurs (120 h) ; distributions et Laplacien (150 h) ; pseudo-différentiels (120 h) ; C*-algèbres et géométrie non commutative (150 h) ; lecture de ses articles (60 h).</p>
+  <p>Donc « quelques dizaines d'heures », c'est le niveau A : comprendre l'idée et lui poser de bonnes questions. C'est déjà très utile. Le niveau C correspond à peu près à une licence et un master ciblés. À 2 h par jour, B prend environ 6 mois et C environ 2 ans. Une bonne partie de B est de toute façon au programme de L2 et L3.</p>
+</div>
+
+<!-- Plan -->
+<div class="band" id="plan">
+  <h2>Le plan</h2>
+  <ol class="plan">
+    <li><b>Noyaux : la méthode</b><span class="st done">outil prêt</span><br>Étapes 1 et 2. Tester : combien de noyaux pour 1 % d'écart, selon la forme.</li>
+    <li><b>Tranches : le théorème</b><span class="st now">à toi</span><br>Prouver le cas du cône (L1 : distances, inégalité triangulaire, sphères de Dandelin). Chercher les autres profils dont toutes les tranches sont des ellipses.</li>
+    <li><b>Blob et squelette</b><span class="st now">en cours</span><br>Le squelette reconstruit-il le blob ? Deux blobs différents peuvent-ils avoir le même squelette ?</li>
+    <li><b>La bille</b><span class="st done">modèles 5, 6, 7</span><br>Classer les 4 cas d'énergie. Repérer quand la suite des hauteurs ressemble à celle de Syracuse.</li>
+    <li><b>Le dictionnaire Syracuse ⇄ bille</b><span class="st done">exact</span><br>Hauteur = ln n, sauts ln b, chutes ln a, relief = parités (Terras).</li>
+    <li><b>L'isomorphisme cherché</b><span class="st todo">le cœur</span><br>Trouver une forme (noyaux + k) telle que la hauteur baisse à chaque rebond, pour une règle fixée. Commencer par b = 1 (prouvé) pour voir à quoi ressemble la forme, puis b = 3.</li>
+    <li><b>M. Levy</b><span class="st todo">niveau A d'abord</span><br>30 à 50 h ciblées, puis lui présenter le squelette et la piste diophantienne.</li>
+    <li><b>Lectures</b><span class="st todo">à faire</span><br>Lagarias (survol du 3x + 1), Conway 1972, Kurtz et Simon 2007, Terras 1976, Tao 2019, la balle sur plateau vibrant.</li>
+  </ol>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,W:r.width,H:r.height}}
+const f2=v=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:2});
+const chips=(sel,cb)=>document.querySelectorAll(sel).forEach(b=>b.addEventListener('click',()=>cb(b)));
+const toggle=b=>{b.classList.toggle('on');return b.classList.contains('on')};
+
+/* ===== outils communs : champ, courbe de niveau, recherche de noyaux ===== */
+const Fv=(C,x,y)=>{let s=0;for(const c of C)s+=c[2]*Math.hypot(x-c[0],y-c[1]);return s};
+function contour(fn,x0,x1,y0,y1,N,M){const g=[],segs=[];for(let j=0;j<=M;j++){g[j]=new Float64Array(N+1);for(let i=0;i<=N;i++)g[j][i]=fn(x0+(x1-x0)*i/N,y0+(y1-y0)*j/M)}
+  for(let j=0;j<M;j++)for(let i=0;i<N;i++){const v=[g[j][i],g[j][i+1],g[j+1][i+1],g[j+1][i]],p=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],q=[];
+    for(let e=0;e<4;e++){const A=v[e],B=v[(e+1)%4];if((A<0)!==(B<0)){const t=A/(A-B),a=p[e],b=p[(e+1)%4];q.push([x0+(x1-x0)*(a[0]+t*(b[0]-a[0]))/N,y0+(y1-y0)*(a[1]+t*(b[1]-a[1]))/M])}}
+    for(let e=0;e+1<q.length;e+=2)segs.push([q[e][0],q[e][1],q[e+1][0],q[e+1][1]])}return segs}
+/* Recherche des noyaux : on minimise la variance de F le long de la courbe, divisée par |grad F|² (= distance au carré). */
+class Fitter{
+  constructor(pts,C,neg){this.P=pts;this.C=C.map(c=>c.slice());this.neg=neg;const n=this.C.length*3;this.m=new Float64Array(n);this.v=new Float64Array(n);this.t=0;
+    let mx=1e-9;for(const p of pts)for(const q of pts.slice(0,1))mx=Math.max(mx,Math.hypot(p[0]-q[0],p[1]-q[1]));this.sc=mx||1}
+  loss(C){const P=this.P;let mean=0;const F=new Float64Array(P.length),G=new Float64Array(P.length);
+    for(let j=0;j<P.length;j++){let s=0,gx=0,gy=0;for(const c of C){const dx=P[j][0]-c[0],dy=P[j][1]-c[1],d=Math.hypot(dx,dy)+1e-9;s+=c[2]*d;gx+=c[2]*dx/d;gy+=c[2]*dy/d}F[j]=s;G[j]=gx*gx+gy*gy;mean+=s}
+    mean/=P.length;let L=0;for(let j=0;j<P.length;j++){const e=F[j]-mean;L+=e*e/(G[j]+1e-4)}return{L:L/P.length,k:mean}}
+  step(n){for(let r=0;r<n;r++){const C=this.C,flat=C.flat(),base=this.loss(C).L,h=1e-4*this.sc,gr=new Float64Array(flat.length);
+    for(let i=0;i<flat.length;i++){const f=flat.slice();f[i]+=i%3===2?1e-4:h;const C2=[];for(let q=0;q<f.length;q+=3)C2.push([f[q],f[q+1],f[q+2]]);gr[i]=(this.loss(C2).L-base)/(i%3===2?1e-4:h)}
+    this.t++;const lr=0.02*this.sc;
+    for(let i=0;i<flat.length;i++){this.m[i]=0.9*this.m[i]+0.1*gr[i];this.v[i]=0.999*this.v[i]+0.001*gr[i]*gr[i];const mh=this.m[i]/(1-0.9**this.t),vh=this.v[i]/(1-0.999**this.t);flat[i]-=(i%3===2?0.02:lr)*mh/(Math.sqrt(vh)+1e-8)}
+    const nc=[];for(let q=0;q<flat.length;q+=3)nc.push([flat[q],flat[q+1],flat[q+2]]);
+    let s=nc.reduce((t,c)=>t+Math.abs(c[2]),0)/nc.length||1;for(const c of nc){c[2]/=s;if(!this.neg&&c[2]<0.03)c[2]=0.03}this.C=nc}
+    const r=this.loss(this.C);this.k=r.k;this.err=Math.sqrt(r.L);return this.err}
+}
+
+/* ===== objet partagé entre les étapes ===== */
+let OBJ=null,objT=null;
+function setObj(C,k,src){OBJ={C:C.map(c=>c.slice()),k};
+  if(src!==1){C1=OBJ.C.map(c=>c.slice());K1=k;sel1=0;sync1();draw1();document.querySelectorAll('[data-p1]').forEach(b=>b.classList.remove('on'))}
+  N7=OBJ.C.map(c=>c.slice());K7b=k;reset7();buildR6();reset6();if(bi===0)build4()}
+const pushObj1=()=>{clearTimeout(objT);objT=setTimeout(()=>setObj(C1,K1,1),350)};
+
+/* ===== 1. éditeur de noyaux ===== */
+const P1={
+ 'Ellipse':{c:[[-2,0,1],[2,0,1]],k:6},
+ 'Haricot':{c:[[-2.4,-0.6,1],[2.4,-0.6,1],[0,1.6,-0.7]],k:6.2},
+ 'Cœur':{c:[[-1.5,1.2,1],[1.5,1.2,1],[0,-2.2,0.9],[0,1.9,-0.9]],k:7.2},
+ 'Étoile':{c:[[0.00,3.40,1.00],[3.23,1.05,1.00],[2.00,-2.75,1.00],[-2.00,-2.75,1.00],[-3.23,1.05,1.00],[1.53,2.10,-1.10],[2.47,-0.80,-1.10],[0.00,-2.60,-1.10],[-2.47,-0.80,-1.10],[-1.53,2.10,-1.10],[0.00,0.00,2.00]],k:7.2},
+ 'Os':{c:[[-3,1,1],[-3,-1,1],[3,1,1],[3,-1,1],[0,2.4,-1.2],[0,-2.4,-1.2]],k:7},
+ 'Deux îles':{c:[[-3,0,1],[3,0,1],[0,0,-1.6]],k:2.05},
+ 'Anneau':{c:[[0.00,3.00,1.00],[2.85,0.93,1.00],[1.76,-2.43,1.00],[-1.76,-2.43,1.00],[-2.85,0.93,1.00],[0.00,0.00,-2.00]],k:13.5},
+ 'Hyperbole':{c:[[-2,0,1],[2,0,-1]],k:2}};
+let C1=[],K1=6,sel1=0,drag1=-1,v1;const cv1=$('cv1');
+$('pre1').innerHTML=Object.keys(P1).map(n=>`<button class="chip" data-p1="${n}">${n}</button>`).join('');
+function load1(n){C1=P1[n].c.map(a=>a.slice());K1=P1[n].k;sel1=0;sync1();draw1();pushObj1();document.querySelectorAll('[data-p1]').forEach(b=>b.classList.toggle('on',b.dataset.p1===n))}
+function sync1(){$('k1').value=K1;$('k1o').textContent=f2(K1);if(C1[sel1]){$('w1').value=C1[sel1][2];$('w1o').textContent=f2(C1[sel1][2])}}
+function drawNk(x,C,T,selI){C.forEach((c,i)=>{const[a,b]=T(c[0],c[1]);x.fillStyle=c[2]>=0?css('--g'):css('--red');x.beginPath();x.arc(a,b,4+3*Math.min(2,Math.abs(c[2])),0,7);x.fill();if(i===selI){x.strokeStyle=css('--amb');x.lineWidth=2;x.beginPath();x.arc(a,b,13,0,7);x.stroke()}})}
+function drawSegs(x,segs,T,col,w,dash){x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();for(const s of segs){const[a,b]=T(s[0],s[1]),[c,d]=T(s[2],s[3]);x.moveTo(a,b);x.lineTo(c,d)}x.stroke();x.setLineDash([])}
+function grid(x,W,H,T,S){x.strokeStyle=css('--line');x.lineWidth=1;x.beginPath();for(let i=-Math.ceil(S*2);i<=S*2;i++){let[a,b]=T(i,-S*2),[c,d]=T(i,S*2);x.moveTo(a,b);x.lineTo(c,d);[a,b]=T(-S*2,i);[c,d]=T(S*2,i);x.moveTo(a,b);x.lineTo(c,d)}x.stroke()}
+function draw1(){const{x,W,H}=fit(cv1);const S=5.2,s=Math.min(W,H)/(2*S);v1={s,ox:W/2,oy:H/2};const T=(a,b)=>[v1.ox+a*s,v1.oy-b*s];
+  grid(x,W,H,T,S);const sx=W/s/2,sy=H/s/2;drawSegs(x,contour((a,b)=>Fv(C1,a,b)-K1,-sx,sx,-sy,sy,Math.round(W/4),Math.round(H/4)),T,css('--g'),2.4);drawNk(x,C1,T,sel1)}
+const pos1=e=>{const r=cv1.getBoundingClientRect();return[(e.clientX-r.left-v1.ox)/v1.s,(v1.oy-(e.clientY-r.top))/v1.s]};
+cv1.addEventListener('pointerdown',e=>{const[a,b]=pos1(e);let h=C1.findIndex(c=>Math.hypot(c[0]-a,c[1]-b)<0.5);if(h<0&&C1.length<16){C1.push([a,b,1]);h=C1.length-1}sel1=h;drag1=h;cv1.setPointerCapture(e.pointerId);sync1();draw1()});
+cv1.addEventListener('pointermove',e=>{if(drag1<0)return;const[a,b]=pos1(e);C1[drag1][0]=a;C1[drag1][1]=b;draw1();pushObj1()});
+cv1.addEventListener('pointerup',()=>drag1=-1);
+$('w1').addEventListener('input',e=>{if(C1[sel1]){C1[sel1][2]=+e.target.value;$('w1o').textContent=f2(C1[sel1][2]);draw1();pushObj1()}});
+$('k1').addEventListener('input',e=>{K1=+e.target.value;$('k1o').textContent=f2(K1);draw1();pushObj1()});
+$('del1').addEventListener('click',()=>{if(C1.length>1){C1.splice(sel1,1);sel1=0;sync1();draw1();pushObj1()}});
+chips('[data-p1]',b=>load1(b.dataset.p1));
+
+/* ===== 2. dessin au doigt, lissage de Fourier, recherche des noyaux ===== */
+const cv2=$('cv2');let raw=[],smooth=[],fit2=null,neg2=true,drawing=false,v2;
+function smoothCurve(pts,H){const N=256;let L=[0];for(let i=1;i<=pts.length;i++){const a=pts[i-1],b=pts[i%pts.length];L.push(L[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
+  const tot=L[pts.length],R=[];let j=0;for(let i=0;i<N;i++){const s=tot*i/N;while(L[j+1]<s)j++;const a=pts[j],b=pts[(j+1)%pts.length],t=(s-L[j])/((L[j+1]-L[j])||1);R.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}
+  const co=[];for(let k=-H;k<=H;k++){let re=0,im=0,re2=0,im2=0;for(let n=0;n<N;n++){const a=-2*Math.PI*k*n/N,c=Math.cos(a),s=Math.sin(a);re+=R[n][0]*c;im+=R[n][0]*s;re2+=R[n][1]*c;im2+=R[n][1]*s}co.push([k,re/N,im/N,re2/N,im2/N])}
+  const out=[];for(let n=0;n<N;n++){let x=0,y=0;for(const[k,a,b,c,d]of co){const t=2*Math.PI*k*n/N,cs=Math.cos(t),sn=Math.sin(t);x+=a*cs-b*sn;y+=c*cs-d*sn}out.push([x,y])}return out}
+/* Recherche des noyaux du dessin : pour des noyaux fixés, les poids se calculent exactement (moindres carrés, Σ w·distance = 1 sur la courbe).
+   On ajoute les noyaux un par un (celui qui améliore le plus), puis on les ajuste en les déplaçant un peu. */
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];const d=A[i][i]||1e-12;for(let r=i+1;r<n;r++){const f=A[r][i]/d;for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}
+  const x=new Array(n).fill(0);for(let i=n-1;i>=0;i--){let t=b[i];for(let c=i+1;c<n;c++)t-=A[i][c]*x[c];x[i]=t/(A[i][i]||1e-12)}return x}
+function weights(J,pos,neg){const m=pos.length,n=m+1,A=[],b=[];for(let i=0;i<n;i++){A.push(new Array(n).fill(0));b.push(0)}
+  for(const[p,t,q]of J.rows){const v=pos.map(c=>Math.hypot(p[0]-c[0],p[1]-c[1]));v.push(-1);for(let i=0;i<n;i++){b[i]+=q*v[i]*t;for(let k=0;k<n;k++)A[i][k]+=q*v[i]*v[k]}}
+  for(let i=0;i<n;i++)A[i][i]+=1e-6;const x=solve(A,b);let w=x.slice(0,m);if(!neg)w=w.map(v=>Math.max(v,0));return{w,k:x[m]}}
+function errOf(J,C,k){let e=0;for(const p of J.P){let F=0,gx=0,gy=0;for(const c of C){const dx=p[0]-c[0],dy=p[1]-c[1],d=Math.hypot(dx,dy)+1e-9;F+=c[2]*d;gx+=c[2]*dx/d;gy+=c[2]*dy/d}e+=(F-k)**2/(gx*gx+gy*gy+1e-6)}
+  let bad=0;for(const[p,t]of J.grid){const F=C.reduce((s,c)=>s+c[2]*Math.hypot(p[0]-c[0],p[1]-c[1]),0)-k;if((F>0)!==(t>0))bad++}return Math.sqrt(e/J.P.length)+J.size*bad/J.grid.length}
+function inside(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+let job=null;
+function start2(){if(smooth.length<8)return;const m=+$('m2').value,P=smooth.filter((_,i)=>i%2===0);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,rx=Math.max(x1-x0,y1-y0),ry=rx,cand=[];for(let i=0;i<=18;i++)for(let j=0;j<=18;j++)cand.push([cx-rx+2*rx*i/18,cy-ry+2*ry*j/18]);
+  const size=Math.max(x1-x0,y1-y0),rows=[],grid=[];for(const p of P)rows.push([p,0,4]);
+  for(let i=0;i<=22;i++)for(let j=0;j<=22;j++){const q=[cx-size+2*size*i/22,cy-size+2*size*j/22];let d=1e9;for(const p of P)d=Math.min(d,Math.hypot(p[0]-q[0],p[1]-q[1]));const sd=inside(P,q[0],q[1])?-d:d;rows.push([q,sd,1]);grid.push([q,sd])}
+  job={P,rows,grid,m,cand,pos:[],C:[],k:0,delta:size/8,size,done:false,err:1};fit2=null}
+function work2(){const J=job;if(!J||J.done)return;
+  if(J.pos.length<J.m){if(J.ci===undefined){J.ci=0;J.best=null}const end=Math.min(J.cand.length,J.ci+25);
+    for(;J.ci<end;J.ci++){const c=J.cand[J.ci];if(J.pos.some(p=>p[0]===c[0]&&p[1]===c[1]))continue;const pos=J.pos.concat([c]),r=weights(J,pos,neg2),C=pos.map((p,i)=>[p[0],p[1],r.w[i]]),e=errOf(J,C,r.k);if(!J.best||e<J.best.e)J.best={pos,C,e,k:r.k}}
+    if(J.ci>=J.cand.length){J.pos=J.best.pos;J.C=J.best.C;J.err=J.best.e;J.k=J.best.k;J.ci=undefined}}
+  else{let moved=false;for(let i=0;i<J.pos.length;i++){for(let a=0;a<8;a++){const t=a*Math.PI/4,pos=J.pos.map(p=>p.slice());pos[i][0]+=J.delta*Math.cos(t);pos[i][1]+=J.delta*Math.sin(t);const r=weights(J,pos,neg2),C=pos.map((p,q)=>[p[0],p[1],r.w[q]]),e=errOf(J,C,r.k);if(e<J.err-1e-7){J.pos=pos;J.C=C;J.err=e;J.k=r.k;moved=true}}}if(!moved){J.delta/=2;if(J.delta<J.size/1000){J.done=true;setObj(J.C,J.k,2)}}}
+  fit2={C:J.C,k:J.k};$('o2').innerHTML=`<span>noyaux : <b>${J.C.length}</b></span><span>écart : <b>${f2(100*J.err/J.size)} %</b></span><span>poids : <b>${J.C.map(c=>f2(c[2]/Math.max(...J.C.map(q=>Math.abs(q[2]))))).join(' ; ')}</b></span><span>${J.done?'terminé':J.pos.length<J.m?'placement des noyaux…':'ajustement…'}</span>`}
+function draw2(){const{x,W,H}=fit(cv2);const S=5.2,s=Math.min(W,H)/(2*S);v2={s,ox:W/2,oy:H/2};const T=(a,b)=>[v2.ox+a*s,v2.oy-b*s];grid(x,W,H,T,S);
+  const line=(pts,col,w,close)=>{if(pts.length<2)return;x.strokeStyle=col;x.lineWidth=w;x.beginPath();pts.forEach((p,i)=>{const q=T(p[0],p[1]);i?x.lineTo(...q):x.moveTo(...q)});if(close)x.closePath();x.stroke()};
+  if(drawing)line(raw,css('--amb'),2);
+  else if(smooth.length){x.globalAlpha=.45;line(smooth,css('--g'),7,true);x.globalAlpha=1;
+    if(fit2){const sx=W/s/2,sy=H/s/2;drawSegs(x,contour((a,b)=>Fv(fit2.C,a,b)-fit2.k,-sx,sx,-sy,sy,Math.round(W/4),Math.round(H/4)),T,css('--g'),2);drawNk(x,fit2.C,T,-1)}}
+  else{x.fillStyle=css('--dim');x.font='14px IBM Plex Mono';x.textAlign='center';x.fillText('dessine ici une courbe fermée',W/2,H/2)}}
+const pos2=e=>{const r=cv2.getBoundingClientRect();return[(e.clientX-r.left-v2.ox)/v2.s,(v2.oy-(e.clientY-r.top))/v2.s]};
+cv2.addEventListener('pointerdown',e=>{drawing=true;raw=[pos2(e)];fit2=null;job=null;cv2.setPointerCapture(e.pointerId);draw2()});
+cv2.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos2(e),l=raw[raw.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>0.05)raw.push(p);draw2()});
+cv2.addEventListener('pointerup',()=>{if(!drawing)return;drawing=false;if(raw.length>8){smooth=smoothCurve(raw,+$('h2').value);start2();if(k2==='mine')solve2()}draw2()});
+$('m2').addEventListener('input',e=>{$('m2o').textContent=e.target.value;start2()});
+$('h2').addEventListener('input',e=>{$('h2o').textContent=e.target.value;if(raw.length>8){smooth=smoothCurve(raw,+e.target.value);start2();draw2()}});
+$('neg2').addEventListener('click',e=>{neg2=toggle(e.currentTarget);start2()});
+$('re2').addEventListener('click',start2);
+$('ex2').addEventListener('click',()=>{raw=[];for(let i=0;i<200;i++){const t=2*Math.PI*i/200,r=2.7+0.8*Math.cos(3*t)+0.4*Math.sin(2*t);raw.push([r*Math.cos(t),r*Math.sin(t)])}smooth=smoothCurve(raw,+$('h2').value);start2();draw2()});
+$('m2o').textContent=$('m2').value;$('h2o').textContent=$('h2').value;
+
+/* ===== 2 bis. croisements résolus en 3D ===== */
+const K2={tre:t=>[Math.sin(t)+2*Math.sin(2*t),Math.cos(t)-2*Math.cos(2*t)],huit:t=>[3*Math.sin(t),2.2*Math.sin(2*t)],fleur:t=>{const r=2+1.1*Math.cos(5*t/2);return[r*Math.cos(t),r*Math.sin(t)]}};
+let k2='tre',alt2=true,lift2=1,anim2=false,yaw2=0.5,pit2=0.9,dr2=null,X2=null;
+function curve2(){const N=400;if(k2==='mine'&&smooth.length>8){const out=[];for(let i=0;i<N;i++){const u=i*smooth.length/N,j=Math.floor(u),f=u-j,a=smooth[j%smooth.length],b=smooth[(j+1)%smooth.length];out.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}return out}
+  const per=k2==='fleur'?4*Math.PI:2*Math.PI,f=K2[k2==='mine'?'tre':k2],out=[];for(let i=0;i<N;i++)out.push(f(per*(i+0.37)/N));return out}
+function solve2(){const P=curve2(),N=P.length,cr=[];
+  for(let i=0;i<N;i++)for(let j=i+2;j<N;j++){if(i===0&&j===N-1)continue;const a=P[i],b=P[(i+1)%N],c=P[j],d=P[(j+1)%N];
+    const den=(b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]);if(Math.abs(den)<1e-12)continue;
+    const s=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/den,u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/den;
+    if(s>=0&&s<1&&u>=0&&u<1)cr.push({t1:i+s,t2:j+u,p:[a[0]+s*(b[0]-a[0]),a[1]+s*(b[1]-a[1])]})}
+  const ev=[];cr.forEach((c,k)=>{ev.push({t:c.t1,k,first:true});ev.push({t:c.t2,k,first:false})});ev.sort((a,b)=>a.t-b.t);
+  const over={};ev.forEach((e,i)=>{if(alt2){if(e.first||over[e.k]===undefined)over[e.k+(e.first?'a':'b')]=i%2===0}});
+  const sgn=new Map();if(alt2){ev.forEach((e,i)=>sgn.set(e,i%2===0?1:-1))}else{const seen=new Set();ev.forEach(e=>{sgn.set(e,seen.has(e.k)?-1:1);seen.add(e.k)})}
+  if(alt2){for(const e of ev){const o=ev.find(q=>q.k===e.k&&q!==e);if(sgn.get(o)===sgn.get(e))sgn.set(o,-sgn.get(e))}}
+  let sz=0;for(const p of P)sz=Math.max(sz,Math.abs(p[0]),Math.abs(p[1]));const h=sz*0.22,w=N/40;
+  const Z=new Array(N).fill(0);for(const e of ev){const sg=sgn.get(e);for(let i=0;i<N;i++){let d=Math.abs(i-e.t);d=Math.min(d,N-d);Z[i]+=sg*h*Math.exp(-(d*d)/(2*w*w))}}
+  let gap=1e9;for(const c of cr){const z1=Z[Math.round(c.t1)%N],z2=Z[Math.round(c.t2)%N];gap=Math.min(gap,Math.abs(z1-z2))}
+  const KF=8,th=Array.from({length:N},(_,i)=>2*Math.PI*i/N);let co=new Float64Array(2*KF);
+  for(let k=1;k<=KF;k++){let a=0,b=0;for(let i=0;i<N;i++){a+=Z[i]*Math.cos(k*th[i]);b+=Z[i]*Math.sin(k*th[i])}co[2*k-2]=2*a/N;co[2*k-1]=2*b/N}
+  const zf=(c,t)=>{let z=0;for(let k=1;k<=KF;k++)z+=c[2*k-2]*Math.cos(k*t)+c[2*k-1]*Math.sin(k*t);return z};
+  const cons=cr.map((c,k)=>{const e=ev.find(q=>q.k===k&&q.first);return[2*Math.PI*c.t1/N,2*Math.PI*c.t2/N,sgn.get(e)]});const G=sz*0.28;
+  const loss=c=>{let L=0,zp=zf(c,th[0]),z0=zp;for(let i=1;i<=N;i++){const z=i<N?zf(c,th[i]):z0,a=P[i-1],b=P[i%N];L+=Math.hypot(b[0]-a[0],b[1]-a[1],z-zp);zp=z}
+    for(const[t1,t2,sg]of cons){const v=G-sg*(zf(c,t1)-zf(c,t2));if(v>0)L+=40*v*v/sz}return L};
+  if(cons.length){const m=new Float64Array(2*KF),v=new Float64Array(2*KF);for(let it=1;it<=160;it++){const b0=loss(co),g=new Float64Array(2*KF);for(let i=0;i<2*KF;i++){const c2=co.slice();c2[i]+=1e-4*sz;g[i]=(loss(c2)-b0)/(1e-4*sz)}
+      for(let i=0;i<2*KF;i++){m[i]=0.9*m[i]+0.1*g[i];v[i]=0.999*v[i]+0.001*g[i]*g[i];co[i]-=0.01*sz*(m[i]/(1-0.9**it))/(Math.sqrt(v[i]/(1-0.999**it))+1e-9)}}}
+  for(let i=0;i<N;i++)Z[i]=zf(co,th[i]);let L2=0,L3=0;for(let i=0;i<N;i++){const a=P[i],b=P[(i+1)%N];L2+=Math.hypot(b[0]-a[0],b[1]-a[1]);L3+=Math.hypot(b[0]-a[0],b[1]-a[1],Z[(i+1)%N]-Z[i])}
+  gap=1e9;for(const[t1,t2]of cons)gap=Math.min(gap,Math.abs(zf(co,t1)-zf(co,t2)));
+  X2={P,Z,cr,ev,sgn,sz,gap:cr.length?gap:0,L2,L3};start3d();draw2b()}
+/* noyaux 3D : moindres carrés sur (w, k) avec Σw = 1, ajout glouton puis petits déplacements */
+let J3=null;
+function start3d(){if(!X2)return;const{P,Z,sz}=X2,N=P.length,pts=[];for(let i=0;i<N;i+=4)pts.push([P[i][0],P[i][1],Z[i]]);
+  let zmax=0;for(const z of Z)zmax=Math.max(zmax,Math.abs(z));const cand=[];
+  for(let i=0;i<=6;i++)for(let j=0;j<=6;j++)for(let l=0;l<=4;l++)cand.push([-1.15*sz+2.3*sz*i/6,-1.15*sz+2.3*sz*j/6,-(zmax+0.4*sz)+2*(zmax+0.4*sz)*l/4]);
+  const far=[];for(let i=0;i<40;i++){const u=Math.acos(1-2*(i+0.5)/40),v=Math.PI*(1+Math.sqrt(5))*i;far.push([2.5*sz*Math.sin(u)*Math.cos(v),2.5*sz*Math.sin(u)*Math.sin(v),2.5*sz*Math.cos(u)])}
+  J3={pts,far,cand,m:+$('m3d').value,pos:[],C:[],k:0,err:1e9,delta:sz/6,sz,done:false}}
+function w3(pos){const J=J3,m=pos.length,n=m+1,A=[],b=[];for(let i=0;i<n;i++){A.push(new Array(n).fill(0));b.push(0)}
+  const add=(v,t,q)=>{for(let i=0;i<n;i++){b[i]+=q*v[i]*t;for(let k=0;k<n;k++)A[i][k]+=q*v[i]*v[k]}};
+  for(const p of J.pts){const v=pos.map(c=>Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2]));v.push(-1);add(v,0,1)}
+  for(const p of J.far){const v=pos.map(c=>Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2]));v.push(-1);add(v,1.2*J.sz,0.3)}
+  const v=pos.map(()=>1);v.push(0);add(v,1,50);for(let i=0;i<n;i++)A[i][i]+=1e-7;const x=solve(A,b);return{w:x.slice(0,m),k:x[m]}}
+function e3(C,k){let e=0;for(const p of J3.pts){let F=-k,g=[0,0,0];for(const c of C){const d=[p[0]-c[0],p[1]-c[1],p[2]-c[2]],r=Math.hypot(...d)+1e-9;F+=c[3]*r;for(let q=0;q<3;q++)g[q]+=c[3]*d[q]/r}e+=F*F/(g[0]*g[0]+g[1]*g[1]+g[2]*g[2]+1e-9)}return Math.sqrt(e/J3.pts.length)/J3.sz}
+function work3(){const J=J3;if(!J||J.done)return;
+  if(J.pos.length<J.m){if(J.ci===undefined){J.ci=0;J.best=null}const end=Math.min(J.cand.length,J.ci+20);
+    for(;J.ci<end;J.ci++){const c=J.cand[J.ci];if(J.pos.some(p=>p[0]===c[0]&&p[1]===c[1]&&p[2]===c[2]))continue;const pos=J.pos.concat([c]),r=w3(pos),C=pos.map((p,i)=>[p[0],p[1],p[2],r.w[i]]),e=e3(C,r.k);if(!J.best||e<J.best.e)J.best={pos,C,e,k:r.k}}
+    if(J.ci>=J.cand.length){Object.assign(J,{pos:J.best.pos,C:J.best.C,err:J.best.e,k:J.best.k});J.ci=undefined}}
+  else{let moved=false;const dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];for(let i=0;i<J.pos.length;i++)for(const d of dirs){const pos=J.pos.map(p=>p.slice());for(let q=0;q<3;q++)pos[i][q]+=J.delta*d[q];const r=w3(pos),C=pos.map((p,k)=>[p[0],p[1],p[2],r.w[k]]),e=e3(C,r.k);if(e<J.err-1e-7){Object.assign(J,{pos,C,err:e,k:r.k});moved=true}}
+    if(!moved){J.delta/=2;if(J.delta<J.sz/300)J.done=true}}}
+$('m3d').addEventListener('input',e=>{$('m3do').textContent=e.target.value;start3d()});$('m3do').textContent=$('m3d').value;
+function draw2b(){if(!X2)return;const{P,Z,cr,ev,sgn,sz}=X2,N=P.length;
+  {const{x,W,H}=fit($('cv2c'));const s=Math.min(W,H)/(2.4*sz),T=(a,b)=>[W/2+a*s,H/2-b*s];const under=new Set();
+    for(const e of ev)if(sgn.get(e)<0){const c=Math.round(e.t);for(let d=-4;d<=4;d++)under.add((c+d+N)%N)}
+    x.strokeStyle=css('--g');x.lineWidth=3;x.lineCap='round';x.beginPath();for(let i=0;i<N;i++){if(under.has(i))continue;const a=T(...P[i]),b=T(...P[(i+1)%N]);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke();
+    for(const c of cr){const q=T(...c.p);x.strokeStyle=css('--amb');x.lineWidth=1.5;x.beginPath();x.arc(q[0],q[1],9,0,7);x.stroke()}}
+  {const{x,W,H}=fit($('cv2d'));const s=Math.min(W,H)/(2.4*sz),cy=Math.cos(yaw2),sy=Math.sin(yaw2),cp=Math.cos(pit2),sp=Math.sin(pit2);
+    const Pr=(X,Y,Zz)=>{const x1=X*cy-Y*sy,y1=X*sy+Y*cy;return[W/2+s*x1,H/2-s*(Zz*cp-y1*sp),y1*cp+Zz*sp]};
+    const segs=[];for(let i=0;i<N;i++){const a=Pr(P[i][0],P[i][1],lift2*Z[i]),b=Pr(P[(i+1)%N][0],P[(i+1)%N][1],lift2*Z[(i+1)%N]);segs.push([a,b,(a[2]+b[2])/2])}
+    segs.sort((u,v)=>u[2]-v[2]);const zmin=segs[0][2],zmax=segs[segs.length-1][2]||1;
+    const sh=[];for(let i=0;i<N;i++)sh.push(Pr(P[i][0],P[i][1],-sz*0.6));x.strokeStyle=css('--line');x.lineWidth=2;x.beginPath();sh.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.stroke();
+    if(J3&&J3.C.length&&lift2>0.98){let zm=0;for(const z of Z)zm=Math.max(zm,Math.abs(z));x.strokeStyle=css('--blu');x.lineWidth=1;x.globalAlpha=0.35;
+      for(let l=-3;l<=3;l++){const zz=l*zm/2.5;const sg=contour((a,b)=>{let F=-J3.k;for(const c of J3.C)F+=c[3]*Math.hypot(a-c[0],b-c[1],zz-c[2]);return F},-1.3*sz,1.3*sz,-1.3*sz,1.3*sz,34,34);
+        x.beginPath();for(const g of sg){const a=Pr(g[0],g[1],zz),b=Pr(g[2],g[3],zz);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke()}x.globalAlpha=1}
+    for(const[a,b,z]of segs){const t=(z-zmin)/((zmax-zmin)||1);x.strokeStyle=css('--g');x.globalAlpha=0.35+0.65*t;x.lineWidth=2+3*t;x.lineCap='round';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}x.globalAlpha=1;
+    if(J3&&lift2>0.98){const mw=Math.max(...J3.C.map(c=>Math.abs(c[3])),1e-9);for(const c of J3.C){const q=Pr(c[0],c[1],c[2]);x.fillStyle=c[3]>=0?css('--g'):css('--red');x.strokeStyle=css('--bg');x.lineWidth=2;x.beginPath();x.arc(q[0],q[1],3+6*Math.abs(c[3])/mw,0,7);x.fill();x.stroke()}}}
+  $('lifto').textContent=f2(lift2);
+  $('o2b').innerHTML=`<span>croisements à plat : <b>${cr.length}</b></span><span>pont le plus bas : <b>${f2(lift2*X2.gap/sz*100)} %</b> de la taille</span><span>longueur 3D / à plat : <b>${f2(X2.L3/X2.L2)}</b></span>${J3&&J3.C.length?`<span>noyaux 3D : <b>${J3.C.length}</b>, écart courbe / surface : <b>${f2(100*J3.err)} %</b>${J3.done?'':' (recherche…)'}</span>`:''}<span>${alt2&&cr.length>=3?'alternance : <b>vrai nœud possible</b>':cr.length?'<b>se dénoue</b> (anneau déformé)':'aucun croisement'}</span>`}
+chips('[data-k2]',b=>{k2=b.dataset.k2;document.querySelectorAll('[data-k2]').forEach(x=>x.classList.toggle('on',x===b));solve2()});
+$('alt2').addEventListener('click',()=>{alt2=true;$('alt2').classList.add('on');$('desc2').classList.remove('on');solve2()});
+$('desc2').addEventListener('click',()=>{alt2=false;$('desc2').classList.add('on');$('alt2').classList.remove('on');solve2()});
+$('lift').addEventListener('input',e=>{lift2=+e.target.value;draw2b()});
+$('anim2').addEventListener('click',e=>{anim2=toggle(e.currentTarget)});
+const cv2d=$('cv2d');cv2d.addEventListener('pointerdown',e=>{dr2=[e.clientX,e.clientY];cv2d.setPointerCapture(e.pointerId)});
+cv2d.addEventListener('pointermove',e=>{if(!dr2)return;yaw2+=(e.clientX-dr2[0])*0.01;pit2=Math.max(-1.5,Math.min(1.5,pit2+(e.clientY-dr2[1])*0.01));dr2=[e.clientX,e.clientY];draw2b()});
+cv2d.addEventListener('pointerup',()=>dr2=null);
+
+/* ===== 3. solide de révolution tranché + noyaux de la tranche ===== */
+const PR=[['sin',x=>Math.sin(Math.PI*x/2),'sin',0.3,1.2],['x',x=>x,'y = x (cône)',0.3,1.6],['x2',x=>x/2,'y = x/2',0.15,0.8],['xx',x=>x*x,'y = x²',0.25,0.9],['rx',x=>Math.sqrt(x),'y = √x',0.3,2],['sph',x=>Math.sqrt(Math.max(0,x*(1-x)))*2*0.5,'sphère',0.05,0.5],['bal',x=>Math.sin(Math.PI*x),'ballon',0.2,0.9]];
+let pf=PR[1];
+$('prof').innerHTML=PR.map((p,i)=>`<button class="chip${i===1?' on':''}" data-f="${i}">${p[2]}</button>`).join('');
+chips('[data-f]',b=>{pf=PR[+b.dataset.f];$('hh').value=pf[3];$('kk').value=pf[4];document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));compute3()});
+function bound(f,h,k){const L=Math.sqrt(1+k*k),up=[],n=160;let cap=null;for(let i=0;i<=n;i++){const x=i/n,z=h+k*(x-0.5),r=f(x),q=r*r-z*z;if(q>0)up.push([x*L,Math.sqrt(q)]);}
+  if(!up.length)return null;const pts=up.concat(up.slice().reverse().map(p=>[p[0],-p[1]]));if(up[up.length-1][0]>=L*0.999){const w=up[up.length-1][1];for(let t=-1;t<=1;t+=0.1)pts.push([L,w*t])}return pts}
+function fitSlice(pts,prev){let C=prev;if(!C){let u0=1e9,u1=-1e9,vm=0;for(const p of pts){u0=Math.min(u0,p[0]);u1=Math.max(u1,p[0]);vm=Math.max(vm,Math.abs(p[1]))}const uc=(u0+u1)/2,A=(u1-u0)/2,c=Math.sqrt(Math.max(A*A-vm*vm,0.0004*A*A));C=[[uc-c,0,1],[uc+c,0,1]]}
+  const F=new Fitter(pts.filter((_,i)=>i%3===0),C,false);F.step(prev?45:90);return F}
+let sk3=[],cur3=null;
+function compute3(){const f=pf[1],h=+$('hh').value,k=+$('kk').value;$('hho').textContent=f2(h);$('kko').textContent=f2(k);
+  const pts=bound(f,h,k);cur3=pts?{pts,F:fitSlice(pts,null)}:null;
+  sk3=[];let prev=null;for(let j=-14;j<=14;j++){const b=bound(f,j/14,k);if(!b||b.length<12){prev=null;continue}const F=fitSlice(b,prev);prev=F.C;sk3.push({h:j/14,C:F.C})}
+  draw3()}
+function draw3(){const f=pf[1],h=+$('hh').value,k=+$('kk').value,L=Math.sqrt(1+k*k);
+  const{x,W,H}=fit($('cv3'));const sc=Math.min(W/1.9,H/2.6),ox=W*0.12,oy=H*0.55;const P=(X,Y,Z)=>[ox+sc*(X*1.3+Y*0.45),oy-sc*(Z+Y*0.3)];
+  const ln=(pts,col,w)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();pts.forEach((p,i)=>{const q=P(...p);i?x.lineTo(...q):x.moveTo(...q)});x.stroke()};
+  for(let i=1;i<=16;i++){const X=i/16,r=f(X),c=[];for(let t=0;t<=48;t++){const a=t/48*2*Math.PI;c.push([X,r*Math.cos(a),r*Math.sin(a)])}ln(c,css('--line'),1)}
+  const pl=[[0,-1,h-0.5*k],[1,-1,h+0.5*k],[1,1,h+0.5*k],[0,1,h-0.5*k],[0,-1,h-0.5*k]];x.globalAlpha=.1;x.fillStyle=css('--amb');x.beginPath();pl.forEach((p,i)=>{const q=P(...p);i?x.lineTo(...q):x.moveTo(...q)});x.fill();x.globalAlpha=1;ln(pl,css('--amb'),1);
+  const to3=(hh,u,v)=>{const X=u/L;return[X,v,hh+k*(X-0.5)]};
+  if(cur3)ln(cur3.pts.map(p=>to3(h,p[0],p[1])),css('--g'),2.4);
+  for(let n=0;n<2;n++){const tr=sk3.map(s=>s.C[n]?to3(s.h,s.C[n][0],s.C[n][1]):null).filter(Boolean);if(tr.length>1)ln(tr,css('--amb'),2)}
+  if(cur3)cur3.F.C.forEach(c=>{const q=P(...to3(h,c[0],c[1]));x.fillStyle=css('--amb');x.beginPath();x.arc(q[0],q[1],5,0,7);x.fill()});
+  const c3=fit($('cv3b')),y=c3.x;
+  if(!cur3){y.fillStyle=css('--dim');y.font='13px IBM Plex Mono';y.textAlign='center';y.fillText('le plan ne touche pas le solide',c3.W/2,c3.H/2);$('o3').innerHTML='';return}
+  let u0=1e9,u1=-1e9,vm=0;for(const p of cur3.pts){u0=Math.min(u0,p[0]);u1=Math.max(u1,p[0]);vm=Math.max(vm,Math.abs(p[1]))}
+  const s3=Math.min((c3.W-30)/(u1-u0),(c3.H-30)/(2*vm)),ox3=c3.W/2-s3*(u0+u1)/2,oy3=c3.H/2,T=(a,b)=>[ox3+a*s3,oy3-b*s3];
+  y.fillStyle=css('--g');y.globalAlpha=.2;y.beginPath();cur3.pts.forEach((p,i)=>{const q=T(...p);i?y.lineTo(...q):y.moveTo(...q)});y.closePath();y.fill();y.globalAlpha=1;y.strokeStyle=css('--g');y.lineWidth=2;y.stroke();
+  const C=cur3.F.C;drawNk(y,C,T,-1);
+  let mn=1e9,mx=-1e9;for(const p of cur3.pts){const s=Fv(C,p[0],p[1])/((C[0][2]+C[1][2])/2);mn=Math.min(mn,s);mx=Math.max(mx,s)}
+  const err=100*cur3.F.err/(u1-u0);
+  $('o3').innerHTML=`<span>écart à une ellipse : <b>${f2(err)} %</b></span><span>PF₁ + PF₂ sur le bord : de <b>${f2(mn)}</b> à <b>${f2(mx)}</b></span><span>${err<0.3?'<b>vraie ellipse</b>':'pas exactement une ellipse'}</span>`}
+['hh','kk'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(window._t3);window._t3=setTimeout(compute3,40)}));
+
+/* ===== 4. blob 3D, tranches et squelette ===== */
+const BLOBS=[
+ {c:[[-1,0,0,1],[1,0,0.3,1],[0,0.9,0.8,1],[0.2,-0.6,-0.9,1],[0,0.1,0.1,-1.25]],k:4.3},
+ {c:[[-1.2,0.5,-0.6,1],[1.2,-0.4,-0.6,1],[0,0,1.1,1],[0,1.1,0.1,0.8],[0.2,0,-0.2,-1.3],[-0.6,-0.7,0.4,-0.4]],k:3.6}];
+let bi=0,B4=null,b4T=null,yaw=0.6,pit=0.45,auto4=false,showS=true,showK=true,dr4=null;
+const F3=(C,x,y,z)=>{let s=0;for(const c of C)s+=c[3]*Math.hypot(x-c[0],y-c[1],z-c[2]);return s};
+function build4(){clearTimeout(b4T);b4T=setTimeout(build4now,60)}
+function build4now(){let b,R,zs=[];const tok={};build4now.tok=tok;
+  if(bi===0){if(!OBJ)return;b={c:OBJ.C.map(c=>[c[0],c[1],0,c[2]]),k:OBJ.k};R=6;let zm=0.2;for(let z=0.1;z<9;z+=0.1){let any=false,edge=false;for(let i=0;i<=30;i++)for(let j=0;j<=30;j++){const v=F3(b.c,-R+2*R*i/30,-R+2*R*j/30,z)<b.k;if(v){any=true;if(i===0||j===0||i===30||j===30)edge=true}}if(any&&!edge)zm=z;else break}for(let j=-8;j<=8;j++)zs.push(j*zm/8.4)}
+  else{b=BLOBS[bi-1];R=2.6;for(let j=-14;j<=14;j++)zs.push(j*0.13)}
+  const sl=[];let prev=null,ext=0;$('o4').innerHTML='<span>calcul des noyaux des tranches…</span>';let idx=0;
+  const work=()=>{if(build4now.tok!==tok)return;const t0=performance.now();while(idx<zs.length&&performance.now()-t0<30){const z=zs[idx++];const segs=contour((x,y)=>F3(b.c,x,y,z)-b.k,-R,R,-R,R,56,56);for(const g of segs)ext=Math.max(ext,Math.abs(g[0]),Math.abs(g[1]),Math.abs(z));
+      if(segs.length<6){prev=null;continue}let pts=segs.map(s=>[(s[0]+s[2])/2,(s[1]+s[3])/2]);if(pts.length>110)pts=pts.filter((_,i)=>i%Math.ceil(pts.length/110)===0);
+      const init=prev||b.c.map(c=>[c[0],c[1],c[3]]);const Ft=new Fitter(pts,init,true);Ft.step(prev?18:60);prev=Ft.C;sl.push({z,segs,C:Ft.C,err:Ft.err})}
+    B4={sl,ext:ext||1};draw4();if(idx<zs.length)setTimeout(work,0);else{const e=sl.reduce((t,s)=>t+s.err,0)/sl.length;$('o4').innerHTML=`<span>tranches : <b>${sl.length}</b></span><span>noyaux par tranche : <b>${b.c.length}</b></span><span>écart moyen tranche / noyaux : <b>${f2(100*e/(2*R))} %</b></span>`}};work()}
+function draw4(){if(!B4)return;const{x,W,H}=fit($('cv4'));const s=Math.min(W,H)/(2.5*B4.ext),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
+  const P=(X,Y,Z)=>{const x1=X*cy-Y*sy,y1=X*sy+Y*cy;return[W/2+s*x1,H/2-s*(Z*cp-y1*sp),y1*cp+Z*sp]};
+  if(showS)for(const sl of B4.sl){x.strokeStyle=css('--g');x.globalAlpha=0.55;x.lineWidth=1.2;x.beginPath();for(const g of sl.segs){const a=P(g[0],g[1],sl.z),b=P(g[2],g[3],sl.z);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke()}
+  x.globalAlpha=1;
+  if(showK){const n=Math.max(...B4.sl.map(s=>s.C.length));for(let i=0;i<n;i++){x.strokeStyle=css('--amb');x.lineWidth=2.4;x.beginPath();let st=false;for(const sl of B4.sl){const c=sl.C[i];if(!c){st=false;continue}const q=P(c[0],c[1],sl.z);st?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);st=true}x.stroke()}
+    for(const sl of B4.sl)for(const c of sl.C){if(Math.abs(c[2])<0.12)continue;const q=P(c[0],c[1],sl.z);x.fillStyle=c[2]>=0?css('--amb'):css('--red');x.beginPath();x.arc(q[0],q[1],1.5+2*Math.min(2.5,Math.abs(c[2])),0,7);x.fill()}}}
+const cv4=$('cv4');cv4.addEventListener('pointerdown',e=>{dr4=[e.clientX,e.clientY];cv4.setPointerCapture(e.pointerId)});
+cv4.addEventListener('pointermove',e=>{if(!dr4)return;yaw+=(e.clientX-dr4[0])*0.01;pit=Math.max(-1.4,Math.min(1.4,pit+(e.clientY-dr4[1])*0.01));dr4=[e.clientX,e.clientY];draw4()});
+cv4.addEventListener('pointerup',()=>dr4=null);
+$('b4s').addEventListener('click',e=>{showS=toggle(e.currentTarget);draw4()});$('b4k').addEventListener('click',e=>{showK=toggle(e.currentTarget);draw4()});
+$('b4r').addEventListener('click',e=>{auto4=toggle(e.currentTarget)});$('b4n').addEventListener('click',e=>{bi=(bi+1)%(BLOBS.length+1);e.currentTarget.textContent=bi===0?'Blob : ta courbe 2D':'Blob de pâte '+bi;build4()});
+
+/* ===== vitesse commune aux simulations ===== */
+let SPD=1;chips('[data-spd]',()=>{SPD=SPD===1?5:SPD===5?20:1;document.querySelectorAll('[data-spd]').forEach(b=>{b.textContent='Vitesse ×'+SPD;b.classList.toggle('on',SPD>1)})});
+
+/* ===== graphique de suites (5, 6, 7) ===== */
+function mirror(svg,up,down,lu,ld){const W=svg.clientWidth,H=svg.clientHeight,P=26,M=H/2;const a=up.slice(-60),b=down.slice(-60),ma=Math.max(...a,1e-9),mb=Math.max(...b,1e-9),bw=Math.min(16,(W-P-8)/Math.max(a.length,b.length,1));
+  svg.innerHTML=`<text x="${P}" y="13" fill="var(--dim)" font-size="12">${lu}</text><text x="${P}" y="${H-4}" fill="var(--dim)" font-size="12">${ld}</text><line x1="${P}" x2="${W-6}" y1="${M}" y2="${M}" stroke="var(--line)"/>`+
+  a.map((v,i)=>`<rect x="${P+i*bw+1}" y="${M-(M-22)*v/ma}" width="${Math.max(1,bw-2)}" height="${(M-22)*v/ma}" fill="var(--amb)"/>`).join('')+
+  b.map((v,i)=>`<rect x="${P+i*bw+1}" y="${M+1}" width="${Math.max(1,bw-2)}" height="${(M-22)*v/mb}" fill="var(--blu)"/>`).join('')+`<text x="${W-6}" y="${M-4}" text-anchor="end" fill="var(--dim)" font-size="11">max ${f2(ma)}</text><text x="${W-6}" y="${M+14}" text-anchor="end" fill="var(--dim)" font-size="11">max ${f2(mb)} s</text>`}
+function bars(svg,arr,col,lab){const W=svg.clientWidth,H=svg.clientHeight,P=26;const a=arr.slice(-60),mx=Math.max(...a,1e-9),bw=Math.min(16,(W-P-8)/Math.max(a.length,1));
+  svg.innerHTML=`<text x="${P}" y="14" fill="var(--dim)" font-size="12">${lab}</text><line x1="${P}" x2="${W-6}" y1="${H-18}" y2="${H-18}" stroke="var(--line)"/>`+a.map((v,i)=>`<rect x="${P+i*bw+1}" y="${H-18-(H-44)*v/mx}" width="${Math.max(1,bw-2)}" height="${(H-44)*v/mx}" fill="var(${col})"/>`).join('')+`<text x="${P}" y="${H-4}" fill="var(--dim)" font-size="11">rebonds →</text>`}
+
+/* ===== 5. trampoline plat ===== */
+const S5={y:1.2,v:0,t:0,apex:[],cur:0,trail:[]};
+const CASES5=[[1,0],[0.8,0],[0.8,0.08],[1,0.06]];
+chips('[data-c5]',b=>{const c=CASES5[+b.dataset.c5];$('e5e').value=c[0];$('e5a').value=c[1];$('e6e').value=Math.max(0.6,c[0]);$('e6a').value=c[1]?0.06:0;$('e7d').value=c[0]<1?0.02:0;$('e7g').value=c[1]?1.03:1;['e6e','e6a','e7d','e7g'].forEach(id=>$(id+'o').textContent=f2($(id).value));reset6();reset7();document.querySelectorAll('[data-c5]').forEach(x=>x.classList.toggle('on',x===b));Object.assign(S5,{y:1.2,v:0,t:0,apex:[],cur:0});lab5()});
+function lab5(){$('e5eo').textContent=f2($('e5e').value);$('e5ao').textContent=f2($('e5a').value);$('e5fo').textContent=f2($('e5f').value);$('e5ho').textContent=f2($('e5h').value)}
+['e5e','e5a','e5f','e5h'].forEach(id=>$(id).addEventListener('input',lab5));
+const plate=t=>{const A=+$('e5a').value,w=+$('e5f').value,h=+$('e5h').value;return[A*(Math.sin(w*t)+h*Math.sin(2*w*t)),A*w*(Math.cos(w*t)+2*h*Math.cos(2*w*t))]};
+function sim5(dt){const e=+$('e5e').value,g=2;for(let i=0;i<20;i++){const d=dt/20;S5.t+=d;S5.v-=g*d;S5.y+=S5.v*d;const[s,vs]=plate(S5.t);if(S5.y<=s&&S5.v<vs){S5.y=s;S5.v=(1+e)*vs-e*S5.v;S5.apex.push(S5.cur);S5.cur=0;if(S5.apex.length>200)S5.apex.shift()}S5.cur=Math.max(S5.cur,S5.y-s);if(S5.y>40){S5.y=40;S5.v=0}}}
+function draw5(){const{x,W,H}=fit($('cv5'));const top=Math.max(1.6,...S5.apex.slice(-8),S5.y+0.3),s=(H-40)/top,base=H-24,[p]=plate(S5.t);
+  x.fillStyle=css('--line');x.fillRect(W*0.2,base-p*s,W*0.6,6);x.strokeStyle=css('--amb');x.lineWidth=2;x.beginPath();x.moveTo(W*0.2,base-p*s);x.lineTo(W*0.8,base-p*s);x.stroke();
+  x.fillStyle=css('--g');x.beginPath();x.arc(W/2,base-S5.y*s-9,9,0,7);x.fill();bars($('sv5'),S5.apex,'--g','hauteur de chaque rebond')}
+
+/* ===== 6. trampoline en volume ===== */
+let S6,mut6=false,R6tab=null;const seedShape=()=>[0,0,0,Math.random()*6,Math.random()*6,Math.random()*6];
+function buildR6(){if(!OBJ)return;const C=OBJ.C,k=OBJ.k,segs=contour((x,y)=>Fv(C,x,y)-k,-7,7,-7,7,90,90);if(!segs.length){R6tab=null;return}
+  let cx=0,cy=0;for(const g of segs){cx+=g[0]+g[2];cy+=g[1]+g[3]}cx/=2*segs.length;cy/=2*segs.length;const tab=[];
+  for(let i=0;i<180;i++){const t=i/180*2*Math.PI,ux=Math.cos(t),uy=Math.sin(t),f=r=>Fv(C,cx+r*ux,cy+r*uy)-k;let best=null,prevIn=f(0.01)<0;
+    for(let r=0.05;r<9;r+=0.05){const inn=f(r)<0;if(inn!==prevIn&&!inn){let lo=r-0.05,hi=r;for(let q=0;q<20;q++){const m=(lo+hi)/2;f(m)<0?lo=m:hi=m}best=(lo+hi)/2}prevIn=inn}
+    tab.push(best||null)}const ok=tab.filter(v=>v);if(!ok.length){R6tab=null;return}const mean=ok.reduce((a,b)=>a+b,0)/ok.length;R6tab=tab.map(v=>(v||mean)/mean)}
+function reset6(){S6={x:0,y:2.6,vx:0.9,vy:0,t:0,last:0,sh:seedShape(),apex:[],dts:[],cur:0,trail:[]}}reset6();
+const R0=(th,sh)=>{let base=1;if(R6tab){const u=(((th%(2*Math.PI))+2*Math.PI)%(2*Math.PI))/(2*Math.PI)*180,i=Math.floor(u)%180,f=u-Math.floor(u);base=R6tab[i]*(1-f)+R6tab[(i+1)%180]*f}
+  return base*(1+sh[0]*Math.cos(3*th+sh[3])+sh[1]*Math.cos(2*th+sh[4])+sh[2]*Math.cos(5*th+sh[5]))};
+const Rt=(th,t,sh)=>R0(th,sh)*(1+(+$('e6a').value)*Math.sin((+$('e6f').value)*t));
+function sim6(dt){const e=+$('e6e').value;for(let i=0;i<30;i++){const d=dt/30,S=S6;S.t+=d;const r=Math.hypot(S.x,S.y),g=1.2;S.vx-=g*S.x/r*d;S.vy-=g*S.y/r*d;S.x+=S.vx*d;S.y+=S.vy*d;
+  const th=Math.atan2(S.y,S.x),r2=Math.hypot(S.x,S.y),R=Rt(th,S.t,S.sh);S.cur=Math.max(S.cur,r2);
+  if(r2<R){const ur=[S.x/r2,S.y/r2],ut=[-ur[1],ur[0]],dR=(Rt(th+1e-3,S.t,S.sh)-Rt(th-1e-3,S.t,S.sh))/2e-3;let n=[ur[0]-dR/r2*ut[0],ur[1]-dR/r2*ut[1]];const nl=Math.hypot(...n);n=[n[0]/nl,n[1]/nl];
+    const dRt=(Rt(th,S.t+1e-3,S.sh)-Rt(th,S.t-1e-3,S.sh))/2e-3,un=dRt*(ur[0]*n[0]+ur[1]*n[1]),vn=S.vx*n[0]+S.vy*n[1];
+    if(vn<un){const nv=(1+e)*un-e*vn;S.vx+=(nv-vn)*n[0];S.vy+=(nv-vn)*n[1];S.apex.push(S.cur);S.dts.push(S.t-S.last);S.last=S.t;S.cur=0;if(mut6)S.sh=S.sh.map((v,i)=>i<3?Math.max(0,Math.min(0.3,v+(Math.random()-0.5)*0.06)):v+(Math.random()-0.5)*0.4)}
+    S.x=ur[0]*R*1.001;S.y=ur[1]*R*1.001}
+  if(Math.hypot(S.x,S.y)>12)reset6()}S6.trail.push([S6.x,S6.y]);if(S6.trail.length>400)S6.trail.shift()}
+function draw6(){const{x,W,H}=fit($('cv6'));const s=Math.min(W,H)/7.5,T=(a,b)=>[W/2+a*s,H/2-b*s];
+  x.fillStyle=css('--g');x.globalAlpha=.18;x.beginPath();for(let i=0;i<=120;i++){const th=i/120*2*Math.PI,R=Rt(th,S6.t,S6.sh);const q=T(R*Math.cos(th),R*Math.sin(th));i?x.lineTo(...q):x.moveTo(...q)}x.fill();x.globalAlpha=1;x.strokeStyle=css('--g');x.lineWidth=2;x.stroke();
+  x.strokeStyle=css('--dim');x.lineWidth=1;x.beginPath();S6.trail.forEach((p,i)=>{const q=T(...p);i?x.lineTo(...q):x.moveTo(...q)});x.stroke();
+  const q=T(S6.x,S6.y);x.fillStyle=css('--amb');x.beginPath();x.arc(q[0],q[1],7,0,7);x.fill();mirror($('sv6'),S6.apex,S6.dts,'distance max entre deux chocs','temps entre deux chocs (miroir)')}
+['e6e','e6a','e6f'].forEach(id=>$(id).addEventListener('input',()=>$(id+'o').textContent=f2($(id).value)));
+$('m6').addEventListener('click',e=>{mut6=toggle(e.currentTarget)});$('r6').addEventListener('click',reset6);
+
+/* ===== 7. champ sans matière ===== */
+let N7=[[-1.6,0.3,1],[1.5,-0.2,1],[0,1.4,0.8],[0.1,-0.1,-0.9]],K7b=4.2,K7=4.2,S7,mut7=false,showSp=true;
+function reset7(){K7=K7b;const sw=N7.reduce((t,c)=>t+c[2],0);let y=0;while(y<12&&Fv(N7,0,y)<K7+0.5)y+=0.1;y=Math.max(y*1.15,1.5);
+  S7={t:0,last:0,dts:[],x:0,y,vx:Math.sqrt(Math.max(0.6,sw)*y)*0.75,vy:0,apex:[],cur:-1e9,curP:null,inside:Fv(N7,0,y)<K7,trail:[],sp:[]}}
+function foot(p){let x=p[0],y=p[1];for(let i=0;i<30;i++){let F=-K7,gx=0,gy=0;for(const c of N7){const dx=x-c[0],dy=y-c[1],d=Math.hypot(dx,dy)+1e-9;F+=c[2]*d;gx+=c[2]*dx/d;gy+=c[2]*dy/d}const g2=gx*gx+gy*gy+1e-9;x-=F*gx/g2;y-=F*gy/g2;if(Math.abs(F)<1e-4)break}return[x,y]}
+function sim7(dt){const g=+$('e7g').value,fr=+$('e7d').value,sw=N7.reduce((t,c)=>t+c[2],0),g0=Math.max(0,0.6-sw);for(let i=0;i<30;i++){const d=dt/30,S=S7;const r0=Math.hypot(S.x,S.y)+0.15;let fx=-g0*S.x/r0,fy=-g0*S.y/r0;for(const c of N7){const dx=S.x-c[0],dy=S.y-c[1],r=Math.hypot(dx,dy)+0.15;fx-=c[2]*dx/r;fy-=c[2]*dy/r}
+  S.t+=d;S.vx+=(fx-fr*S.vx)*d;S.vy+=(fy-fr*S.vy)*d;S.x+=S.vx*d;S.y+=S.vy*d;const F=Fv(N7,S.x,S.y)-K7,ins=F<0;if(!ins&&F>S.cur){S.cur=F;S.curP=[S.x,S.y]}
+  if(ins&&!S.inside){if(S.curP){S.apex.push(Math.max(0,S.cur));S.dts.push(S.t-S.last);S.last=S.t;S.sp.push([S.curP,foot(S.curP)]);if(S.sp.length>300)S.sp.shift()}S.cur=-1e9;S.curP=null;S.vx*=g;S.vy*=g;if(mut7)K7=Math.max(K7b-0.3*Math.abs(K7b)-0.3,Math.min(K7b+0.3*Math.abs(K7b)+0.3,K7+(Math.random()-0.5)*(0.1*Math.abs(K7b)+0.1)))}
+  S.inside=ins;if(Math.hypot(S.x,S.y)>40)reset7()}
+  S7.trail.push([S7.x,S7.y]);if(S7.trail.length>500)S7.trail.shift()}
+function draw7(){const{x,W,H}=fit($('cv7'));let ext=4;for(const c of N7)ext=Math.max(ext,Math.abs(c[0])+1,Math.abs(c[1])+1);for(const p of S7.trail.slice(-200))ext=Math.max(ext,Math.abs(p[0]),Math.abs(p[1]));
+  const s=Math.min(W,H)/(2.2*ext),T=(a,b)=>[W/2+a*s,H/2-b*s],sx=W/s/2,sy=H/s/2;
+  drawSegs(x,contour((a,b)=>Fv(N7,a,b)-K7,-sx,sx,-sy,sy,Math.round(W/5),Math.round(H/5)),T,css('--g'),1.8,[5,4]);
+  if(showSp){x.strokeStyle=css('--amb');x.lineWidth=2;x.globalAlpha=.75;x.beginPath();for(const[p,q]of S7.sp){const a=T(...p),b=T(...q);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke();x.globalAlpha=1;
+    x.fillStyle=css('--amb');for(const[p]of S7.sp){const a=T(...p);x.fillRect(a[0]-2,a[1]-2,4,4)}}
+  drawNk(x,N7,T,-1);
+  x.strokeStyle=css('--dim');x.lineWidth=1;x.beginPath();S7.trail.forEach((p,i)=>{const q=T(...p);i?x.lineTo(...q):x.moveTo(...q)});x.stroke();
+  const q=T(S7.x,S7.y);x.fillStyle=css('--amb');x.beginPath();x.arc(q[0],q[1],7,0,7);x.fill();mirror($('sv7'),S7.apex,S7.dts,'hauteur de chaque immeuble','temps entre deux passages (miroir)');
+  const U=$('sv7b'),W2=U.clientWidth,H2=U.clientHeight,P=30,B=H2-26;let cx=0,cy=0,sw=0;for(const c of N7){const a=Math.abs(c[2]);cx+=a*c[0];cy+=a*c[1];sw+=a}cx/=sw||1;cy/=sw||1;
+  const it=S7.sp.map(([p,f],i)=>[(Math.atan2(f[1]-cy,f[0]-cx)+2*Math.PI)%(2*Math.PI),S7.apex[S7.apex.length-S7.sp.length+i]||0]),mh=Math.max(...it.map(v=>v[1]),1e-9),X=a=>P+(W2-P-8)*a/(2*Math.PI),NB=36,hist=new Array(NB).fill(0);
+  for(const[a]of it)hist[Math.floor(a/(2*Math.PI)*NB)%NB]++;const mc=Math.max(...hist,1);
+  let g=`<text x="${P}" y="13" fill="var(--dim)" font-size="12">la planète déroulée : où tombent les immeubles, et à quelle hauteur</text><line x1="${P}" x2="${W2-8}" y1="${B}" y2="${B}" stroke="var(--g)" stroke-width="2"/>`;
+  g+=hist.map((c,i)=>`<rect x="${X(2*Math.PI*i/NB)}" y="${B-(B-24)*c/mc}" width="${(W2-P-8)/NB-1}" height="${(B-24)*c/mc}" fill="var(--blu)" opacity=".22"/>`).join('');
+  g+=it.map(([a,h])=>`<line x1="${X(a)}" x2="${X(a)}" y1="${B}" y2="${B-(B-24)*h/mh}" stroke="var(--amb)" stroke-width="1.6" opacity=".8"/>`).join('');
+  g+=`<text x="${P}" y="${H2-8}" fill="var(--dim)" font-size="11">0°</text><text x="${(P+W2)/2}" y="${H2-8}" text-anchor="middle" fill="var(--dim)" font-size="11">180°</text><text x="${W2-8}" y="${H2-8}" text-anchor="end" fill="var(--dim)" font-size="11">360°</text>`;U.innerHTML=g}
+$('sp7').addEventListener('click',e=>{showSp=toggle(e.currentTarget)});
+['e7g','e7d'].forEach(id=>$(id).addEventListener('input',()=>$(id+'o').textContent=f2($(id).value)));
+$('m7').addEventListener('click',e=>{mut7=toggle(e.currentTarget)});$('r7').addEventListener('click',reset7);
+
+/* ===== 8. Syracuse (a, b, c) ===== */
+const LIM=1e14,MAXS=3000,step8=(n,a,b,c)=>n%a===0?n/a:b*n+c;
+function orbit(n,a,b,c,keep){const seen=new Map(),pts=[];let x=n;for(let k=0;k<MAXS;k++){if(keep)pts.push(x);if(seen.has(x))return{t:'C',k,pts,cyc:k-seen.get(x)};seen.set(x,k);x=step8(x,a,b,c);if(x>LIM){if(keep)pts.push(x);return{t:'F',k,pts}}}return{t:'?',k:MAXS,pts}}
+const fmt=v=>v.toLocaleString('fr-FR');
+const rd=()=>[Math.max(2,Math.min(6,+$('ia').value||2)),Math.max(1,Math.min(20,+$('ib').value||3)),Math.max(0,Math.min(20,+$('ic').value||0)),Math.max(1,Math.floor(+$('in').value||1))];
+function draw8(){const[a,b,c,n]=rd(),s=$('tr'),W=s.clientWidth,H=s.clientHeight,P=36;const o=orbit(n,a,b,c,true),p=o.pts,L=p.map(v=>Math.log(v)),mx=Math.max(...L,1),N=p.length-1||1;
+  const X=i=>P+(W-P-10)*i/N,Y=v=>H-P-(H-P-12)*v/mx;let g='';const tk=Math.min(Math.ceil(mx),W<520?4:8);
+  for(let t=0;t<=tk;t++){const v=mx*t/tk,y=Y(v);g+=`<line x1="${P}" x2="${W-10}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${P-6}" y="${y+4}" text-anchor="end" fill="var(--dim)" font-size="11">${f2(v)}</text>`}
+  g+=`<line x1="${P}" x2="${W-10}" y1="${H-P}" y2="${H-P}" stroke="var(--amb)" stroke-width="3"/><text x="${W-12}" y="${H-P+18}" text-anchor="end" fill="var(--amb)" font-size="12">trampoline (ln n = 0)</text><text x="${P}" y="12" fill="var(--dim)" font-size="11">hauteur = ln n</text>`;
+  g+=`<polyline fill="none" stroke="var(--g)" stroke-width="1.6" points="${L.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;if(p.length<160)g+=L.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="2.6" fill="${p[i]%a===0?'var(--g)':'var(--amb)'}"/>`).join('');s.innerHTML=g;
+  const ups=p.slice(0,-1).filter(v=>v%a!==0).length,vd=o.t==='C'?['retombe','--g']:o.t==='F'?["s'envole",'--red']:['indécis','--amb'];
+  $('o8').innerHTML=`<span style="font-family:VT323;font-size:28px;color:var(${vd[1]})">${vd[0]}</span><span>pas : <b>${o.k}</b></span><span>rebonds (×b) : <b>${ups}</b>, chutes (÷a) : <b>${o.k-ups}</b></span><span>hauteur max : <b>${fmt(Math.max(...p))}</b></span>${o.t==='C'?`<span>cycle de longueur <b>${o.cyc}</b></span>`:''}`;
+  $('seq').textContent=p.slice(0,60).map(fmt).join(' → ')+(p.length>60?' → …':'')}
+const proven=(a,b,c)=>a===2&&((c%2===0&&b%2===1&&!(b===1&&c===0))||(b%2===0&&c%2===1)||(b===1&&c%2===1));
+const cache={};function buildMap(){const[a,b0,c0]=rd();$('amap').textContent=a;
+  if(!cache[a]){cache[a]={};for(let b=1;b<=9;b++)for(let c=0;c<=9;c++){let k=0;for(let n=1;n<=300;n++)if(orbit(n,a,b,c,false).t==='C')k++;cache[a][b+','+c]=Math.round(k/3)}}
+  const m=$('map');m.style.gridTemplateColumns='2.6em repeat(10,minmax(0,1fr))';let h='<div class="hd">b \\ c</div>'+[...Array(10).keys()].map(c=>`<div class="hd">${c}</div>`).join('');
+  for(let b=1;b<=9;b++){h+=`<div class="hd">${b}</div>`;for(let c=0;c<=9;c++){const v=cache[a][b+','+c];h+=`<button data-b="${b}" data-c="${c}" class="${b===b0&&c===c0?'sel':''} ${proven(a,b,c)?'pv':''}" style="background:color-mix(in oklab,color-mix(in oklab,var(--g) ${v}%,var(--red)) 55%,var(--panel))" aria-label="b ${b}, c ${c} : ${v} pour cent retombent">${v}</button>`}}m.innerHTML=h}
+$('map').addEventListener('click',e=>{const t=e.target.closest('button[data-b]');if(!t)return;$('ib').value=t.dataset.b;$('ic').value=t.dataset.c;draw8();buildMap();$('tr').scrollIntoView({behavior:'smooth',block:'center'})});
+['ia','ib','ic','in'].forEach(id=>$(id).addEventListener('input',()=>{draw8();buildMap()}));
+function word(){const w=$('pw').value.toUpperCase().replace(/[^PI]/g,'');if(!w.length){$('opw').innerHTML='<span>écris des P et des I</span>';return}
+  if(/II/.test(w)){$('opw').innerHTML='<span style="color:var(--red)">« II » est impossible : 3n + 1 est toujours pair quand n est impair.</span>';return}
+  const j=(w.match(/P/g)||[]).length,M=2**j;if(j>18){$('opw').innerHTML='<span>mot trop long</span>';return}
+  const sol=[];for(let n=1;n<=M;n++){let x=n,ok=true;for(const ch of w){const odd=x%2===1;if((ch==='I')!==odd){ok=false;break}x=odd?3*x+1:x/2}if(ok)sol.push(n)}
+  $('opw').innerHTML=sol.length?`<span>chutes (P) : <b>${j}</b>, donc on cherche n modulo 2<sup>${j}</sup> = ${fmt(M)}</span><span>départs entre 1 et ${fmt(M)} : <b>${sol.map(fmt).join(', ')}</b></span><span>${sol.length===1?'<b>un seul</b> : le relief se lit dans la trajectoire':'plusieurs : le mot ne finit pas sur une chute'}</span>`:'<span>aucun départ ne donne ce mot</span>'}
+$('pw').addEventListener('input',word);
+
+/* ===== 9. vibration de Syracuse ===== */
+const c9={};
+function draw9(){const[a,b,c,n]=rd(),o=orbit(n,a,b,c,true),p=o.pts.slice(0,-1),sig=p.map(v=>v%a===0?0:1),rs=Math.log(a)/(Math.log(a)+Math.log(b));
+  const A=$('sv9a'),W=A.clientWidth,H=A.clientHeight,L=Math.min(sig.length,400),bw=(W-20)/Math.max(L,1);
+  let g=`<text x="10" y="12" fill="var(--dim)" font-size="11">vibration du trampoline (1 = pousse ×b, 0 = chute ÷a), ${L} premiers pas</text><polyline fill="none" stroke="var(--amb)" stroke-width="1.5" points="`;
+  for(let i=0;i<L;i++){const y=sig[i]?24:H-16;g+=`${10+i*bw},${y} ${10+(i+1)*bw},${y} `}A.innerHTML=g+'"/>';
+  const B=$('sv9b'),W2=B.clientWidth,H2=B.clientHeight,N=Math.min(sig.length,512);let mean=0;for(let i=0;i<N;i++)mean+=sig[i];mean/=N||1;const sp=[];
+  for(let k=1;k<=N/2;k++){let re=0,im=0;for(let i=0;i<N;i++){const t=2*Math.PI*k*i/N;re+=(sig[i]-mean)*Math.cos(t);im-=(sig[i]-mean)*Math.sin(t)}sp.push([k/N,Math.hypot(re,im)/N])}
+  const mx=Math.max(...sp.map(q=>q[1]),1e-9);let h=`<text x="10" y="12" fill="var(--dim)" font-size="11">spectre : quelles fréquences contient la vibration ?</text><line x1="30" x2="${W2-8}" y1="${H2-20}" y2="${H2-20}" stroke="var(--line)"/>`;
+  h+=sp.map(([f,m])=>`<line x1="${30+(W2-40)*f/0.5}" x2="${30+(W2-40)*f/0.5}" y1="${H2-20}" y2="${H2-20-(H2-44)*m/mx}" stroke="var(--g)" stroke-width="1.5"/>`).join('');
+  h+=`<text x="30" y="${H2-5}" fill="var(--dim)" font-size="11">0</text><text x="${W2-8}" y="${H2-5}" text-anchor="end" fill="var(--dim)" font-size="11">fréquence ½ (alternance)</text>`;B.innerHTML=h;
+  const rho=sig.length?sig.reduce((t,v)=>t+v,0)/sig.length:0;
+  $('o9').innerHTML=`<span>fréquence des poussées ρ = <b>${f2(rho)}</b></span><span>fréquence critique ρ* = <b>${f2(rs)}</b></span><span>${rho<rs?'<b>sous ρ*</b> : la bille descend en moyenne':'<b style="color:var(--red)">au-dessus de ρ*</b> : la bille monte en moyenne'}</span>`;
+  const key=[a,b,c].join();if(!c9[key]){const pts=[];for(let m=8;m<=3000;m++){let x=m,O=0,E=0;const seen=new Set();let t='?';for(let k=0;k<3000;k++){if(seen.has(x)){t='C';break}seen.add(x);if(x%a===0){x/=a;E++}else{x=b*x+c;O++}if(x>1e14){t='F';break}}pts.push([m,O/((O+E)||1),t])}c9[key]=pts}
+  const Cc=$('sv9c'),W3=Cc.clientWidth,H3=Cc.clientHeight,X=m=>34+(W3-44)*m/3000,Y=r=>H3-22-(H3-40)*r;
+  let q=`<line x1="34" x2="${W3-10}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/><line x1="34" x2="34" y1="${Y(0)}" y2="${Y(1)}" stroke="var(--line)"/>`;
+  for(const r of[0,0.25,0.5,0.75,1])q+=`<text x="30" y="${Y(r)+4}" text-anchor="end" fill="var(--dim)" font-size="10">${f2(r)}</text>`;
+  q+=c9[key].map(([m,r,t])=>`<rect x="${X(m)}" y="${Y(r)}" width="1.6" height="1.6" fill="${t==='F'?'var(--red)':'var(--g)'}"/>`).join('');
+  q+=`<line x1="34" x2="${W3-10}" y1="${Y(rs)}" y2="${Y(rs)}" stroke="var(--amb)" stroke-width="2"/><text x="${W3-12}" y="${Y(rs)-6}" text-anchor="end" fill="var(--amb)" font-size="12">ρ* = ${f2(rs)}</text><text x="${W3-10}" y="${H3-6}" text-anchor="end" fill="var(--dim)" font-size="11">départ n → 3 000</text>`;Cc.innerHTML=q}
+['ia','ib','ic','in'].forEach(id=>$(id).addEventListener('input',draw9));
+
+/* ===== boucle d'animation, seulement pour ce qui est visible ===== */
+const vis=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target.id):vis.delete(e.target.id)));['e2','e2b','e4','e5','e6','e7'].forEach(id=>io.observe($(id)));
+let last=performance.now();function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(vis.has('e2')&&job&&!job.done){const t0=performance.now();do{work2()}while(job&&!job.done&&performance.now()-t0<22);draw2()}
+  if(vis.has('e2b')&&J3&&!J3.done){const t0=performance.now();do{work3()}while(!J3.done&&performance.now()-t0<20);draw2b()}
+  if(vis.has('e2b')&&anim2){lift2=(Math.sin(now/900)+1)/2;$('lift').value=lift2;draw2b()}
+  if(vis.has('e4')&&auto4){yaw+=dt*0.5;draw4()}
+  if(vis.has('e5')){for(let i=0;i<SPD;i++)sim5(dt);draw5()}if(vis.has('e6')){for(let i=0;i<SPD;i++)sim6(dt);draw6()}if(vis.has('e7')){for(let i=0;i<SPD;i++)sim7(dt);draw7()}
+  requestAnimationFrame(loop)}
+const ro=new ResizeObserver(()=>{draw1();draw2();draw3();draw4();draw8();draw9();draw2b()});['cv1','cv2','cv2d','cv3','cv4','tr','sv9c'].forEach(id=>ro.observe($(id)));
+lab5();['e6e','e6a','e6f','e7g','e7d'].forEach(id=>$(id+'o').textContent=f2($(id).value));
+load1('Haricot');setObj(C1,K1,1);draw2();solve2();compute3();draw8();draw9();word();setTimeout(buildMap,50);requestAnimationFrame(loop);
+}
+</script>
+<script>
+{const v=document.getElementById('verBtn'),d=document.getElementById('hist');v.addEventListener('click',()=>d.showModal());document.getElementById('histClose').addEventListener('click',()=>d.close());
+ ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));}
+// Mise à jour automatique (copiée de la page d'accueil, clés propres à ce projet)
+    let lastCheck = 0;
+    async function checkForUpdate(){
+      const now0 = Date.now();
+      if (now0 - lastCheck < 1500) return; // évite les rafales de clics
+      lastCheck = now0;
+      try {
+        const res = await fetch((location.pathname || 'index.html') + '?_cb=' + now0, { cache: 'no-store' });
+        if (!res.ok) return;
+        const tag = res.headers.get('etag') || res.headers.get('last-modified');
+        if (!tag) return; // l'hébergeur n'envoie ni l'un ni l'autre — rien de fiable à comparer
+        const stored = localStorage.getItem('syrbille_pageVersion');
+        if (stored === null) { localStorage.setItem('syrbille_pageVersion', tag); return; }
+        if (tag !== stored){
+          const now = Date.now();
+          let lastReload = 0;
+          try { lastReload = Number(sessionStorage.getItem('syrbille_lastUpdateReload')) || 0; } catch (e) { /* ignore */ }
+          if (now - lastReload < 10000) return; // garde-fou anti-boucle
+          try {
+            localStorage.setItem('syrbille_pageVersion', tag);
+            sessionStorage.setItem('syrbille_lastUpdateReload', String(now));
+          } catch (e) { /* ignore */ }
+          location.replace(location.pathname + '?_r=' + now);
+        }
+      } catch (e) { /* hors-ligne, ou requête bloquée — on ignore, on retentera plus tard */ }
+    }
+    checkForUpdate();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForUpdate(); });
+    document.addEventListener('pointerdown', checkForUpdate, { passive: true });
+</script>
+</body></html>
