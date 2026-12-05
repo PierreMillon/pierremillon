@@ -56,9 +56,10 @@ ol.plan{padding-left:1.3em}ol.plan li{margin:0 0 12px}.st{font-size:12px;padding
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--dim)}}
 </style></head><body>
 
-<nav class="nav"><a href="../../">← Portfolio</a><a href="../">← Syracuse</a><button class="ver" id="verBtn">Version v2</button><a href="#fil">Fil rouge</a><a href="#e1">1 Noyaux</a><a href="#e2">2 Dessin</a><a href="#e2b">2 bis Nœuds</a><a href="#e3">3 Tranche</a><a href="#e4">4 Blob 3D</a><a href="#e5">5 Trampoline</a><a href="#e6">6 Volume</a><a href="#e7">7 Champ</a><a href="#e8">8 Syracuse</a><a href="#e9">9 Vibration</a><a href="#conway">Conway</a><a href="#levy">M. Levy</a><a href="#plan">Plan</a></nav>
+<nav class="nav"><a href="../../">← Portfolio</a><a href="../">← Syracuse</a><button class="ver" id="verBtn">Version v3</button><a href="#fil">Fil rouge</a><a href="#e1">1 Noyaux</a><a href="#e2">2 Dessin</a><a href="#e2b">2 bis Nœuds</a><a href="#e3">3 Tranche</a><a href="#e4">4 Blob 3D</a><a href="#e5">5 Trampoline</a><a href="#e6">6 Volume</a><a href="#e7">7 Champ</a><a href="#e8">8 Syracuse</a><a href="#e9">9 Vibration</a><a href="#conway">Conway</a><a href="#levy">M. Levy</a><a href="#plan">Plan</a></nav>
 
 <dialog id="hist"><h2>Historique</h2><ul>
+  <li><b>v3</b> — 5 déc. 2026 : ta forme dessinée devient la forme de base de toute la page, gardée sur le téléphone ; elle sert par défaut au blob 3D, au trampoline en volume (avec la vraie courbe) et au champ de gravité ; boutons Cercle, Ellipse et Carré pour comparer.</li>
   <li><b>v2</b> — 2 déc. 2026 : étape 8 avec des curseurs (a, b, c, n de 1 à 100 000) au lieu des cases à remplir ; 8 simulations prêtes à tester (Syracuse 27 et 703, 5n + 1, 3n + 5, 3n + 2, n + 1, a = 3) ; le trampoline est marqué à chaque rebond, le trait du bas devient le sol.</li>
   <li><b>v1</b> — 1er déc. 2026 : mise en ligne dans le portfolio, sous Syracuse. 9 étapes liées (noyaux, dessin, nœuds en 3D, tranches, blob, trois billes, Syracuse (a, b, c), vibration), Conway, M. Levy, plan ; pour chaque étape : avantages, inconvénients et critique mathématique.</li>
 </ul><button class="chip" id="histClose">Fermer</button></dialog>
@@ -98,15 +99,17 @@ ol.plan{padding-left:1.3em}ol.plan li{margin:0 0 12px}.st{font-size:12px;padding
 
 <!-- 2 -->
 <div class="band" id="e2">
-  <h2>2. Dessine une courbe, je retrouve ses noyaux</h2>
+  <h2>2. Ta forme de base : dessine-la, je retrouve ses noyaux</h2>
   <p>Dessine au doigt une courbe fermée, aussi tordue que tu veux, même avec des croisements. Quand tu lâches, elle se ferme toute seule et se lisse : je garde ses premières harmoniques de Fourier, donc c'est une somme finie de sinus et de cosinus, dérivable à l'infini, sans pic. Ensuite les noyaux se placent tout seuls pour la reproduire.</p>
+  <p><b>C'est la forme de base de toute la page.</b> Par défaut, c'est ton dessin qui sert ensuite au blob 3D (étape 4), au trampoline en volume (étape 6, avec la vraie courbe dessinée) et au champ de gravité (étape 7, avec ses noyaux). Ton dernier dessin est gardé sur ton téléphone. Cercle, ellipse et carré sont là pour comparer.</p>
   <div class="panel">
     <div class="fig tall"><canvas id="cv2" aria-label="Zone de dessin et noyaux trouvés"></canvas></div>
     <div class="ctl">
       <div><label for="m2">Nombre de noyaux : <b id="m2o"></b></label><input id="m2" type="range" min="2" max="16" step="1" value="10"></div>
       <div><label for="h2">Lissage (harmoniques gardées) : <b id="h2o"></b></label><input id="h2" type="range" min="3" max="40" step="1" value="18"></div>
     </div>
-    <div class="row"><button class="chip on" id="neg2">Poids négatifs autorisés</button><button class="chip" id="ex2">Exemple</button><button class="chip" id="re2">Relancer la recherche</button></div>
+    <div class="row"><span class="sm dim">Forme de base :</span><button class="chip on" data-sh="mine">Mon dessin</button><button class="chip" data-sh="cercle">Cercle</button><button class="chip" data-sh="ellipse">Ellipse</button><button class="chip" data-sh="carre">Carré</button></div>
+    <div class="row"><button class="chip on" id="neg2">Poids négatifs autorisés</button><button class="chip" id="re2">Relancer la recherche</button></div>
     <div class="out" id="o2"></div>
     <p class="sm dim">Vert pâle : ta courbe lissée. Vert vif : la courbe produite par les noyaux. L'écart est la distance moyenne entre les deux, en pourcentage de la taille du dessin. Un croisement ne se reproduit qu'approximativement : une courbe de niveau ne peut se croiser qu'en un point très particulier (un col).</p>
   </div>
@@ -413,7 +416,7 @@ class Fitter{
 
 /* ===== objet partagé entre les étapes ===== */
 let OBJ=null,objT=null;
-function setObj(C,k,src){OBJ={C:C.map(c=>c.slice()),k};
+function setObj(C,k,src,curve){OBJ={C:C.map(c=>c.slice()),k,curve:curve||null};
   if(src!==1){C1=OBJ.C.map(c=>c.slice());K1=k;sel1=0;sync1();draw1();document.querySelectorAll('[data-p1]').forEach(b=>b.classList.remove('on'))}
   N7=OBJ.C.map(c=>c.slice());K7b=k;reset7();buildR6();reset6();if(bi===0)build4()}
 const pushObj1=()=>{clearTimeout(objT);objT=setTimeout(()=>setObj(C1,K1,1),350)};
@@ -472,7 +475,7 @@ function work2(){const J=job;if(!J||J.done)return;
   if(J.pos.length<J.m){if(J.ci===undefined){J.ci=0;J.best=null}const end=Math.min(J.cand.length,J.ci+25);
     for(;J.ci<end;J.ci++){const c=J.cand[J.ci];if(J.pos.some(p=>p[0]===c[0]&&p[1]===c[1]))continue;const pos=J.pos.concat([c]),r=weights(J,pos,neg2),C=pos.map((p,i)=>[p[0],p[1],r.w[i]]),e=errOf(J,C,r.k);if(!J.best||e<J.best.e)J.best={pos,C,e,k:r.k}}
     if(J.ci>=J.cand.length){J.pos=J.best.pos;J.C=J.best.C;J.err=J.best.e;J.k=J.best.k;J.ci=undefined}}
-  else{let moved=false;for(let i=0;i<J.pos.length;i++){for(let a=0;a<8;a++){const t=a*Math.PI/4,pos=J.pos.map(p=>p.slice());pos[i][0]+=J.delta*Math.cos(t);pos[i][1]+=J.delta*Math.sin(t);const r=weights(J,pos,neg2),C=pos.map((p,q)=>[p[0],p[1],r.w[q]]),e=errOf(J,C,r.k);if(e<J.err-1e-7){J.pos=pos;J.C=C;J.err=e;J.k=r.k;moved=true}}}if(!moved){J.delta/=2;if(J.delta<J.size/1000){J.done=true;setObj(J.C,J.k,2)}}}
+  else{let moved=false;for(let i=0;i<J.pos.length;i++){for(let a=0;a<8;a++){const t=a*Math.PI/4,pos=J.pos.map(p=>p.slice());pos[i][0]+=J.delta*Math.cos(t);pos[i][1]+=J.delta*Math.sin(t);const r=weights(J,pos,neg2),C=pos.map((p,q)=>[p[0],p[1],r.w[q]]),e=errOf(J,C,r.k);if(e<J.err-1e-7){J.pos=pos;J.C=C;J.err=e;J.k=r.k;moved=true}}}if(!moved){J.delta/=2;if(J.delta<J.size/1000){J.done=true;setObj(J.C,J.k,2,smooth.map(p=>p.slice()))}}}
   fit2={C:J.C,k:J.k};$('o2').innerHTML=`<span>noyaux : <b>${J.C.length}</b></span><span>écart : <b>${f2(100*J.err/J.size)} %</b></span><span>poids : <b>${J.C.map(c=>f2(c[2]/Math.max(...J.C.map(q=>Math.abs(q[2]))))).join(' ; ')}</b></span><span>${J.done?'terminé':J.pos.length<J.m?'placement des noyaux…':'ajustement…'}</span>`}
 function draw2(){const{x,W,H}=fit(cv2);const S=5.2,s=Math.min(W,H)/(2*S);v2={s,ox:W/2,oy:H/2};const T=(a,b)=>[v2.ox+a*s,v2.oy-b*s];grid(x,W,H,T,S);
   const line=(pts,col,w,close)=>{if(pts.length<2)return;x.strokeStyle=col;x.lineWidth=w;x.beginPath();pts.forEach((p,i)=>{const q=T(p[0],p[1]);i?x.lineTo(...q):x.moveTo(...q)});if(close)x.closePath();x.stroke()};
@@ -483,12 +486,21 @@ function draw2(){const{x,W,H}=fit(cv2);const S=5.2,s=Math.min(W,H)/(2*S);v2={s,o
 const pos2=e=>{const r=cv2.getBoundingClientRect();return[(e.clientX-r.left-v2.ox)/v2.s,(v2.oy-(e.clientY-r.top))/v2.s]};
 cv2.addEventListener('pointerdown',e=>{drawing=true;raw=[pos2(e)];fit2=null;job=null;cv2.setPointerCapture(e.pointerId);draw2()});
 cv2.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos2(e),l=raw[raw.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>0.05)raw.push(p);draw2()});
-cv2.addEventListener('pointerup',()=>{if(!drawing)return;drawing=false;if(raw.length>8){smooth=smoothCurve(raw,+$('h2').value);start2();if(k2==='mine')solve2()}draw2()});
+cv2.addEventListener('pointerup',()=>{if(!drawing)return;drawing=false;if(raw.length>8){saveDrawing(raw);SHAPE='mine';document.querySelectorAll('[data-sh]').forEach(b=>b.classList.toggle('on',b.dataset.sh==='mine'));smooth=smoothCurve(raw,+$('h2').value);start2();if(k2==='mine')solve2()}draw2()});
 $('m2').addEventListener('input',e=>{$('m2o').textContent=e.target.value;start2()});
 $('h2').addEventListener('input',e=>{$('h2o').textContent=e.target.value;if(raw.length>8){smooth=smoothCurve(raw,+e.target.value);start2();draw2()}});
 $('neg2').addEventListener('click',e=>{neg2=toggle(e.currentTarget);start2()});
 $('re2').addEventListener('click',start2);
-$('ex2').addEventListener('click',()=>{raw=[];for(let i=0;i<200;i++){const t=2*Math.PI*i/200,r=2.7+0.8*Math.cos(3*t)+0.4*Math.sin(2*t);raw.push([r*Math.cos(t),r*Math.sin(t)])}smooth=smoothCurve(raw,+$('h2').value);start2();draw2()});
+let SHAPE='mine';
+const loadDrawing=()=>{try{const v=JSON.parse(localStorage.getItem('syrbille_dessin')||'null');return Array.isArray(v)&&v.length>8?v:null}catch(e){return null}};
+const saveDrawing=r=>{try{localStorage.setItem('syrbille_dessin',JSON.stringify(r.map(p=>[+p[0].toFixed(3),+p[1].toFixed(3)])))}catch(e){}};
+function shapeRaw(kind){const P=[];if(kind==='cercle')for(let i=0;i<200;i++){const t=2*Math.PI*i/200;P.push([3*Math.cos(t),3*Math.sin(t)])}
+  else if(kind==='ellipse')for(let i=0;i<200;i++){const t=2*Math.PI*i/200;P.push([3.8*Math.cos(t),2.3*Math.sin(t)])}
+  else if(kind==='carre'){const c=[[-2.8,-2.8],[2.8,-2.8],[2.8,2.8],[-2.8,2.8]];for(let e=0;e<4;e++)for(let i=0;i<50;i++){const a=c[e],b=c[(e+1)%4],t=i/50;P.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}}
+  else{const d=loadDrawing();if(d)return d;for(let i=0;i<200;i++){const t=2*Math.PI*i/200,r=2.7+0.8*Math.cos(3*t)+0.4*Math.sin(2*t);P.push([r*Math.cos(t),r*Math.sin(t)])}}
+  return P}
+function useShape(kind){SHAPE=kind;raw=shapeRaw(kind);smooth=smoothCurve(raw,+$('h2').value);start2();document.querySelectorAll('[data-sh]').forEach(b=>b.classList.toggle('on',b.dataset.sh===kind));if(typeof k2!=='undefined'&&k2==='mine')solve2();draw2()}
+chips('[data-sh]',b=>useShape(b.dataset.sh));
 $('m2o').textContent=$('m2').value;$('h2o').textContent=$('h2').value;
 
 /* ===== 2 bis. croisements résolus en 3D ===== */
@@ -651,7 +663,12 @@ function draw5(){const{x,W,H}=fit($('cv5'));const top=Math.max(1.6,...S5.apex.sl
 
 /* ===== 6. trampoline en volume ===== */
 let S6,mut6=false,R6tab=null;const seedShape=()=>[0,0,0,Math.random()*6,Math.random()*6,Math.random()*6];
-function buildR6(){if(!OBJ)return;const C=OBJ.C,k=OBJ.k,segs=contour((x,y)=>Fv(C,x,y)-k,-7,7,-7,7,90,90);if(!segs.length){R6tab=null;return}
+function buildR6(){if(!OBJ)return;
+  if(OBJ.curve&&OBJ.curve.length>8){const P=OBJ.curve,N=P.length;let cx=0,cy=0;for(const p of P){cx+=p[0];cy+=p[1]}cx/=N;cy/=N;const tab=[];
+    for(let i=0;i<180;i++){const t=i/180*2*Math.PI,ux=Math.cos(t),uy=Math.sin(t);let best=null;
+      for(let j=0;j<N;j++){const a=P[j],b=P[(j+1)%N],ex=b[0]-a[0],ey=b[1]-a[1],den=ux*ey-uy*ex;if(Math.abs(den)<1e-12)continue;
+        const r=((a[0]-cx)*ey-(a[1]-cy)*ex)/den,s2=((a[0]-cx)*uy-(a[1]-cy)*ux)/den;if(r>0&&s2>=0&&s2<1&&(best===null||r>best))best=r}
+      tab.push(best)}const ok=tab.filter(v=>v);if(ok.length){const mean=ok.reduce((a,b)=>a+b,0)/ok.length;R6tab=tab.map(v=>(v||mean)/mean);return}}const C=OBJ.C,k=OBJ.k,segs=contour((x,y)=>Fv(C,x,y)-k,-7,7,-7,7,90,90);if(!segs.length){R6tab=null;return}
   let cx=0,cy=0;for(const g of segs){cx+=g[0]+g[2];cy+=g[1]+g[3]}cx/=2*segs.length;cy/=2*segs.length;const tab=[];
   for(let i=0;i<180;i++){const t=i/180*2*Math.PI,ux=Math.cos(t),uy=Math.sin(t),f=r=>Fv(C,cx+r*ux,cy+r*uy)-k;let best=null,prevIn=f(0.01)<0;
     for(let r=0.05;r<9;r+=0.05){const inn=f(r)<0;if(inn!==prevIn&&!inn){let lo=r-0.05,hi=r;for(let q=0;q<20;q++){const m=(lo+hi)/2;f(m)<0?lo=m:hi=m}best=(lo+hi)/2}prevIn=inn}
@@ -759,7 +776,7 @@ function draw9(){const[a,b,c,n]=rd(),o=orbit(n,a,b,c,true),p=o.pts.slice(0,-1),s
 /* ===== boucle d'animation, seulement pour ce qui est visible ===== */
 const vis=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target.id):vis.delete(e.target.id)));['e2','e2b','e4','e5','e6','e7'].forEach(id=>io.observe($(id)));
 let last=performance.now();function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
-  if(vis.has('e2')&&job&&!job.done){const t0=performance.now();do{work2()}while(job&&!job.done&&performance.now()-t0<22);draw2()}
+  if(job&&!job.done){const t0=performance.now();do{work2()}while(job&&!job.done&&performance.now()-t0<(vis.has('e2')?22:12));if(vis.has('e2'))draw2()}
   if(vis.has('e2b')&&J3&&!J3.done){const t0=performance.now();do{work3()}while(!J3.done&&performance.now()-t0<20);draw2b()}
   if(vis.has('e2b')&&anim2){lift2=(Math.sin(now/900)+1)/2;$('lift').value=lift2;draw2b()}
   if(vis.has('e4')&&auto4){yaw+=dt*0.5;draw4()}
@@ -767,7 +784,7 @@ let last=performance.now();function loop(now){const dt=Math.min(0.05,(now-last)/
   requestAnimationFrame(loop)}
 const ro=new ResizeObserver(()=>{draw1();draw2();draw3();draw4();draw8();draw9();draw2b()});['cv1','cv2','cv2d','cv3','cv4','tr','sv9c'].forEach(id=>ro.observe($(id)));
 lab5();['e6e','e6a','e6f','e7g','e7d'].forEach(id=>$(id+'o').textContent=f2($(id).value));
-load1('Haricot');setObj(C1,K1,1);draw2();solve2();compute3();draw8();draw9();word();setTimeout(buildMap,50);requestAnimationFrame(loop);
+load1('Haricot');setObj(C1,K1,1);useShape('mine');solve2();compute3();draw8();draw9();word();setTimeout(buildMap,50);requestAnimationFrame(loop);
 }
 </script>
 <script>
