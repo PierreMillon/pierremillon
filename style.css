@@ -253,3 +253,11 @@ main {
   font-size: 0.95rem;
   color: var(--ink-soft);
 }
+
+.cc-links .focus {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px dotted var(--hairline);
+  line-height: 1.5;
+}
+.cc-links .focus b { font-style: normal; font-weight: 500; color: var(--ink); }
