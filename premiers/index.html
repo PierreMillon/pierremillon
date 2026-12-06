@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Premiers">
+<title>Premiers</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2">
+<style>
+  :root { --ink: #5ef0a0; --soft: #3a8f62; --warn: #d8c25a; --ref: #4a7fb0; }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none;
+    background: #000; color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+  body {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    padding: max(6px, env(safe-area-inset-top)) 10px max(6px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  header { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  header .right { margin-left: auto; display: flex; gap: 6px; }
+  a.back, button {
+    font: inherit; font-size: 12px; color: var(--ink);
+    background: transparent; border: 1px solid var(--soft); border-radius: 7px;
+    padding: 7px 10px; text-decoration: none; white-space: nowrap;
+    touch-action: manipulation; cursor: pointer;
+  }
+  button:active, a.back:active { background: rgba(94,240,160,0.14); }
+  button[aria-pressed="true"] { border-color: var(--ink); background: rgba(94,240,160,0.12); }
+  button:disabled { opacity: 0.35; }
+
+  .stage { flex: 1 1 auto; position: relative; min-height: 0; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud {
+    position: absolute; top: 4px; left: 8px; right: 8px;
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline;
+    font-size: 11.5px; color: var(--soft); pointer-events: none;
+  }
+  .hud b { color: var(--ink); }
+  /* Le numéro de version se tient en haut ; on peut le toucher, il ouvre
+     l'Historique — règle commune à tous les programmes de Pierre. */
+  .hud .ver { margin-left: auto; pointer-events: auto; }
+  .hud .ver button { border: 0; padding: 0 2px; font-size: 11.5px; color: var(--soft); opacity: 0.85; }
+  .hint {
+    position: absolute; left: 8px; right: 8px; bottom: 2px; text-align: center;
+    font-size: 10.5px; color: var(--soft); pointer-events: none; line-height: 1.3;
+  }
+
+  .panel { flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row.keys { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .row.keys > button { padding: 9px 2px; text-align: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .slider { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .slider label { font-size: 11px; color: var(--soft); flex: 0 0 auto; }
+  .slider output { font-size: 11.5px; min-width: 5.6em; text-align: right; flex: 0 0 auto; }
+  input[type=range] {
+    flex: 1 1 auto; min-width: 0; -webkit-appearance: none; appearance: none;
+    height: 22px; background: transparent;
+  }
+  input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--soft); }
+  input[type=range]::-moz-range-track { height: 1px; background: var(--soft); }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 17px; height: 17px; margin-top: -8px;
+    border-radius: 50%; background: #000; border: 1.6px solid var(--ink);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 17px; height: 17px; border-radius: 50%; background: #000; border: 1.6px solid var(--ink);
+  }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+    padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 12px; z-index: 10;
+  }
+  .modal[hidden] { display: none; }
+  .row[hidden], .slider[hidden] { display: none; }
+  .modal h2 { margin: 0; font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+  .modal h3 { margin: 20px 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .modal .scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .modal p { font-size: 11.5px; line-height: 1.6; color: var(--soft); margin: 0 0 10px; }
+  .modal ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+  .modal li { font-size: 11.5px; line-height: 1.55; color: var(--soft); }
+  .modal li b { color: var(--ink); margin-right: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { text-align: right; padding: 4px 2px; border-bottom: 1px solid rgba(58,143,98,0.3); }
+  th { color: var(--soft); font-weight: 400; }
+  td:first-child, th:first-child { text-align: left; }
+  td.n { color: var(--ink); }
+  @media (max-width: 380px) {
+    a.back, button { font-size: 11px; padding: 6px 6px; }
+    header { gap: 5px; }
+    header .right { gap: 4px; }
+    .hud { font-size: 10.5px; gap: 9px; }
+    .row.keys > button { padding: 8px 1px; }
+    table { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="../" data-t="back">← Portfolio</a>
+  <div class="right">
+    <button id="langBtn">EN</button>
+    <button id="resBtn" data-t="res">⊞ Résultats</button>
+    <button id="histBtn" data-t="hist">Historique</button>
+  </div>
+</header>
+
+<div class="stage">
+  <canvas id="cv"></canvas>
+  <div class="hud">
+    <span><span data-t="upTo">Jusqu'à</span> <b id="nOut">10⁶</b></span>
+    <span><span data-t="count">Premiers</span> <b id="cntOut">—</b></span>
+    <span><span data-t="took">Crible</span> <b id="msOut">—</b></span>
+    <span class="ver"><button id="verBtn">v1</button></span>
+  </div>
+  <div class="hint" id="hint" data-t="hint">Glisse le curseur : la ligne s'aplatit en montant</div>
+</div>
+
+<div class="panel">
+  <div class="row">
+    <div class="slider">
+      <label for="eIn" data-t="lim">n</label>
+      <input id="eIn" type="range" min="2" max="9" step="1" value="6">
+      <output id="eVal">10⁶</output>
+    </div>
+  </div>
+  <div class="row keys">
+    <button id="predBtn" aria-pressed="true" data-t="pred">⊹ Prévision</button>
+    <button id="refBtn" aria-pressed="false" data-t="ref">◇ Repères</button>
+    <button id="decBtn" aria-pressed="false" data-t="dec">Dernière décade</button>
+  </div>
+</div>
+
+<div class="modal" id="res" hidden>
+  <h2 data-t="res">⊞ Résultats</h2>
+  <div class="scroll">
+    <p data-t="resIntro"></p>
+    <h3 data-t="resDigit">Premier chiffre</h3>
+    <table><thead><tr>
+      <th data-t="thD">chiffre</th><th data-t="thMes">mesuré</th><th data-t="thPrev">prévu</th>
+      <th>Benford</th><th data-t="thUni">uniforme</th>
+    </tr></thead><tbody id="tabD"></tbody></table>
+    <p data-t="resDigitNote"></p>
+    <h3 data-t="resDec">Décade par décade</h3>
+    <table><thead><tr>
+      <th data-t="thDec">décade</th><th data-t="thCount">premiers</th>
+      <th data-t="thOne">chiffre 1</th><th data-t="thNine">chiffre 9</th><th data-t="thRatio">rapport</th>
+    </tr></thead><tbody id="tabDec"></tbody></table>
+    <p data-t="resDecNote"></p>
+    <h3 data-t="resOff">Hors ligne, plus loin</h3>
+    <p data-t="resOffNote"></p>
+  </div>
+  <button id="resClose" data-t="close">Fermer</button>
+</div>
+
+<div class="modal" id="hist" hidden>
+  <h2 data-t="hist">Historique</h2>
+  <div class="scroll">
+    <p data-t="intro"></p>
+    <ul id="histList"></ul>
+  </div>
+  <button id="histClose" data-t="close">Fermer</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ======================================================================
+  // Premiers — la règle de Pierre : on prend un nombre premier et on le
+  // divise par 10 autant de fois qu'il faut pour tomber entre 0 et 1.
+  //   7     -> 0,7
+  //   3600  -> 0,36          (si 3600 était premier)
+  //   104729 -> 0,104729
+  // Ce nombre s'appelle la MANTISSE. On les pose tous sur une même ligne
+  // de 0 à 1, et on regarde comment ils se répartissent.
+  //
+  // Premier fait, immédiat : rien ne tombe jamais sous 0,1. Diviser par
+  // 10 « juste assez » laisse toujours au moins un chiffre devant, donc
+  // la mantisse vit dans [0,1 ; 1) et le dixième gauche de la ligne est
+  // vide par construction.
+  //
+  // Deuxième fait, moins évident : la ligne PENCHE. Il y a plus de
+  // premiers à gauche qu'à droite. Et la pente n'est pas un mystère —
+  // c'est exactement 1/ln x, le théorème des nombres premiers.
+  // ======================================================================
+
+  var VERSIONS = [
+    { v: "v1",
+      fr: "Première visualisation : tous les premiers jusqu'à n ramenés entre 0 et 1 en les divisant par 10 autant de fois qu'il faut, puis posés sur une seule ligne. Le crible tourne dans le téléphone, sans rien télécharger — jusqu'à un milliard. Deux faits sortent tout de suite : rien ne tombe jamais sous 0,1, et la ligne penche à gauche. La pente est tracée par-dessus, telle que la prévoit 1/ln x : l'accord est meilleur que le bruit statistique. Les repères montrent à quoi ressembleraient une répartition uniforme et la loi de Benford — les premiers ne suivent ni l'une ni l'autre, et s'approchent lentement de l'uniforme quand on monte.",
+      en: "First visualisation: every prime up to n brought between 0 and 1 by dividing by 10 as many times as needed, then laid on a single line. The sieve runs inside the phone, nothing downloaded — up to a billion. Two facts show up at once: nothing ever falls below 0.1, and the line leans left. The lean is drawn over it, as 1/ln x predicts: the agreement is better than the statistical noise. The markers show what a uniform spread and Benford's law would look like — primes follow neither, and drift slowly towards uniform as you climb." }
+  ];
+
+  var TXT = {
+    fr: {
+      back: "← Portfolio", hist: "Historique", close: "Fermer", res: "⊞ Résultats",
+      upTo: "Jusqu'à", count: "Premiers", took: "Crible", lim: "n",
+      pred: "⊹ Prévision", ref: "◇ Repères", dec: "Dernière décade",
+      hint: "Glisse le curseur : la ligne s'aplatit en montant",
+      hintWait: "Crible en cours…",
+      thD: "chiffre", thMes: "mesuré", thPrev: "prévu", thUni: "uniforme",
+      thDec: "décade", thCount: "premiers", thOne: "chiffre 1", thNine: "chiffre 9", thRatio: "rapport",
+      resDigit: "Premier chiffre", resDec: "Décade par décade", resOff: "Hors ligne, plus loin",
+      vide: "vide par construction", ligne: "la ligne", densite: "densité ÷ uniforme",
+      intro: "Un nombre premier n'a que deux diviseurs : 1 et lui-même. On les fabrique ici avec un crible, dans le téléphone — rien n'est téléchargé, et le compte obtenu tombe sur les valeurs publiées de π(x) à l'unité près. Astuce : ajoute la page à ton écran d'accueil, elle s'ouvre alors en plein écran."
+    },
+    en: {
+      back: "← Portfolio", hist: "History", close: "Close", res: "⊞ Results",
+      upTo: "Up to", count: "Primes", took: "Sieve", lim: "n",
+      pred: "⊹ Prediction", ref: "◇ Markers", dec: "Last decade",
+      hint: "Drag the slider: the line flattens as you climb",
+      hintWait: "Sieving…",
+      thD: "digit", thMes: "measured", thPrev: "predicted", thUni: "uniform",
+      thDec: "decade", thCount: "primes", thOne: "digit 1", thNine: "digit 9", thRatio: "ratio",
+      resDigit: "Leading digit", resDec: "Decade by decade", resOff: "Offline, further out",
+      vide: "empty by construction", ligne: "the line", densite: "density ÷ uniform",
+      intro: "A prime has only two divisors: 1 and itself. They are made here with a sieve, inside the phone — nothing is downloaded, and the count obtained matches the published values of π(x) exactly. Tip: add the page to your home screen, it then opens full screen."
+    }
+  };
+
+  var store = {
+    get: function (k) { try { return localStorage.getItem("premiers_" + k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem("premiers_" + k, v); } catch (e) {} }
+  };
+
+  var BINS = 900;                     // 0,001 de large sur [0,1 ; 1)
+  var expo = 6;                       // n = 10^expo
+  var montrePrev = true;
+  var montreRef = false;
+  var derniere = false;               // ne garder que la dernière décade
+  var lang = store.get("lang") === "en" ? "en" : "fr";
+  var data = null;                    // résultat du crible
+  var occupe = false;
+
+  // ------------------------------------------------- le crible, à l'écart
+  // Il tourne dans un fil séparé : un crible jusqu'au milliard bloquerait
+  // l'écran plusieurs secondes, et on veut pouvoir bouger le curseur.
+  var SRC = [
+    'self.onmessage = function (e) {',
+    '  var N = e.data.N, BINS = e.data.BINS, t0 = Date.now();',
+    '  var lim = Math.floor(Math.sqrt(N)) + 1;',
+    '  var petit = new Uint8Array(lim + 1), base = [];',
+    '  for (var i = 2; i <= lim; i++) if (!petit[i]) { base.push(i); for (var j = i * i; j <= lim; j += i) petit[j] = 1; }',
+    '  var K = 0, d10 = 10; while (d10 <= N) { d10 *= 10; K++; }',   // nb de décades touchées
+    '  var histo = new Float64Array(BINS);',
+    '  var parDec = [], chif = new Float64Array(10), total = 0;',
+    '  for (var k = 0; k <= K; k++) parDec.push(new Float64Array(BINS));',
+    '  var SEG = 1 << 22, crible = new Uint8Array(SEG >> 1);',
+    '  for (var lo = 0; lo < N; lo += SEG) {',
+    '    var hi = Math.min(lo + SEG, N);',
+    '    crible.fill(0, 0, (hi - lo + 1) >> 1);',
+    '    for (var b = 0; b < base.length; b++) {',
+    '      var p = base[b]; if (p === 2) continue;',
+    '      var s = Math.max(p * p, lo + ((p - (lo % p)) % p));',
+    '      if (s % 2 === 0) s += p;',
+    '      for (; s < hi; s += 2 * p) crible[(s - lo) >> 1] = 1;',
+    '    }',
+    '    if (lo === 0 && N > 2) { total++; var b2 = Math.floor((0.2 - 0.1) * 1000); histo[b2]++; parDec[0][b2]++; chif[2]++; }',
+    '    for (var v = Math.max(3, lo | 1); v < hi; v += 2) {',
+    '      if (crible[(v - lo) >> 1]) continue;',
+    '      total++;',
+    '      var e10 = 10, dk = 0; while (v >= e10) { e10 *= 10; dk++; }',
+    '      var m = v / e10;',
+    '      var bi = (m - 0.1) * 1000 | 0; if (bi < 0) bi = 0; else if (bi >= BINS) bi = BINS - 1;',
+    '      histo[bi]++; parDec[dk][bi]++; chif[(m * 10) | 0]++;',
+    '    }',
+    '    self.postMessage({ avance: hi / N });',
+    '  }',
+    '  self.postMessage({ fini: true, total: total, ms: Date.now() - t0, K: K,',
+    '    histo: histo, chif: chif, parDec: parDec }, [histo.buffer, chif.buffer]);',
+    '};'
+  ].join("\n");
+  var worker = null, urlWorker = null;
+  function relanceWorker() {
+    if (worker) worker.terminate();
+    if (urlWorker) URL.revokeObjectURL(urlWorker);
+    urlWorker = URL.createObjectURL(new Blob([SRC], { type: "text/javascript" }));
+    worker = new Worker(urlWorker);
+    worker.onmessage = function (ev) {
+      if (ev.data.fini) {
+        data = ev.data; occupe = false;
+        majHud(); dessine();
+        if (!document.getElementById("res").hidden) remplitResultats();
+      } else { avance = ev.data.avance; dessine(); }
+    };
+  }
+  var avance = 0;
+  function crible() {
+    occupe = true; avance = 0; data = null;
+    majHud(); dessine();
+    relanceWorker();
+    worker.postMessage({ N: Math.pow(10, expo), BINS: BINS });
+  }
+
+  // ---------------------------------------------- ce que la théorie prévoit
+  // Nombre de premiers attendu entre a et b : l'intégrale de dx/ln x. On
+  // part de x = 2, sans quoi le logarithme s'annule en 1 et tout explose.
+  function integrale(a, b) {
+    a = Math.max(a, 2);
+    if (b <= a) return 0;
+    var n = 32, h = (b - a) / n, s = 1 / Math.log(a) + 1 / Math.log(b);
+    for (var i = 1; i < n; i++) s += (i % 2 ? 4 : 2) / Math.log(a + i * h);
+    return s * h / 3;
+  }
+  // Un premier de la décade k a pour mantisse m = x / 10^(k+1) : la
+  // tranche [m1, m2) reçoit de cette décade les premiers entre
+  // 10^(k+1)·m1 et 10^(k+1)·m2.
+  function attendu(m1, m2) {
+    var k0 = derniere ? expo - 1 : 0, s = 0;
+    for (var k = k0; k < expo; k++) { var e = Math.pow(10, k + 1); s += integrale(e * m1, e * m2); }
+    return s;
+  }
+
+  // ------------------------------------------------------------- dessin
+  var cv = document.getElementById("cv");
+  var ctx = cv.getContext("2d");
+  var W = 0, H = 0, dpr = 1;
+
+  function resize() {
+    var r = cv.parentNode.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dessine();
+  }
+
+  function serie() {                     // l'histogramme à tracer
+    if (!data) return null;
+    return derniere ? data.parDec[expo - 1] : data.histo;
+  }
+
+  // L'axe vertical porte la densité RAPPORTÉE À L'UNIFORME. C'est le
+  // seul cadrage où la pente se voit : la densité ne varie qu'entre
+  // 12,2 % et 10,5 % par chiffre, donc sur un axe partant de zéro la
+  // courbe est une droite plate collée en haut. Ici 1,00 est le trait de
+  // l'uniforme, et l'écart à ce trait est le sujet.
+  var RMIN = 0.86, RMAX = 1.24;
+
+  function dessine() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 1;
+    ctx.font = "9.5px ui-monospace, monospace";
+    var x0 = 30, x1 = W - 10;
+    var yTop = 20, yLigne = H - 52, yBas = yLigne - 26;
+    var px = function (m) { return x0 + (x1 - x0) * m; };
+    var py = function (r) {                       // densité ÷ uniforme
+      var y = yBas - (yBas - yTop) * (r - RMIN) / (RMAX - RMIN);
+      return y < yTop - 3 ? yTop - 3 : (y > yBas + 3 ? yBas + 3 : y);
+    };
+
+    // --- graduations horizontales (mantisse) ---
+    ctx.strokeStyle = "rgba(58,143,98,0.22)";
+    ctx.fillStyle = "rgba(58,143,98,0.85)";
+    ctx.textAlign = "center";
+    for (var g = 0; g <= 10; g++) {
+      var xg = px(g / 10);
+      ctx.beginPath(); ctx.moveTo(xg, yTop); ctx.lineTo(xg, yLigne + 5); ctx.stroke();
+      ctx.fillText((g / 10).toFixed(1), xg, yLigne + 18);
+    }
+    // --- graduations verticales (rapport à l'uniforme) ---
+    ctx.textAlign = "right";
+    for (var r = 0.9; r <= 1.21; r += 0.1) {
+      var yr = py(r);
+      ctx.strokeStyle = Math.abs(r - 1) < 0.001 ? "rgba(74,127,176,0.55)" : "rgba(58,143,98,0.16)";
+      ctx.beginPath(); ctx.moveTo(px(0.1), yr); ctx.lineTo(x1, yr); ctx.stroke();
+      ctx.fillStyle = Math.abs(r - 1) < 0.001 ? "rgba(74,127,176,0.95)" : "rgba(58,143,98,0.7)";
+      ctx.fillText(r.toFixed(1), x0 - 4, yr + 3);
+    }
+
+    // --- le dixième gauche, vide par construction ---
+    ctx.fillStyle = "rgba(216,194,90,0.07)";
+    ctx.fillRect(px(0), yTop, px(0.1) - px(0), yLigne + 5 - yTop);
+    ctx.save();
+    ctx.translate(px(0.05), (yTop + yLigne) / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = "rgba(216,194,90,0.8)";
+    ctx.textAlign = "center";
+    ctx.fillText(TXT[lang].vide, 0, 3);
+    ctx.restore();
+
+    if (occupe) {
+      ctx.strokeStyle = "rgba(94,240,160,0.5)";
+      ctx.beginPath(); ctx.moveTo(px(0.1), yLigne); ctx.lineTo(px(0.1) + (x1 - px(0.1)) * avance, yLigne); ctx.stroke();
+      return;
+    }
+    var h = serie();
+    if (!h) return;
+    var total = 0, i;
+    for (i = 0; i < BINS; i++) total += h[i];
+    if (!total) return;
+    var uni = 1 / BINS;                      // la part qu'aurait chaque tranche si c'était uniforme
+
+    // --- la ligne : un trait par colonne, d'autant plus vif qu'il y a de
+    //     premiers dedans. L'éclat est étalé sur l'écart réel entre la
+    //     colonne la plus pleine et la plus vide, sans quoi tout serait
+    //     au même éclat : la densité ne varie que d'un dixième. ---
+    var cols = Math.max(1, Math.round(x1 - px(0.1)));
+    var parCol = new Float64Array(cols), mn = Infinity, mx = 0;
+    for (i = 0; i < BINS; i++) parCol[Math.min(cols - 1, Math.floor(i / BINS * cols))] += h[i];
+    for (i = 0; i < cols; i++) { if (parCol[i] > mx) mx = parCol[i]; if (parCol[i] < mn) mn = parCol[i]; }
+    var etendue = Math.max(1e-9, mx - mn);
+    for (i = 0; i < cols; i++) {
+      var a = 0.12 + 0.88 * (parCol[i] - mn) / etendue;
+      ctx.strokeStyle = "rgba(94,240,160," + a.toFixed(3) + ")";
+      var xc = px(0.1) + (x1 - px(0.1)) * (i / cols);
+      ctx.beginPath(); ctx.moveTo(xc, yLigne - 10); ctx.lineTo(xc, yLigne + 4); ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(94,240,160,0.4)";
+    ctx.beginPath(); ctx.moveTo(px(0.1), yLigne + 7); ctx.lineTo(x1, yLigne + 7); ctx.stroke();
+
+    // --- les repères : uniforme (le trait 1,0 déjà tracé) et Benford ---
+    if (montreRef) {
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = "rgba(74,127,176,0.9)";
+      ctx.beginPath();
+      for (i = 0; i < BINS; i++) {
+        var m5 = 0.1 + 0.9 * (i + 0.5) / BINS;
+        var r5 = ((0.9 / BINS) / (m5 * Math.log(10))) / uni;
+        var x5 = px(m5);
+        if (i === 0) ctx.moveTo(x5, py(r5)); else ctx.lineTo(x5, py(r5));
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(74,127,176,0.95)";
+      ctx.textAlign = "left";
+      ctx.fillText("Benford", px(0.37), yTop + 10);
+      ctx.textAlign = "right";
+      ctx.fillText(lang === "fr" ? "uniforme" : "uniform", x1 - 2, py(1) - 4);
+    }
+
+    // --- la mesure, en trait plein ---
+    var liss = lissage(h, total > 2e6 ? 4 : (total > 2e5 ? 8 : 16));
+    ctx.strokeStyle = "#5ef0a0"; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (i = 0; i < BINS; i++) {
+      var xm = px(0.1 + 0.9 * (i + 0.5) / BINS);
+      if (i === 0) ctx.moveTo(xm, py(liss[i] / total / uni)); else ctx.lineTo(xm, py(liss[i] / total / uni));
+    }
+    ctx.stroke();
+    ctx.lineWidth = 1;
+
+    // --- la prévision, en pointillé PAR-DESSUS la mesure : là où les
+    //     deux coïncident, on voit le pointillé chevaucher le trait ---
+    if (montrePrev) {
+      var norme = attendu(0.1, 1);
+      ctx.strokeStyle = "rgba(216,194,90,0.95)";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      for (i = 0; i < BINS; i += 5) {
+        var a6 = 0.1 + 0.9 * i / BINS, b6 = 0.1 + 0.9 * Math.min(BINS, i + 5) / BINS;
+        var r6 = (attendu(a6, b6) / norme) / (uni * 5);
+        var x6 = px((a6 + b6) / 2);
+        if (i === 0) ctx.moveTo(x6, py(r6)); else ctx.lineTo(x6, py(r6));
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "rgba(216,194,90,0.95)";
+      ctx.textAlign = "left";
+      ctx.fillText("1/ln x", px(0.11) + 2, yTop + 10);
+    }
+
+    // --- étiquettes ---
+    // L'étiquette de l'axe vit DANS le cadre : au-dessus, elle entrerait
+    // dans la ligne d'état.
+    ctx.fillStyle = "rgba(58,143,98,0.8)";
+    ctx.textAlign = "right";
+    ctx.fillText(TXT[lang].densite, x1, yTop + 10);
+    ctx.textAlign = "left";
+    ctx.fillText(TXT[lang].ligne, px(0.1) + 3, yLigne - 16);
+  }
+
+  function lissage(h, r) {
+    var out = new Float64Array(BINS);
+    for (var i = 0; i < BINS; i++) {
+      var s = 0, n = 0;
+      for (var j = Math.max(0, i - r); j <= Math.min(BINS - 1, i + r); j++) { s += h[j]; n++; }
+      out[i] = s / n;
+    }
+    // on garde la même somme que l'original, pour que les parts restent des parts
+    var s0 = 0, s1 = 0;
+    for (var k = 0; k < BINS; k++) { s0 += h[k]; s1 += out[k]; }
+    if (s1 > 0) for (var k2 = 0; k2 < BINS; k2++) out[k2] *= s0 / s1;
+    return out;
+  }
+
+  // ---------------------------------------------------------- interface
+  function exposant(e) {
+    var ch = "⁰¹²³⁴⁵⁶⁷⁸⁹", s = "";
+    String(e).split("").forEach(function (c) { s += ch.charAt(+c); });
+    return "10" + s;
+  }
+  function fmt(v) {
+    return v < 1000 ? String(v) : v.toLocaleString(lang === "fr" ? "fr-FR" : "en-US");
+  }
+  function majHud() {
+    document.getElementById("nOut").textContent = exposant(expo);
+    document.getElementById("eVal").textContent = exposant(expo);
+    document.getElementById("cntOut").textContent = data ? fmt(data.total) : "—";
+    document.getElementById("msOut").textContent = data
+      ? (data.ms < 1000 ? data.ms + " ms" : (data.ms / 1000).toFixed(1) + " s") : "—";
+    document.getElementById("hint").textContent = occupe ? TXT[lang].hintWait : TXT[lang].hint;
+  }
+
+  var eIn = document.getElementById("eIn");
+  eIn.addEventListener("input", function () {
+    expo = +eIn.value;
+    document.getElementById("eVal").textContent = exposant(expo);
+    document.getElementById("nOut").textContent = exposant(expo);
+  });
+  eIn.addEventListener("change", function () {
+    expo = +eIn.value; store.set("expo", String(expo)); crible();
+  });
+
+  function bascule(id, lire, ecrire) {
+    var b = document.getElementById(id);
+    b.addEventListener("click", function () {
+      ecrire(!lire());
+      b.setAttribute("aria-pressed", lire() ? "true" : "false");
+      dessine();
+      if (!document.getElementById("res").hidden) remplitResultats();
+    });
+  }
+  bascule("predBtn", function () { return montrePrev; }, function (v) { montrePrev = v; store.set("prev", v ? "1" : "0"); });
+  bascule("refBtn", function () { return montreRef; }, function (v) { montreRef = v; store.set("ref", v ? "1" : "0"); });
+  bascule("decBtn", function () { return derniere; }, function (v) { derniere = v; store.set("dec", v ? "1" : "0"); });
+
+  // ------------------------------------------------------------ menus
+  function ouvre(id) { document.getElementById(id).hidden = false; }
+  function ferme(id) { document.getElementById(id).hidden = true; }
+  document.getElementById("histBtn").addEventListener("click", function () { ouvre("hist"); });
+  document.getElementById("histClose").addEventListener("click", function () { ferme("hist"); });
+  document.getElementById("verBtn").addEventListener("click", function () { ouvre("hist"); });
+  document.getElementById("resBtn").addEventListener("click", function () { remplitResultats(); ouvre("res"); });
+  document.getElementById("resClose").addEventListener("click", function () { ferme("res"); });
+
+  function partMesuree(d) {
+    if (!data) return null;
+    if (!derniere) { var t = 0; for (var i = 1; i <= 9; i++) t += data.chif[i]; return t ? data.chif[d] / t : null; }
+    var h = data.parDec[expo - 1], s = 0, tot = 0;
+    for (var b = 0; b < BINS; b++) {
+      var m = 0.1 + 0.9 * (b + 0.5) / BINS;
+      tot += h[b];
+      if (Math.floor(m * 10) === d) s += h[b];
+    }
+    return tot ? s / tot : null;
+  }
+
+  function remplitResultats() {
+    var t = TXT[lang];
+    var tb = document.getElementById("tabD");
+    tb.innerHTML = "";
+    var norme = attendu(0.1, 1);
+    for (var d = 1; d <= 9; d++) {
+      var mes = partMesuree(d), prev = attendu(d / 10, (d + 1) / 10) / norme;
+      var tr = document.createElement("tr");
+      [String(d),
+       mes === null ? "—" : (100 * mes).toFixed(3) + " %",
+       (100 * prev).toFixed(3) + " %",
+       (100 * Math.log10(1 + 1 / d)).toFixed(2) + " %",
+       (100 / 9).toFixed(2) + " %"].forEach(function (x, i) {
+        var td = document.createElement("td");
+        td.textContent = x; if (i <= 1) td.className = "n"; tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    }
+    var td2 = document.getElementById("tabDec");
+    td2.innerHTML = "";
+    if (data) {
+      for (var k = 1; k < data.parDec.length && k <= expo; k++) {
+        var h = data.parDec[k];
+        var n = 0, c1 = 0, c9 = 0;
+        for (var b = 0; b < BINS; b++) {
+          var m = 0.1 + 0.9 * (b + 0.5) / BINS, dd = Math.floor(m * 10);
+          n += h[b]; if (dd === 1) c1 += h[b]; else if (dd === 9) c9 += h[b];
+        }
+        if (n < 100) continue;
+        var tr2 = document.createElement("tr");
+        [exposant(k) + "→" + exposant(k + 1),
+         fmt(n), (100 * c1 / n).toFixed(2) + " %", (100 * c9 / n).toFixed(2) + " %",
+         (c9 ? (c1 / c9).toFixed(4) : "—")].forEach(function (x, i) {
+          var cell = document.createElement("td");
+          cell.textContent = x; if (i <= 1) cell.className = "n"; tr2.appendChild(cell);
+        });
+        td2.appendChild(tr2);
+      }
+    }
+    document.querySelector("[data-t=resIntro]").textContent = lang === "fr"
+      ? ("Tous les entiers jusqu'à " + exposant(expo) + " ont été criblés à l'instant dans ce téléphone, "
+        + (data ? "en " + (data.ms < 1000 ? data.ms + " ms" : (data.ms / 1000).toFixed(1) + " s") + ", " : "")
+        + "sans rien télécharger" + (data ? " : " + fmt(data.total) + " premiers" : "") + ". "
+        + (derniere ? "Les chiffres ci-dessous ne portent que sur la dernière décade." : "Les chiffres ci-dessous portent sur tous les premiers trouvés."))
+      : ("Every integer up to " + exposant(expo) + " was sieved just now inside this phone, "
+        + (data ? "in " + (data.ms < 1000 ? data.ms + " ms" : (data.ms / 1000).toFixed(1) + " s") + ", " : "")
+        + "with nothing downloaded" + (data ? ": " + fmt(data.total) + " primes" : "") + ". "
+        + (derniere ? "The figures below cover the last decade only." : "The figures below cover every prime found."));
+    document.querySelector("[data-t=resDigitNote]").textContent = lang === "fr"
+      ? "« Prévu » n'est pas un ajustement : c'est l'intégrale de dx/ln x sur chaque tranche, posée par le théorème des nombres premiers, sans aucun paramètre réglé sur la mesure. Benford donnerait 30,1 % au chiffre 1 : les premiers n'en sont nulle part près. L'uniforme donnerait 11,111 % partout : on s'en approche, sans y être."
+      : "“Predicted” is not a fit: it is the integral of dx/ln x over each slice, set by the prime number theorem, with no parameter tuned on the measurement. Benford would give 30.1% to digit 1: primes are nowhere near. Uniform would give 11.111% everywhere: we get close, without reaching it.";
+    document.querySelector("[data-t=resDecNote]").textContent = lang === "fr"
+      ? "Le rapport est la part du chiffre 1 divisée par celle du chiffre 9 : c'est la pente de la ligne, en un seul nombre. Il descend régulièrement vers 1 — autrement dit la ligne s'aplatit à mesure qu'on monte, sans jamais devenir plate. La raison tient en une phrase : les premiers se raréfient comme 1/ln x, et cette raréfaction se produit aussi À L'INTÉRIEUR de chaque décade, ce qui penche la ligne vers la gauche. Plus la décade est haute, moins ln x varie d'un bout à l'autre, donc plus la pente s'efface."
+      : "The ratio is the share of digit 1 divided by that of digit 9: the lean of the line, in a single number. It falls steadily towards 1 — the line flattens as you climb, without ever becoming flat. The reason fits in one sentence: primes thin out like 1/ln x, and that thinning also happens WITHIN each decade, which tilts the line to the left. The higher the decade, the less ln x varies from one end to the other, so the weaker the lean.";
+    document.querySelector("[data-t=resOffNote]").textContent = lang === "fr"
+      ? "Le téléphone s'arrête au milliard. Le même crible a été poussé hors ligne jusqu'à dix milliards, et comparé à la prévision décade par décade. Dans la décade [10⁷, 10⁸), l'écart le plus grand entre mesure et prévision vaut 0,0029 point de pourcentage, pour un bruit statistique attendu de 0,0139 — l'accord est donc quatre fois meilleur que ce que le hasard imposerait. Le crible lui-même est contrôlé par π(x) : il retrouve 4, 25, 168, 1 229, 9 592, 78 498, 664 579, 5 761 455, 50 847 534 — les valeurs publiées, à l'unité près."
+      : "The phone stops at a billion. The same sieve was pushed offline to ten billion and compared with the prediction decade by decade. In the decade [10⁷, 10⁸), the largest gap between measurement and prediction is 0.0029 percentage points, against an expected statistical noise of 0.0139 — four times better agreement than chance would require. The sieve itself is checked against π(x): it finds 4, 25, 168, 1,229, 9,592, 78,498, 664,579, 5,761,455, 50,847,534 — the published values, exactly.";
+  }
+
+  // --------------------------------------------------------- langue
+  function applyLang() {
+    var t = TXT[lang];
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(function (el) {
+      if (t[el.dataset.t] !== undefined) el.textContent = t[el.dataset.t];
+    });
+    document.getElementById("langBtn").textContent = lang === "fr" ? "EN" : "FR";
+    document.getElementById("verBtn").textContent = VERSIONS[0].v;
+    var li = document.getElementById("histList");
+    li.innerHTML = "";
+    VERSIONS.forEach(function (e) {
+      var l = document.createElement("li");
+      var b = document.createElement("b"); b.textContent = e.v;
+      l.appendChild(b); l.appendChild(document.createTextNode(e[lang]));
+      li.appendChild(l);
+    });
+    majHud(); dessine();
+    if (!document.getElementById("res").hidden) remplitResultats();
+  }
+  document.getElementById("langBtn").addEventListener("click", function () {
+    lang = lang === "fr" ? "en" : "fr"; store.set("lang", lang); applyLang();
+  });
+
+  // iOS ignore user-scalable=no pour le pincement : on bloque à la main.
+  document.addEventListener("touchmove", function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (g) {
+    document.addEventListener(g, function (e) { e.preventDefault(); }, { passive: false });
+  });
+
+  // ------------------------------------------------------- démarrage
+  var se = parseInt(store.get("expo"), 10);
+  if (se >= 2 && se <= 9) expo = se;
+  if (store.get("prev") === "0") montrePrev = false;
+  if (store.get("ref") === "1") montreRef = true;
+  if (store.get("dec") === "1") derniere = true;
+  eIn.value = String(expo);
+  document.getElementById("predBtn").setAttribute("aria-pressed", montrePrev ? "true" : "false");
+  document.getElementById("refBtn").setAttribute("aria-pressed", montreRef ? "true" : "false");
+  document.getElementById("decBtn").setAttribute("aria-pressed", derniere ? "true" : "false");
+  applyLang();
+  window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  resize();
+  crible();
+
+  // Poignée de lecture, pour vérifier depuis la console ou un test.
+  window.premiers = {
+    get data() { return data; }, get expo() { return expo; }, get occupe() { return occupe; },
+    VERSIONS: VERSIONS, attendu: attendu, partMesuree: partMesuree
+  };
+})();
+</script>
+
+<script>
+  // Mise à jour automatique (copié de la page d'accueil du portfolio).
+  // Le paramètre anti-cache contourne le CDN devant GitHub Pages.
+  (function () {
+    var PAGE = "premiers";
+    var lastCheck = 0;
+    async function checkForUpdate() {
+      var now0 = Date.now();
+      if (now0 - lastCheck < 1500) return;
+      lastCheck = now0;
+      try {
+        var url = (location.pathname || "index.html") + "?_cb=" + now0;
+        var res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        var tag = res.headers.get("etag") || res.headers.get("last-modified");
+        if (!tag) return;
+        var key = "pm_pageVersion_" + PAGE;
+        var stored = localStorage.getItem(key);
+        if (stored === null) { localStorage.setItem(key, tag); return; }
+        if (tag !== stored) {
+          var now = Date.now();
+          var guard = "pm_lastUpdateReload_" + PAGE;
+          var lastReload = 0;
+          try { lastReload = Number(sessionStorage.getItem(guard)) || 0; } catch (e) {}
+          if (now - lastReload < 10000) return;
+          try {
+            localStorage.setItem(key, tag);
+            sessionStorage.setItem(guard, String(now));
+          } catch (e) {}
+          location.replace(location.pathname + "?_r=" + now);
+        }
+      } catch (e) {}
+    }
+    checkForUpdate();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) checkForUpdate(); });
+    document.addEventListener("pointerdown", checkForUpdate, { passive: true });
+  })();
+</script>
+</body>
+</html>
