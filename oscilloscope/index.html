@@ -20,9 +20,13 @@
 
     * { box-sizing: border-box; }
 
-    html, body { height: 100%; }
+    /* Écran figé façon application : pas de défilement ni de rebond, on ne
+       peut pas tirer la page vers le bas. La mise en page tient dans la
+       hauteur de l'écran. */
+    html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
     body {
+      position: fixed; inset: 0;
       margin: 0;
       background: #000;
       color: var(--label);
@@ -40,6 +44,7 @@
     main {
       width: 100%;
       max-width: 560px;
+      height: 100%;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -66,13 +71,24 @@
     }
 
     header a:hover, header button:hover { color: var(--knob); }
-    .head-right { display: flex; gap: 1rem; }
+    .head-right { display: flex; gap: 1rem; align-items: baseline; }
+    /* Le numéro de version se voit dès l'ouverture et s'ouvre au toucher :
+       il mène à l'Historique, comme sur les autres pages. */
+    #verBtn { opacity: 0.55; letter-spacing: 0.1em; }
 
     /* L'écran : carré, noir profond, verre à peine visible */
+    /* L'écran reste carré, mais il rend de la hauteur quand il n'y en a
+       pas assez : sur un écran court, ce sont les curseurs qui doivent
+       rester atteignables, pas le tube qui doit garder sa taille. Sans
+       `min-height: 0`, un élément en flex refuse de rétrécir sous son
+       contenu et déborderait de la page figée. */
     .screen {
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
+      flex: 0 1 auto;
+      min-height: 0;
+      margin: 0 auto;
       border-radius: 12px;
       overflow: hidden;
       background: #000;
@@ -220,6 +236,7 @@
     <header>
       <a href="../" data-t="back">← Portfolio</a>
       <div class="head-right">
+        <button id="verBtn" aria-label="Historique des versions"></button>
         <button id="langBtn">EN</button>
         <button id="histBtn" data-t="hist">Historique</button>
       </div>
@@ -260,6 +277,9 @@
               nogl: "WebGL is not available on this device." }
       };
       var VERSIONS = [
+        { v: "v5",
+          fr: "Le numéro de version s'affiche dans l'en-tête et s'ouvre au toucher, il mène à l'Historique. L'écran se comporte enfin comme une application : la page ne défile plus et ne rebondit plus, on ne peut plus la tirer vers le bas, et le pincement est bloqué à la main puisque iOS ignore la consigne. Sur un écran court, le tube rend de la hauteur plutôt que de laisser les curseurs se faire couper.",
+          en: "The version number shows in the header and opens on a tap, leading to the History. The screen finally behaves like an app: the page no longer scrolls or bounces, it can't be pulled down, and pinching is blocked by hand since iOS ignores the setting. On a short screen the tube gives up height rather than letting the sliders be cut off." },
         { v: "v4", fr: "Son réparé sur iPhone : il sort même en mode silencieux, et le générateur démarre bien sous Safari.",
                    en: "Sound fixed on iPhone: it plays even in silent mode, and the generator starts properly in Safari." },
         { v: "v3", fr: "Refaite façon Jerobeam Fenderson (oscilloscope music) : le son stéréo pilote le faisceau (gauche = X, droite = Y), ce qu'on voit est ce qu'on entend. Faisceau gaussien calculé en WebGL (intégrale le long de chaque segment, comme woscope), quatre scènes qui se métamorphosent l'une en l'autre, texte CRT tapé par-dessus avec lignes de balayage.",
@@ -292,6 +312,7 @@
         document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = TXT[lang][el.dataset.t]; });
         sceneBtns.forEach(function (b, k) { b.textContent = TXT[lang].scenes[k]; });
         document.getElementById("langBtn").textContent = lang === "fr" ? "EN" : "FR";
+        document.getElementById("verBtn").textContent = VERSIONS[0].v;
         soundBtn.textContent = audioOn ? TXT[lang].soundOff : TXT[lang].soundOn;
         var list = document.getElementById("histList");
         list.innerHTML = "";
@@ -312,6 +333,14 @@
         crtType = 0;
       });
       document.getElementById("histBtn").addEventListener("click", function () { document.getElementById("histOverlay").hidden = false; });
+      // Le numéro de version ouvre l'Historique (charte commune).
+      document.getElementById("verBtn").addEventListener("click", function () { document.getElementById("histOverlay").hidden = false; });
+      // iOS ignore user-scalable=no pour le pincement : on bloque à la main.
+      // Un seul doigt reste libre, sans quoi les curseurs ne glisseraient plus.
+      document.addEventListener("touchmove", function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+      ["gesturestart", "gesturechange", "gestureend"].forEach(function (g) {
+        document.addEventListener(g, function (e) { e.preventDefault(); }, { passive: false });
+      });
       document.getElementById("histClose").addEventListener("click", function () { document.getElementById("histOverlay").hidden = true; });
 
       var sliders = ["sPersist", "sInt", "sFocus", "sHalo"].map(function (id) {

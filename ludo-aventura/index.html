@@ -45,7 +45,7 @@
     }
     header .logo { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; color: #fff; text-decoration: none; }
     header .logo b { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    header .logo small { display: block; font-size: 11px; opacity: .75; font-weight: 400; }
+    header .logo small { display: block; font-size: 11px; opacity: .75; font-weight: 400; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
     .icon-btn {
       position: relative; flex: none; width: 42px; height: 42px; border-radius: 50%;
       border: 2px solid rgba(255,255,255,.35); background: transparent; color: #fff; font-size: 18px;
@@ -226,6 +226,7 @@
   <script>
     // ---------- Historique des versions (la première entrée donne le numéro affiché) ----------
     var HISTORY = [
+      { v: "v4", d: "2026-12-02", t: "Le numéro de version, sous le titre, s'ouvre au toucher : il mène à l'Historique, comme sur les autres pages." },
       { v: "v3", d: "2026-10-27", t: "Les 12 époques de l'onglet Découvrir deviennent les lieux des missions de Ludo Aventura : chaque époque a sa mission." },
       { v: "v2", d: "2026-10-27", t: "Le jeu devient Ludo Aventura (missions et cartes questions). Onglets en haut : Le jeu, Règles, Acheter, Tables, Découvrir. Nouvelle page des tables de multiplication de 1 à 10. Règles retirées de l'accueil (page Règles à compléter)." },
       { v: "v1", d: "2026-10-27", t: "Première version : présentation du jeu, boutique de démonstration avec panier, 12 époques à découvrir avec quiz." }
@@ -615,6 +616,11 @@
       return '<div class="card"><b>' + esc(h.v) + '</b> <span class="muted">' + esc(h.d) + '</span><p style="margin:4px 0 0">' + esc(h.t) + '</p></div>';
     }).join("");
     document.getElementById("infoBtn").addEventListener("click", function () { modal.hidden = false; });
+    // Le numéro de version ouvre l'Historique (charte commune). Il vit dans
+    // le lien du logo : on arrête le clic avant qu'il ne suive le lien.
+    document.getElementById("versionLabel").addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation(); modal.hidden = false;
+    });
     document.getElementById("histClose").addEventListener("click", function () { modal.hidden = true; });
     modal.addEventListener("click", function (e) { if (e.target === modal) modal.hidden = true; });
 

@@ -5,6 +5,26 @@ GitHub Pages depuis `main` (`.github/workflows/deploy-pages.yml`), sans
 étape de build — sauf `extrapolation/` qui a son propre build (voir
 `extrapolation/source/README.md`).
 
+## La charte s'applique partout, d'office
+
+**Ne jamais demander l'autorisation d'appliquer la charte.** Si un projet
+existant s'en écarte, le mettre en conformité sans poser la question —
+c'est un défaut à corriger, pas une évolution à proposer. Vaut pour
+toutes les règles ci-dessous et celles de `REGLES-JEUX.md`, sur tous les
+projets du dépôt, pas seulement sur celui qu'on est en train de toucher.
+
+### Écart connu, à trancher en une fois
+
+**Polices Google chargées depuis le réseau** sur neuf pages (portfolio
+compris, plus `tables/`, `soroban/`, `pas-a-pas/`, `bulles-sonores/`,
+`sillage/` et ses deux sous-pages). La charte veut « aucun appel serveur
+nécessaire pour jouer » : les pages restent jouables sans, les polices de
+secours étant déclarées, mais ce sont de vrais appels réseau. C'est un
+choix d'identité visuelle qui vaut pour tout le dépôt — soit on héberge
+les fichiers (`palais/` le fait déjà pour KaTeX), soit on s'en passe.
+À régler d'un coup, pas page par page, et c'est à Pierre de trancher
+puisque ça touche l'allure du site.
+
 ## Tout nouveau jeu ou page d'essai
 
 **Toujours lire `REGLES-JEUX.md` avant de créer un nouveau projet de jeu

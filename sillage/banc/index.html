@@ -14,8 +14,10 @@
     --hairline:#ddd6c9; --accent:#b08d57; --danger:#a4443a; --second:#4a6b73;
   }
   *{box-sizing:border-box}
-  html,body{margin:0}
+  html,body{margin:0;overscroll-behavior:none}
   body{
+    touch-action:manipulation;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
     background:var(--bg);
     background-image:radial-gradient(circle at 50% 0%, var(--bg-soft), var(--bg) 60%);
     color:var(--ink);
@@ -931,6 +933,46 @@
   reinitialiser();
   requestAnimationFrame(boucle);
 })();
+</script>
+
+<script>
+  // Mise à jour automatique (copié de la page d'accueil du portfolio).
+  // Clés nommées d'après la page pour ne pas entrer en collision avec les
+  // autres pages du même domaine.
+  (function () {
+    var PAGE = "sillage-banc";
+    var lastCheck = 0;
+    async function checkForUpdate() {
+      var now0 = Date.now();
+      if (now0 - lastCheck < 1500) return;
+      lastCheck = now0;
+      try {
+        var url = (location.pathname || "index.html") + "?_cb=" + now0;
+        var res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        var tag = res.headers.get("etag") || res.headers.get("last-modified");
+        if (!tag) return;
+        var key = "pm_pageVersion_" + PAGE;
+        var stored = localStorage.getItem(key);
+        if (stored === null) { localStorage.setItem(key, tag); return; }
+        if (tag !== stored) {
+          var now = Date.now();
+          var guard = "pm_lastUpdateReload_" + PAGE;
+          var lastReload = 0;
+          try { lastReload = Number(sessionStorage.getItem(guard)) || 0; } catch (e) {}
+          if (now - lastReload < 10000) return;
+          try {
+            localStorage.setItem(key, tag);
+            sessionStorage.setItem(guard, String(now));
+          } catch (e) {}
+          location.replace(location.pathname + "?_r=" + now);
+        }
+      } catch (e) {}
+    }
+    checkForUpdate();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) checkForUpdate(); });
+    document.addEventListener("pointerdown", checkForUpdate, { passive: true });
+  })();
 </script>
 </body>
 </html>

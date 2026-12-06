@@ -123,7 +123,7 @@
     }
 
     .menu-item:last-child { border-bottom: none; }
-    .menu-version { color: var(--ink-soft); font-size: 0.7rem; cursor: default; }
+    .menu-version { color: var(--ink-soft); font-size: 0.7rem; cursor: pointer; }
 
     /* Barre des ensembles, toujours visible : ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ ⊂ ℂ */
     .univ {
@@ -1605,7 +1605,7 @@
       <button class="menu-item" id="gameBtn"></button>
       <button class="menu-item" id="soundBtn"></button>
       <button class="menu-item" id="profBtn"></button>
-      <div class="menu-item menu-version" id="menuVersion"></div>
+      <button class="menu-item menu-version" id="menuVersion"></button>
     </div>
 
     <div class="overlay" id="histOverlay" hidden>
@@ -7127,6 +7127,7 @@
 
       // (le numéro de version affiché dans le menu est la première entrée)
       var VERSIONS = [
+        { v: "v126", text: "Le numéro de version, en bas du menu ☰, s'ouvre maintenant au toucher : il mène à l'Historique, comme sur les autres pages." },
         { v: "v125", text: "Écriture à la main : « x → +∞ » sous le mot lim, ½ en vraie fraction, racines dessinées avec la barre qui couvre tout et dépasse à droite (√x, √(ln x), 2√15…), partout." },
         { v: "v124", text: "Partout, une division s'écrit en fraction à barre horizontale (Exp / ln, explications, phrases magiques, Ensembles, Fusion…), plus jamais avec « / »." },
         { v: "v123", text: "Badge a/a = 1 : il marche aussi avant la sortie des facteurs (sur 2·7·x / 7·3, il sort 7/7, le change en 1 et l'efface d'un coup)." },
@@ -7270,6 +7271,11 @@
       });
 
       histBtn.addEventListener("click", function () {
+        closeMenu();
+        histOverlay.hidden = false;
+      });
+      // Le numéro de version ouvre l'Historique (charte commune).
+      document.getElementById("menuVersion").addEventListener("click", function () {
         closeMenu();
         histOverlay.hidden = false;
       });

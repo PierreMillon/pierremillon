@@ -14,16 +14,24 @@
     --hairline:#ddd6c9; --accent:#b08d57; --danger:#a4443a; --second:#4a6b73;
   }
   *{box-sizing:border-box}
-  html,body{margin:0}
+  /* Écran figé façon application : la page ne défile pas et ne rebondit
+     pas, on ne peut pas la tirer vers le bas. Seul le contenu défile, pour
+     que le Répertoire déplié reste atteignable. */
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
   body{
+    position:fixed; inset:0;
     background:var(--bg);
     background-image:radial-gradient(circle at 50% 0%, var(--bg-soft), var(--bg) 60%);
     color:var(--ink);
     font-family:"Jost",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     display:flex; justify-content:center;
     padding:1.4rem 1rem 2.4rem; touch-action:manipulation;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
   }
-  main{width:100%;max-width:420px;display:flex;flex-direction:column;gap:0.8rem}
+  main{
+    width:100%;max-width:420px;display:flex;flex-direction:column;gap:0.8rem;
+    overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+  }
 
   header{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
   h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:1.5rem;letter-spacing:0.08em;margin:0}
@@ -70,6 +78,26 @@
   }
   .oubli:hover{color:var(--danger);border-color:var(--danger)}
 
+  /* Le numéro de version se voit dès l'ouverture et s'ouvre au toucher :
+     il mène à l'Historique — règle commune à toutes les pages de Pierre. */
+  .ver{font:inherit;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;
+       color:var(--ink-soft);background:none;border:0;padding:0.2rem 0;cursor:pointer;
+       touch-action:manipulation}
+  .ver:hover{color:var(--accent)}
+  .hist{position:fixed;inset:0;z-index:20;background:var(--bg);
+        display:flex;flex-direction:column;gap:0.9rem;
+        padding:max(1.2rem,env(safe-area-inset-top)) 1.1rem max(1.2rem,env(safe-area-inset-bottom))}
+  .hist[hidden]{display:none}
+  .hist h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:1.4rem;
+           letter-spacing:0.08em;margin:0}
+  .hist .defile{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .hist ul{list-style:none;padding:0;margin:0;font-size:0.78rem;line-height:1.55}
+  .hist li{border-top:1px solid var(--hairline);padding:0.6rem 0}
+  .hist li b{color:var(--accent);font-weight:500;margin-right:0.5rem}
+  .hist button{font:inherit;font-size:0.64rem;letter-spacing:0.2em;text-transform:uppercase;
+               color:var(--ink);background:none;border:1px solid var(--hairline);
+               padding:0.6rem;cursor:pointer}
+
   .retour{text-align:center;margin:0}
   .retour a{font-size:0.64rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--ink-soft);text-decoration:none;margin:0 0.7rem}
   .retour a:hover{color:var(--accent)}
@@ -79,7 +107,7 @@
 <main>
   <header>
     <h1>Sillage</h1>
-    <p class="maitrise">Figures <b id="compteur">0 / 11</b></p>
+    <p class="maitrise">Figures <b id="compteur">0 / 11</b><br><button class="ver" id="verBtn"></button></p>
   </header>
 
   <p class="barre">
@@ -107,6 +135,12 @@
 
   <p class="retour"><a href="banc/">Banc d'essai</a><a href="coupe/">La coupe</a><a href="../">Retour</a></p>
 </main>
+
+<div class="hist" id="hist" hidden>
+  <h2>Historique</h2>
+  <div class="defile"><ul id="histList"></ul></div>
+  <button id="histClose">Fermer</button>
+</div>
 
 <script>
 (() => {
@@ -672,9 +706,81 @@
 
   window.addEventListener('resize', redimensionner);
   redimensionner();
+  // ---------- Historique des versions (charte commune) ----------
+  // Une ligne par version, la plus récente en tête ; le numéro affiché en
+  // haut à droite vient de la première entrée et ouvre cette liste.
+  var VERSIONS = [
+    { v: "v5", t: "Mise en conformité avec la charte : le numéro de version s'affiche et s'ouvre au toucher sur cet Historique, l'écran est figé comme une application (la page ne se tire plus vers le bas, seul le contenu défile), et la page se met à jour toute seule quand une nouvelle version est en ligne — sans quoi on teste une version périmée sans le savoir." },
+    { v: "v4", t: "Les murs tirés au sort cèdent la place à un répertoire de figures écrites à la main. Chacune porte un nom, revient, et finit par se reconnaître au premier coup d'œil : il y a enfin quelque chose à apprendre. On ne meurt plus — une figure touchée recommence jusqu'à ce qu'elle passe. Le prototype prend le nom de Sillage, le banc d'essai devient un atelier à part, et « la coupe » s'ajoute en démonstration de la quatrième dimension." },
+    { v: "v3", t: "Son, glissement du doigt, longueur de ligne réglable de 3 à 9 cases. La densité des murs devient une proportion de la ligne plutôt qu'un nombre fixe, sinon deux cases bloquées rendaient une ligne de 3 infernale et une ligne de 9 triviale. Le son prévient avant que l'œil ait fini de lire : clic au mur franchi, avertissement grave une demi-seconde avant un mur qui va toucher, coup sourd à l'impact." },
+    { v: "v2", t: "Banc d'essai à six commutateurs, pour basculer en jeu entre toutes les options plutôt que d'en choisir une : monde en 3D + temps ou en 4D spatiale, vue de côté ou subjective, temps adversaire, ressource ou jauge, et trois familles d'action temporelle. Le monde reste une ligne de cases et un planning de murs datés ; tout le reste est une couche commutable sans recharger." },
+    { v: "v1", t: "Premier essai du concept : un seul axe de contrôle, le temps comme adversaire. Cinq cases, gauche/droite, et la verticale à l'écran n'est pas de l'espace mais du futur. Une latence imposée entre deux déplacements interdit l'esquive au dernier moment — la question testée était de savoir si anticiper vaut mieux que réagir." }
+  ];
+  var hist = document.getElementById("hist");
+  var verBtn = document.getElementById("verBtn");
+  verBtn.textContent = "Version " + VERSIONS[0].v;
+  var ul = document.getElementById("histList");
+  VERSIONS.forEach(function (e) {
+    var li = document.createElement("li");
+    var b = document.createElement("b");
+    b.textContent = e.v;
+    li.appendChild(b);
+    li.appendChild(document.createTextNode(e.t));
+    ul.appendChild(li);
+  });
+  verBtn.addEventListener("click", function () { hist.hidden = false; });
+  document.getElementById("histClose").addEventListener("click", function () { hist.hidden = true; });
+
+  // iOS ignore user-scalable=no pour le pincement : on bloque à la main.
+  document.addEventListener("touchmove", function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (g) {
+    document.addEventListener(g, function (e) { e.preventDefault(); }, { passive: false });
+  });
+
   reinitialiser();
   requestAnimationFrame(boucle);
 })();
+</script>
+
+<script>
+  // Mise à jour automatique (copié de la page d'accueil du portfolio).
+  // Sans elle, Pierre teste une version périmée sans le savoir. Les clés
+  // sont nommées d'après le projet pour ne pas entrer en collision avec
+  // les autres pages du même domaine.
+  (function () {
+    var PAGE = "sillage";
+    var lastCheck = 0;
+    async function checkForUpdate() {
+      var now0 = Date.now();
+      if (now0 - lastCheck < 1500) return;
+      lastCheck = now0;
+      try {
+        var url = (location.pathname || "index.html") + "?_cb=" + now0;
+        var res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        var tag = res.headers.get("etag") || res.headers.get("last-modified");
+        if (!tag) return;
+        var key = "pm_pageVersion_" + PAGE;
+        var stored = localStorage.getItem(key);
+        if (stored === null) { localStorage.setItem(key, tag); return; }
+        if (tag !== stored) {
+          var now = Date.now();
+          var guard = "pm_lastUpdateReload_" + PAGE;
+          var lastReload = 0;
+          try { lastReload = Number(sessionStorage.getItem(guard)) || 0; } catch (e) {}
+          if (now - lastReload < 10000) return;
+          try {
+            localStorage.setItem(key, tag);
+            sessionStorage.setItem(guard, String(now));
+          } catch (e) {}
+          location.replace(location.pathname + "?_r=" + now);
+        }
+      } catch (e) {}
+    }
+    checkForUpdate();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) checkForUpdate(); });
+    document.addEventListener("pointerdown", checkForUpdate, { passive: true });
+  })();
 </script>
 </body>
 </html>

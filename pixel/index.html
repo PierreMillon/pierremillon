@@ -73,6 +73,7 @@
       <button id="infoBtn">Infos</button>
       <button id="frameBtn">Cadre</button>
       <button id="histBtn">Historique</button>
+      <button id="verBtn" aria-label="Historique des versions"></button>
     </div>
     <dl class="rows" id="rows"></dl>
     <div class="hint" id="hint">Touche l'écran : le pixel se place sous ton doigt. Le cercle aide à le retrouver.</div>
@@ -86,6 +87,7 @@
   <script>
     (function () {
       var VERSIONS = [
+        { v: "v2", text: "Le numéro de version s'affiche dans la barre et s'ouvre au toucher : il mène à l'Historique, comme sur les autres pages." },
         { v: "v1", text: "Un seul pixel physique allumé (placé au doigt, un cercle pour le retrouver), cadre d'un pixel sur le bord de la zone visible, et les dimensions : points CSS, pixels physiques, rapport de pixels, fenêtre, zones de sécurité, hauteurs dvh / svh / lvh." }
       ];
 
@@ -156,6 +158,10 @@
       var ov = document.getElementById("histOverlay");
       document.getElementById("histList").innerHTML = VERSIONS.map(function (v) { return "<li><b>" + v.v + "</b>" + v.text + "</li>"; }).join("");
       document.getElementById("histBtn").addEventListener("click", function () { ov.hidden = false; });
+      // Le numéro de version, affiché en clair et touchable (charte commune).
+      var verBtn = document.getElementById("verBtn");
+      verBtn.textContent = "Version " + VERSIONS[0].v;
+      verBtn.addEventListener("click", function () { ov.hidden = false; });
       document.getElementById("histClose").addEventListener("click", function () { ov.hidden = true; });
 
       window.addEventListener("resize", draw);

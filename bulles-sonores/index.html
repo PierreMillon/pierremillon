@@ -97,6 +97,25 @@
 
     .info-btn:hover { color: var(--accent); opacity: 1; }
 
+    /* Le numéro de version, visible dès l'ouverture. On peut le toucher,
+       il ouvre le menu où vit l'Historique — charte commune à toutes les
+       pages. Il est à gauche du ⓘ, dans le même ton discret. */
+    .ver-btn {
+      pointer-events: auto;
+      margin-right: auto;
+      font-family: inherit;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      color: var(--ink-soft);
+      background: none;
+      border: none;
+      padding: 0.5rem 0.5rem;
+      cursor: pointer;
+      opacity: 0.55;
+      touch-action: manipulation;
+    }
+    .ver-btn:hover { color: var(--accent); opacity: 1; }
+
     .menu-row {
       display: flex;
       flex-wrap: wrap;
@@ -236,6 +255,7 @@
   <div class="arena" id="arena"></div>
 
   <div class="topbar">
+    <button class="ver-btn" id="verBtn" aria-label="Historique des versions"></button>
     <button class="info-btn" id="infoBtn" aria-label="Menu">ⓘ</button>
   </div>
 
@@ -262,10 +282,10 @@
     // ---------- Langue (français / anglais) ----------
 
     var TEXTS = {
-      fr: { title: "Bulles Sonores", back: "← Portfolio", history: "Historique", close: "Fermer", other: "EN",
+      fr: { title: "Bulles Sonores", back: "← Portfolio", history: "Historique", close: "Fermer", other: "EN", version: "Version",
             soundOn: "Son : oui", soundOff: "Son : non",
             noEngine: "Moteur physique introuvable — recharge la page avec du réseau." },
-      en: { title: "Sound Bubbles", back: "← Portfolio", history: "History", close: "Close", other: "FR",
+      en: { title: "Sound Bubbles", back: "← Portfolio", history: "History", close: "Close", other: "FR", version: "Version",
             soundOn: "Sound: on", soundOff: "Sound: off",
             noEngine: "Physics engine not found — reload the page while online." }
     };
@@ -282,8 +302,73 @@
       document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t[el.dataset.t]; });
       document.getElementById("langBtn").textContent = t.other;
       document.getElementById("muteBtn").textContent = muted ? t.soundOff : t.soundOn;
+      // VERSIONS est déclaré plus bas : au tout premier appel il n'existe
+      // pas encore, et le bouton est rempli juste après sa déclaration.
+      var vb = document.getElementById("verBtn");
+      if (vb && typeof VERSIONS !== "undefined") vb.textContent = t.version + " " + VERSIONS[0].v;
     }
     applyTexts();
+
+    // ---------- Menu ⓘ : portfolio, langue, son, historique ----------
+    // Posé avant l'initialisation du moteur physique, exprès : si le moteur
+    // ne démarre pas, le numéro de version et l'Historique doivent rester
+    // lisibles — c'est précisément le moment où ils servent.
+
+    var VERSIONS = [
+      { v: "v10",
+        fr: "Le numéro de version s'affiche en haut à gauche et s'ouvre au toucher : il mène au menu, où vit l'Historique — règle commune à toutes les pages. Le menu, la version et l'Historique sont désormais posés avant le démarrage du moteur physique : si le moteur ne démarre pas, on peut toujours lire quelle version on a sous les yeux. C'est précisément le moment où ça sert.",
+        en: "The version number shows at top left and opens on a tap: it leads to the menu, where the History lives — a rule shared by every page. The menu, the version and the History are now set up before the physics engine starts: if the engine fails to start, you can still read which version you are looking at. That is exactly when it matters." },
+      { v: "v9",
+        fr: "Gouttes d'eau : deux bulles qui se cognent assez vite, ou qui restent collées (elles s'attirent de près), fusionnent toutes seules. Matière un peu plus tenue (+30 %). Double-tap = aspirer une voisine proche (bref : une gorgée ; maintenu : jusqu'à la boire entièrement) — le volume se conserve, plus de croissance sans fin. Note libre selon la taille ; tenir une bulle la fait chanter doucement (vibrato si on la secoue) ; deux bulles collées tiennent un accord ; pulsation grave en fond qui accélère avec le mouvement. Oscilloscope : traînée phosphore, onde à la fréquence de la note dans chaque bulle, contour qui vibre en chantant, pont de matière et éclaboussures en coupant/fusionnant. Interface cachée derrière ⓘ (portfolio, langue, son, historique). La partie est sauvegardée : plus de remise à zéro en cours de jeu (la mise à jour automatique rechargeait la page à tort).",
+        en: "Water drops: two bubbles that bump fast enough, or stay stuck together (they attract at close range), merge on their own. Slightly firmer material (+30%). Double-tap = sip a nearby neighbour (short: one sip; hold: drink it whole) — volume is conserved, no more endless growth. Free pitch from size; holding a bubble makes it hum softly (vibrato when shaken); two stuck bubbles hold a chord; a low background pulse speeds up with movement. Oscilloscope: phosphor trail, a wave at the note's frequency inside each bubble, outline that trembles while singing, matter bridge and splashes when splitting/merging. Interface hidden behind ⓘ (portfolio, language, sound, history). The game is saved: no more reset mid-play (auto-update was wrongly reloading the page)." },
+      { v: "v8",
+        fr: "Bulles molles, entre bille d'eau et bulle de savon : chaque bulle est un anneau souple gonflé par une pression interne — elle s'écrase contre les autres, roule quand on la frotte, s'étire vraiment entre deux doigts. Le volume se conserve : couper partage la surface, fusionner l'additionne, et plus aucune bulle n'apparaît toute seule. Fusion plus franche : enfoncer une bulle dans l'autre, ou en rapprocher deux tenues. Son : chaque bulle a sa note selon sa taille (gamme pentatonique, grosse = grave) ; au contact les deux chantent, les frotter fait de la musique en continu. Marche hors ligne et s'installe sur l'écran d'accueil. L'animation s'arrête quand plus rien ne bouge (batterie). Français / anglais. Sur un écran plus large que carré, l'arène reste carrée au centre.",
+        en: "Soft bubbles, somewhere between a water bead and a soap bubble: each bubble is a supple ring inflated by internal pressure — it squashes against the others, rolls when rubbed, and really stretches between two fingers. Volume is conserved: splitting shares the area, merging adds it up, and no bubble ever appears on its own. Clearer merging: push one bubble into another, or bring two held bubbles together. Sound: each bubble has its own note from its size (pentatonic scale, bigger = lower); on contact both sing, rubbing them makes continuous music. Works offline and can be added to the home screen. Animation stops when nothing moves (battery). French / English. On screens wider than square, the arena stays square in the middle." },
+      { v: "v7",
+        fr: "Tenue plus physique : la bulle tenue est tirée vers le doigt (elle bute contre les bords et les autres bulles) au lieu d'être téléportée. Pincer : la bulle s'étire enfin dans l'axe des doigts, se sépare plus tôt, et un deuxième doigt posé juste à côté compte aussi. Nouveau : fusion — garder une bulle collée contre une autre, ou rapprocher deux bulles tenues. Plus de son parasite en quittant l'appli. Écran figé (pas de rebond ni de zoom), plus de loupe iPhone au double-tap. Seul le style Oscilloscope est gardé, les trois autres boutons sont retirés.",
+        en: "More physical grip: a held bubble is pulled towards the finger (it bumps into edges and other bubbles) instead of teleporting. Pinch: the bubble now stretches along the fingers' axis, splits sooner, and a second finger placed right next to it counts too. New: merging — keep a held bubble pressed against another, or bring two held bubbles together. No more stray sound when leaving the app. Locked screen (no bounce, no zoom), no more iPhone magnifier on double-tap. Only the Oscilloscope style is kept." },
+      { v: "v6",
+        fr: "Physique confiée à Rapier (moteur physique en WebAssembly) au lieu du code maison : collisions et rebonds plus justes. Mêmes gestes qu'avant, même effet glace.",
+        en: "Physics handed over to Rapier (WebAssembly physics engine) instead of home-made code: more accurate collisions and bounces. Same gestures, same ice feel." },
+      { v: "v5",
+        fr: "Glissé façon glace (amortissement plus faible), vitesse de lâcher fidèle au geste. Appui maintenu = la bulle se coupe en deux (avant : elle éclatait). Double-tap = grossit ; double-tap maintenu = grossit en continu. Sons descendus d'une octave. Écran d'accueil retiré, plein écran (l'oscilloscope, c'est tout l'écran, pas une fenêtre).",
+        en: "Ice-like glide (lower damping), release speed true to the gesture. Press and hold = the bubble splits in two (before: it popped). Double-tap = grows; double-tap and hold = grows continuously. Sounds one octave lower. Start screen removed, full screen (the oscilloscope is the whole screen, not a window)." },
+      { v: "v4",
+        fr: "Prototype de sensation affiné : moins de bulles à l'écran, contacts plus doux, correction du double-comptage au démarrage. Style « Oscilloscope » (fond noir, vert phosphore) par défaut.",
+        en: "Feel prototype refined: fewer bubbles on screen, softer contacts, double-count at start fixed. Oscilloscope style (black background, phosphor green) by default." },
+      { v: "v3",
+        fr: "Refonte en prototype de sensation, sans but : glisser une bulle, en coller deux l'une contre l'autre, en écarter une à deux doigts, rester appuyé pour éclater. Quatre styles visuels au choix.",
+        en: "Rebuilt as a goal-less feel prototype: drag a bubble, press two together, pull one apart with two fingers, hold to pop. Four visual styles to choose from." },
+      { v: "v2",
+        fr: "Jeu de fusion (deux bulles de même note qui fusionnent, but : boucler une octave) — mis de côté au profit du prototype de sensation.",
+        en: "Merge game (two bubbles of the same note merge, goal: complete an octave) — set aside for the feel prototype." },
+      { v: "v1",
+        fr: "Premier prototype : mémoriser une mélodie jouée par le jeu et la rejouer dans l'ordre, façon Simon.",
+        en: "First prototype: memorise a melody played by the game and play it back in order, Simon-style." }
+    ];
+
+    var menu = document.getElementById("menu");
+    var histList = document.getElementById("histList");
+
+    function renderHistory() {
+      histList.textContent = "";
+      VERSIONS.forEach(function (entry) {
+        var li = document.createElement("li");
+        var bEl = document.createElement("b");
+        bEl.textContent = entry.v;
+        li.appendChild(bEl);
+        li.appendChild(document.createTextNode(entry[lang]));
+        histList.appendChild(li);
+      });
+    }
+    renderHistory();
+
+    document.getElementById("infoBtn").addEventListener("click", function () { menu.hidden = false; });
+    // Le numéro de version, affiché en clair et touchable (charte commune).
+    var verBtn = document.getElementById("verBtn");
+    verBtn.textContent = TEXTS[lang].version + " " + VERSIONS[0].v;
+    verBtn.addEventListener("click", function () { menu.hidden = false; });
+    document.getElementById("menuClose").addEventListener("click", function () { menu.hidden = true; });
 
     try {
       await RAPIER.init();
@@ -1509,56 +1594,6 @@
         requestAnimationFrame(loop);
       }
 
-      // ---------- Menu ⓘ : portfolio, langue, son, historique ----------
-
-      var VERSIONS = [
-        { v: "v9",
-          fr: "Gouttes d'eau : deux bulles qui se cognent assez vite, ou qui restent collées (elles s'attirent de près), fusionnent toutes seules. Matière un peu plus tenue (+30 %). Double-tap = aspirer une voisine proche (bref : une gorgée ; maintenu : jusqu'à la boire entièrement) — le volume se conserve, plus de croissance sans fin. Note libre selon la taille ; tenir une bulle la fait chanter doucement (vibrato si on la secoue) ; deux bulles collées tiennent un accord ; pulsation grave en fond qui accélère avec le mouvement. Oscilloscope : traînée phosphore, onde à la fréquence de la note dans chaque bulle, contour qui vibre en chantant, pont de matière et éclaboussures en coupant/fusionnant. Interface cachée derrière ⓘ (portfolio, langue, son, historique). La partie est sauvegardée : plus de remise à zéro en cours de jeu (la mise à jour automatique rechargeait la page à tort).",
-          en: "Water drops: two bubbles that bump fast enough, or stay stuck together (they attract at close range), merge on their own. Slightly firmer material (+30%). Double-tap = sip a nearby neighbour (short: one sip; hold: drink it whole) — volume is conserved, no more endless growth. Free pitch from size; holding a bubble makes it hum softly (vibrato when shaken); two stuck bubbles hold a chord; a low background pulse speeds up with movement. Oscilloscope: phosphor trail, a wave at the note's frequency inside each bubble, outline that trembles while singing, matter bridge and splashes when splitting/merging. Interface hidden behind ⓘ (portfolio, language, sound, history). The game is saved: no more reset mid-play (auto-update was wrongly reloading the page)." },
-        { v: "v8",
-          fr: "Bulles molles, entre bille d'eau et bulle de savon : chaque bulle est un anneau souple gonflé par une pression interne — elle s'écrase contre les autres, roule quand on la frotte, s'étire vraiment entre deux doigts. Le volume se conserve : couper partage la surface, fusionner l'additionne, et plus aucune bulle n'apparaît toute seule. Fusion plus franche : enfoncer une bulle dans l'autre, ou en rapprocher deux tenues. Son : chaque bulle a sa note selon sa taille (gamme pentatonique, grosse = grave) ; au contact les deux chantent, les frotter fait de la musique en continu. Marche hors ligne et s'installe sur l'écran d'accueil. L'animation s'arrête quand plus rien ne bouge (batterie). Français / anglais. Sur un écran plus large que carré, l'arène reste carrée au centre.",
-          en: "Soft bubbles, somewhere between a water bead and a soap bubble: each bubble is a supple ring inflated by internal pressure — it squashes against the others, rolls when rubbed, and really stretches between two fingers. Volume is conserved: splitting shares the area, merging adds it up, and no bubble ever appears on its own. Clearer merging: push one bubble into another, or bring two held bubbles together. Sound: each bubble has its own note from its size (pentatonic scale, bigger = lower); on contact both sing, rubbing them makes continuous music. Works offline and can be added to the home screen. Animation stops when nothing moves (battery). French / English. On screens wider than square, the arena stays square in the middle." },
-        { v: "v7",
-          fr: "Tenue plus physique : la bulle tenue est tirée vers le doigt (elle bute contre les bords et les autres bulles) au lieu d'être téléportée. Pincer : la bulle s'étire enfin dans l'axe des doigts, se sépare plus tôt, et un deuxième doigt posé juste à côté compte aussi. Nouveau : fusion — garder une bulle collée contre une autre, ou rapprocher deux bulles tenues. Plus de son parasite en quittant l'appli. Écran figé (pas de rebond ni de zoom), plus de loupe iPhone au double-tap. Seul le style Oscilloscope est gardé, les trois autres boutons sont retirés.",
-          en: "More physical grip: a held bubble is pulled towards the finger (it bumps into edges and other bubbles) instead of teleporting. Pinch: the bubble now stretches along the fingers' axis, splits sooner, and a second finger placed right next to it counts too. New: merging — keep a held bubble pressed against another, or bring two held bubbles together. No more stray sound when leaving the app. Locked screen (no bounce, no zoom), no more iPhone magnifier on double-tap. Only the Oscilloscope style is kept." },
-        { v: "v6",
-          fr: "Physique confiée à Rapier (moteur physique en WebAssembly) au lieu du code maison : collisions et rebonds plus justes. Mêmes gestes qu'avant, même effet glace.",
-          en: "Physics handed over to Rapier (WebAssembly physics engine) instead of home-made code: more accurate collisions and bounces. Same gestures, same ice feel." },
-        { v: "v5",
-          fr: "Glissé façon glace (amortissement plus faible), vitesse de lâcher fidèle au geste. Appui maintenu = la bulle se coupe en deux (avant : elle éclatait). Double-tap = grossit ; double-tap maintenu = grossit en continu. Sons descendus d'une octave. Écran d'accueil retiré, plein écran (l'oscilloscope, c'est tout l'écran, pas une fenêtre).",
-          en: "Ice-like glide (lower damping), release speed true to the gesture. Press and hold = the bubble splits in two (before: it popped). Double-tap = grows; double-tap and hold = grows continuously. Sounds one octave lower. Start screen removed, full screen (the oscilloscope is the whole screen, not a window)." },
-        { v: "v4",
-          fr: "Prototype de sensation affiné : moins de bulles à l'écran, contacts plus doux, correction du double-comptage au démarrage. Style « Oscilloscope » (fond noir, vert phosphore) par défaut.",
-          en: "Feel prototype refined: fewer bubbles on screen, softer contacts, double-count at start fixed. Oscilloscope style (black background, phosphor green) by default." },
-        { v: "v3",
-          fr: "Refonte en prototype de sensation, sans but : glisser une bulle, en coller deux l'une contre l'autre, en écarter une à deux doigts, rester appuyé pour éclater. Quatre styles visuels au choix.",
-          en: "Rebuilt as a goal-less feel prototype: drag a bubble, press two together, pull one apart with two fingers, hold to pop. Four visual styles to choose from." },
-        { v: "v2",
-          fr: "Jeu de fusion (deux bulles de même note qui fusionnent, but : boucler une octave) — mis de côté au profit du prototype de sensation.",
-          en: "Merge game (two bubbles of the same note merge, goal: complete an octave) — set aside for the feel prototype." },
-        { v: "v1",
-          fr: "Premier prototype : mémoriser une mélodie jouée par le jeu et la rejouer dans l'ordre, façon Simon.",
-          en: "First prototype: memorise a melody played by the game and play it back in order, Simon-style." }
-      ];
-
-      var menu = document.getElementById("menu");
-      var histList = document.getElementById("histList");
-
-      function renderHistory() {
-        histList.textContent = "";
-        VERSIONS.forEach(function (entry) {
-          var li = document.createElement("li");
-          var bEl = document.createElement("b");
-          bEl.textContent = entry.v;
-          li.appendChild(bEl);
-          li.appendChild(document.createTextNode(entry[lang]));
-          histList.appendChild(li);
-        });
-      }
-      renderHistory();
-
-      document.getElementById("infoBtn").addEventListener("click", function () { menu.hidden = false; });
-      document.getElementById("menuClose").addEventListener("click", function () { menu.hidden = true; });
       document.getElementById("langBtn").addEventListener("click", function () {
         lang = lang === "fr" ? "en" : "fr";
         try { localStorage.setItem("bulles-sonores-lang", lang); } catch (e) {}
