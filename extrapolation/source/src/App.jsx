@@ -75,6 +75,17 @@ export default function App() {
         {tabBtn("courbe")}
         {tabBtn("bourse")}
         <span style={{ flex: 1 }} />
+        {/* Le numéro de version se voit dès l'ouverture et s'ouvre au
+            toucher : il mène à l'Historique — règle commune à toutes les
+            pages. Il est tiré de la première entrée de l'Historique, donc
+            il ne peut pas être en retard sur lui. */}
+        <button
+          onClick={() => setShowHistory(true)}
+          aria-label={t.history}
+          style={{ ...iconBtn, fontSize: 11, fontFamily: "monospace", marginRight: 2 }}
+        >
+          {HISTORY[0].v}
+        </button>
         <button onClick={() => setShowHistory(true)} aria-label={t.history} style={iconBtn}>ⓘ</button>
         <button
           onClick={() => setLang(lang === "fr" ? "en" : "fr")}

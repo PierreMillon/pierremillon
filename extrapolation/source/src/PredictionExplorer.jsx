@@ -298,6 +298,12 @@ export const T = {
 
 export const HISTORY = [
   {
+    v: "v10",
+    date: "06/12/2026",
+    fr: "Le numéro de version s'affiche en haut, à côté du ⓘ, et s'ouvre au toucher : il mène à l'Historique, comme sur toutes les autres pages. Il est tiré de la première ligne de cet Historique, donc il ne peut pas être en retard sur lui.",
+    en: "The version number shows at the top, next to the ⓘ, and opens on a tap: it leads to the History, as on every other page. It is taken from the first line of that History, so it cannot lag behind it.",
+  },
+  {
     v: "v9",
     date: "01/10/2026",
     fr: "Bourse refondue en jeu simple : le cours s'arrête, un repère « ? » apparaît plus loin (à la vraie distance dans le temps), tu touches la hauteur estimée et ta proximité en % s'affiche avec le vrai chemin. Dates cachées pendant qu'on devine. Fin de partie : ta moyenne face à « rien ne bouge ». Les méthodes restent dans le test sur toute la série.",
