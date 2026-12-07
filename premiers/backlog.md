@@ -60,6 +60,7 @@ contre le bruit statistique attendu :
 | [10⁶, 10⁷) | 0,022 point | 0,041 |
 | [10⁷, 10⁸) | **0,0029 point** | 0,0139 |
 | [10⁸, 10⁹) | **0,0019 point** | 0,0047 |
+| [10⁹, 10¹⁰) | **0,0005 point** | 0,0016 |
 
 L'accord se resserre avec la taille et finit **quatre fois meilleur que
 ce que le hasard imposerait**. Sur l'ensemble des premiers jusqu'à 10⁸,
@@ -80,6 +81,7 @@ nombre :
 | [10⁶, 10⁷) | 586 081 | 1,134 |
 | [10⁷, 10⁸) | 5 096 876 | 1,113 |
 | [10⁸, 10⁹) | 45 086 079 | 1,099 |
+| [10⁹, 10¹⁰) | 404 204 977 | 1,088 |
 
 Elle descend vers 1 sans l'atteindre : la ligne s'aplatit, et il faudrait
 l'infini pour qu'elle soit plate.
@@ -114,10 +116,27 @@ milliards de tours pour rien. Or **v ne fait que monter** — la borne de
 décade se met à jour une dizaine de fois en tout, pas une fois par
 premier. Corrigé, 10⁹ passe de plus de treize minutes à **2,6 s**.
 
-Au-delà de 10⁹ le crible ralentit nettement plus que proportionnellement :
-les entiers dépassent 2³¹ et le moteur JavaScript quitte ses chemins
-rapides sur les entiers courts. Le balayage jusqu'à 10¹⁰ n'a pas encore
-abouti ; rien de ce qui est écrit ici n'en dépend.
+Deuxième piège, au-delà de 10⁹ : le crible ralentissait bien plus que
+proportionnellement, et deux balayages jusqu'à 10¹⁰ ont été arrêtés sans
+rien produire. Cause : les deux boucles chaudes manipulaient la valeur
+réelle, qui franchit 2³¹, là où le moteur JavaScript quitte ses chemins
+rapides sur les entiers courts. Or **ces boucles n'ont pas besoin de la
+valeur** : elles travaillent à l'intérieur d'un segment de 4 Mo, donc sur
+des décalages qui tiennent tous dans un entier court. La valeur vraie
+n'est reconstruite que pour les premiers trouvés — 455 millions de fois
+au lieu de 5 milliards.
+
+Le temps redevient alors linéaire, et le balayage passe :
+
+| jusqu'à | durée | premiers | π(x) publié |
+|---|---|---|---|
+| 10⁹ | 2,2 s | 50 847 534 | ✓ |
+| 2·10⁹ | 5,3 s | 98 222 287 | ✓ |
+| 4·10⁹ | 10,5 s | 189 961 812 | ✓ |
+| **10¹⁰** | **27,3 s** | **455 052 511** | ✓ |
+
+Leçon à retenir pour les prochains cribles : ne jamais laisser la valeur
+réelle entrer dans une boucle chaude quand un décalage suffit.
 
 ## Conformité à la charte (../REGLES-JEUX.md)
 
