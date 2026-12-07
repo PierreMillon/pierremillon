@@ -59,6 +59,7 @@ contre le bruit statistique attendu :
 | [10⁵, 10⁶) | 0,054 point | 0,120 |
 | [10⁶, 10⁷) | 0,022 point | 0,041 |
 | [10⁷, 10⁸) | **0,0029 point** | 0,0139 |
+| [10⁸, 10⁹) | **0,0019 point** | 0,0047 |
 
 L'accord se resserre avec la taille et finit **quatre fois meilleur que
 ce que le hasard imposerait**. Sur l'ensemble des premiers jusqu'à 10⁸,
@@ -78,6 +79,7 @@ nombre :
 | [10⁵, 10⁶) | 68 906 | 1,162 |
 | [10⁶, 10⁷) | 586 081 | 1,134 |
 | [10⁷, 10⁸) | 5 096 876 | 1,113 |
+| [10⁸, 10⁹) | 45 086 079 | 1,099 |
 
 Elle descend vers 1 sans l'atteindre : la ligne s'aplatit, et il faudrait
 l'infini pour qu'elle soit plate.
@@ -102,6 +104,20 @@ premiers ne tiendrait pas.
 Mesures : 10⁶ en 14 ms, 10⁸ en 0,31 s dans le navigateur d'un téléphone
 simulé. Le crible tourne dans un fil séparé, sans quoi l'écran se
 figerait pendant qu'on glisse le curseur.
+
+### Le piège de vitesse, hors ligne
+
+Une première version du crible hors ligne retrouvait la décade de chaque
+premier par une boucle `while (v >= e10) e10 *= 10`, et le faisait deux
+fois. Cinquante millions de premiers, dix tours chacun, deux fois : des
+milliards de tours pour rien. Or **v ne fait que monter** — la borne de
+décade se met à jour une dizaine de fois en tout, pas une fois par
+premier. Corrigé, 10⁹ passe de plus de treize minutes à **2,6 s**.
+
+Au-delà de 10⁹ le crible ralentit nettement plus que proportionnellement :
+les entiers dépassent 2³¹ et le moteur JavaScript quitte ses chemins
+rapides sur les entiers courts. Le balayage jusqu'à 10¹⁰ n'a pas encore
+abouti ; rien de ce qui est écrit ici n'en dépend.
 
 ## Conformité à la charte (../REGLES-JEUX.md)
 
