@@ -1,176 +1,211 @@
 # Relief — backlog
 
-Comment on lit la profondeur sur un écran plat — et ce qui arrive quand
-on retire les indices.
+Comment on lit la profondeur sur un écran plat, ce qu'on perd quand on la
+jette, et ce qu'on peut en faire : des formes complexes en vrai relief, sans
+casque, pour travailler des dimensions spatiales de façon intuitive.
 
 ## Ce que c'est, et ce que ce n'est pas
 
 **Ce n'est pas un jeu** : on ne peut pas échouer, il n'y a pas de session
-rejouable. C'est un outil d'observation, comme `pas-a-pas/` et
-`premiers/`. Seule la partie technique de la charte s'applique donc.
+rejouable. C'est un outil d'observation, comme `pas-a-pas/` et `premiers/`.
+Seule la partie technique de la charte s'applique. (Le mini-jeu de vol en
+relief, lui, vit dans son propre dossier.)
 
 ## Le théorème
 
 En projection orthographique, un point (x, y, z) tombe en (x, y) : la
-profondeur est jetée. Une rotation d'angle *t* autour de la verticale
-donne
+profondeur est jetée. Une rotation d'angle *t* autour de la verticale donne
+`x′ = x·cos t + z·sin t`. L'objet **miroir** (z → −z) tournant **à l'envers**
+(t → −t) donne `x″ = x·cos(−t) + (−z)·sin(−t) = x·cos t + z·sin t`. La même
+formule — vérifié à zéro près sur 500 instants × 40 points, et en direct dans
+la station ② du musée.
 
-    x′ = x·cos t + z·sin t
+**Conséquence** : les deux lectures sont (objet, sens direct) et (objet
+miroir, sens inverse). Elles sont soudées. Renverser le sens renverse la
+main : gauche devient droite. Ce que la projection détruit est le *signe* de
+la profondeur.
 
-Prenons l'objet **miroir** (z → −z) tournant **à l'envers** (t → −t) :
+## Les scènes
 
-    x″ = x·cos(−t) + (−z)·sin(−t) = x·cos t + z·sin t
+Dix-sept, deux familles. **Illusions** (double lecture) : Main, Visage, Masque
+creux, Escalier, Sphère, Danseuse, Cube, Cylindre, Double hélice. **Formes**
+(sans ambiguïté propre, à voir en relief) : Terre·Lune, Soleil, Tourbillon,
+Anneau de fumée, Hopf, Cône de lumière, Puits, Orbitale.
 
-C'est la même formule. Vérifié numériquement sur 500 instants × 40
-points : **écart exactement nul**, pas un epsilon.
+Dix sont actives au départ ; les sept autres attendent en réserve (voir
+« Suivi d'usage »).
 
-### La conséquence qui surprend
+- **Main** : pose détendue — doigts de longueurs différentes, légèrement
+  écartés et fléchis, pouce en opposition, ongles en contour, anneau au
+  poignet. Elle s'arrête au poignet comme sur la vidéo d'origine. Une
+  première version, à plat et au garde-à-vous, a été jugée irréaliste.
+- **Visage** : dôme + reliefs ajoutés un par un (arête et ailes du nez,
+  arcades, creux d'orbites, pommettes, lèvres, menton), deux yeux et une
+  bouche découpés, oreilles, contours (bord, yeux, bouche, sourcils, nez).
+  Les contours sont là parce que, de face, un grésil de points n'a aucun relief.
+- **Masque creux** : la même coque vue de l'*intérieur*, ombrée comme si
+  éclairée d'en haut à droite. Sans ombre, c'est *exactement* le visage
+  (théorème). Avec l'ombre, plus : c'est un test, **voir « Inconnu »**.
+- **Escalier** : colimaçon, 22 marches en éventail sur 2 tours, contremarches,
+  balustres, rampe. (Remplace la « spirale » : interprétation de la demande,
+  le cylindre de points sur une spirale d'or devenait un escalier.)
+- **Terre·Lune** : voir ci-dessous.
+- **Formes** : tourbillon de Lamb–Oseen, anneau de vortex, fibration de Hopf
+  (avec une « porte quantique » = rotation de la sphère de Bloch), cône de
+  lumière (v/c réglable), puits de Flamm, orbitale d'hydrogène (s, p, d, f).
 
-Les deux lectures possibles ne sont pas « le même objet dans deux sens ».
-Ce sont **(objet, sens direct)** et **(objet miroir, sens inverse)**, et
-elles sont soudées. On ne peut pas choisir le sens sans choisir la forme.
+### Terre·Lune, d'après le dessin de Pierre
 
-Or le miroir d'une main gauche est une main droite. Donc au moment où le
-cerveau bascule le sens de rotation, il bascule la main. Une seule
-bascule, deux effets qui semblaient indépendants. C'est la question que
-Pierre a posée en regardant la vidéo, et c'est la réponse complète.
+Terre grosse ; Lune petite et collée (diamètre de 1/3 à 1/2 de celui de la
+Terre, écart surface à surface réglable), sans respecter les proportions. Dans
+la Terre, une bille roule sur la paroi intérieure comme un motard dans un
+globe de la mort, sur un grand cercle dont le plan dérive. Sur la Lune, une
+bille se promène au hasard **sans jamais faire d'angle** : marche sur la
+sphère à courbure géodésique κ(s) continue (somme de trois sinus), intégrée
+une fois et mise en cache, donc réversible quand on inverse la vitesse.
 
-Dit autrement : ce que la projection détruit, c'est le **signe** de la
-profondeur — et le signe de la profondeur est exactement ce qui sépare
-une main gauche d'une main droite.
+L'ancienne vue (la Lune autour du Soleil) devient la scène **Soleil**, en
+réserve, et la station ⑩ du musée.
 
-### Ce qui casse l'ambiguïté, et de combien
+## Le rendu
 
-Écart maximal entre les deux lectures une fois la perspective remise
-(œil à *d* rayons d'objet, objet de rayon 1) :
+Aucune allocation par image : points et polylignes en `Float32Array`, rangés
+par niveau d'éclat et tracés en une passe par niveau (8 pour les points, 6
+pour les lignes). 17 scènes à ≥ 50 images/s, jusqu'à 2 900 points ou 3 650
+sommets.
 
-| d | écart max |
-|---|---|
-| 20 | 0,15 |
-| 8 | 0,39 |
-| 4 | 0,85 |
-| 2,5 | 1,71 |
+**Projection parallèle et stéréo — un vrai défaut, corrigé.** Dans la v1, les
+réglages de relief à deux yeux ne faisaient *rigoureusement rien* sans
+perspective (parallaxe mesurée : 0,00 px). Conséquence mathématique : en
+projection parallèle l'œil n'a pas de position. Correction : on incline la
+direction de projection (`x − œil·z/D`) au lieu de déplacer l'œil.
 
-Plus l'œil est près, plus les deux lectures divergent. À l'infini
-(orthographique) elles se confondent exactement.
+## Suivi d'usage — un test A/B organique, avec accord
 
-## La stéréo
+Tout reste dans le téléphone (`localStorage`, en try/catch). Par scène : temps
+passé, temps de présence, séances où on est venu (≥ 5 s). Une scène est
+**proposée** au retrait si :
 
-Deux vues, décalées latéralement, **regardant droit devant**. Faire
-loucher les deux caméras vers l'objet est l'erreur classique : cela
-introduit une parallaxe verticale, que l'œil ne sait pas fusionner, et
-c'est ce qui donne mal à la tête dans les mauvaises stéréos. On utilise
-donc une projection hors axe, dont la parallaxe est nulle dans le plan
-z = 0 — le plan de l'écran.
+1. elle prend moins de **10 %** du temps, une fois qu'elle a eu **8 minutes**
+   de présence (la part se compte sur le temps où elle était disponible, donc
+   une scène nouvelle n'est pas pénalisée par les anciennes) ;
+2. ou elle a été essayée **une seule fois** et on n'y est pas revenu lors
+   d'une séance suivante d'au moins **2 minutes** (priorité sur la règle 1).
 
-### Le piège, et il était grave
+Garde-fous : rien n'est retiré sans accord ; « garder » est définitif ; une
+scène épinglée (Terre·Lune) n'est jamais proposée ; jamais moins de 5 scènes ;
+**au plus une proposition par séance** (sinon on harcèle). Retirée → la
+suivante de la réserve entre « à l'essai ». Une scène ajoutée dans une
+version ultérieure rejoint la réserve toute seule.
 
-Première version : la stéréo ne faisait **rigoureusement rien** tant que
-la perspective était éteinte, c'est-à-dire dans l'état par défaut.
-Mesure : parallaxe de 0,00 pixel. C'est mathématiquement inévitable —
-en projection parallèle l'œil n'a pas de position, donc le décaler ne
-change rien, et le terme en `oeil` se simplifie exactement.
+19 vérifications automatiques (seuil de 8 min, épinglage, accord, remplaçant,
+persistance d'une séance à l'autre, « garder » définitif, plancher, fenêtre
+Usage).
 
-Correction : en projection parallèle on **incline la direction de
-projection** plutôt que de déplacer l'œil. On obtient une parallaxe
-proportionnelle à la profondeur sans rétablir la perspective — ce qui
-est précisément la démonstration qu'on veut : l'objet reste ambigu par
-sa projection, et pourtant les deux yeux tranchent.
+**Choix à discuter** : on mesure le temps sur la scène, pas l'« utilité ». Un
+proxy honnête mais imparfait ; une scène brève et précieuse serait pénalisée.
+D'où l'accord à chaque fois, et « garder ».
 
-Parallaxe mesurée après correction, sur la main, échelle 180 px :
+## Le musée (« Pourquoi »)
 
-| projection | amplitude |
-|---|---|
-| parallèle | 12,3 px |
-| perspective | 13,1 px |
+Quatorze démonstrations manipulables, dont les nombres affichés sont ceux que
+le code calcule, pas des chiffres recopiés : ① ce qu'on jette · ② deux mondes
+une ombre (écart 0,0000000000) · ③ la main et son miroir · ④ la perspective
+(écart ∝ 1/d) · ⑤ la brume (avec brume *inversée* : test sur soi) · ⑥ la
+parallaxe · ⑦ loucher (trois images) · ⑧ réglages mesurés en direct · ⑨ qui
+tire le plus fort · ⑩ le dessin qui ment · ⑪ boost contre rotation · ⑫ vortex
+· ⑬ Hopf · ⑭ orbitale, puits, cône. Plus un tuto en trois chapitres (basculer,
+voir en relief, mélanger), avec compteur de bascules, réglage d'écartement
+qui agit sur l'écran principal, et la collection des 8 combinaisons.
 
-Les deux sont cohérentes et dans la plage confortable de fusion.
+### Les réglages : ce qui change, mesuré
 
-Quatre modes : **croisé** (louchez), **parallèle** (regard au loin),
-**balancement** (les deux vues alternent, aucun équipement ni effort —
-le plus accessible), **anaglyphe** (lunettes rouge/cyan).
+Sur chaque scène, on dessine hors écran réglage éteint puis allumé, et on
+compte la part de l'image qui change (pixels). Résultat sur les 17 scènes :
+**aucun réglage sans effet visible**, sauf un.
 
-## La Lune autour du Soleil
+| scène | perspective | brume | stéréo | rotation |
+|---|---|---|---|---|
+| main | 13 % | 28 % | 14 % | 34 % |
+| visage | 17 % | 26 % | 15 % | 28 % |
+| sphère | 62 % | 35 % | 60 % | 45 % |
+| cube | 91 % | 45 % | 79 % | 92 % |
+| cylindre | 73 % | 47 % | 74 % | 96 % |
+| terre·lune | 63 % | 47 % | 49 % | 52 % |
+| hopf | 46 % | 43 % | 31 % | 20 % |
 
-On la dessine presque toujours en spirale à boucles. C'est faux.
+L'exception, et elle était de moi : le curseur « Pivot 4D » de Hopf affichait
+**0 %**. La rotation que j'avais choisie en 4D (dans le plan x₁x₂) revient,
+une fois projetée, à tourner l'image autour de la verticale — ce que fait déjà
+la vitesse — et à 180° elle retombait sur la même image. Remplacé par une
+**porte quantique** (matrice unitaire [[cos g, i sin g],[i sin g, cos g]]) :
+effet mesuré **54 %**.
 
-**Démonstration sans simulation** : le Soleil tire sur la Lune 2,18 fois
-plus fort que la Terre (5,930 contre 2,723 mm/s²). L'accélération de la
-Lune pointe donc toujours vers le Soleil, et une trajectoire dont
-l'accélération ne change jamais de côté ne peut pas s'incurver dans
-l'autre sens.
+## Corrections de ce que j'avais écrit
 
-**Vérification** : une année entière, 157 791 points, courbure
-échantillonnée — **zéro changement de signe**, zéro point rétrograde,
-vitesse héliocentrique minimale 28,76 km/s (jamais nulle). Ni boucle, ni
-rebroussement, ni même une inflexion.
+1. « L'image fusionnée du milieu ne bascule plus. » **Faux** — Pierre peut la
+   faire basculer, et choisir le sens des trois images indépendamment.
+2. « Le seuil d'ondulation de la Lune (× 2,1775) est exactement le rapport des
+   attractions. » **Faux d'un pour cent.** Le rapport des attractions pures
+   Soleil/Terre vaut **2,198** (5,930 contre 2,698 mm/s²). Le seuil est le
+   rapport du Soleil à l'accélération orbitale *observée* de la Lune,
+   r·Ω² = 2,723 mm/s² : 5,930 / 2,723 = **2,1775**. La différence d'un pour
+   cent, c'est le Soleil qui perturbe l'orbite lunaire.
+3. « L'écart de perspective vaut à peu près 3/d. » **Faux** : la loi en 1/d est
+   juste, la constante dépend de l'objet (≈ 0,6 pour cette main). La station ④
+   affiche maintenant le produit écart × d, qui reste presque constant.
+4. « Essaie la scène Visage : un indice de profondeur n'y suffit pas » (masque
+   creux) : le Visage est une coque *bombée*, pas un masque creux. Réécrit,
+   et la scène Masque creux existe maintenant pour de bon.
 
-Deux seuils, et aucun n'est ajusté :
+Une erreur de méthode, aussi : compter les changements de signe de la
+courbure pour détecter des boucles. Une boucle ne change pas le signe de la
+courbure, elle ajoute un tour ; inflexion et boucle se mesurent séparément.
 
-| exagération | ce qui arrive | ce que vaut le seuil |
-|---|---|---|
-| × 2,1775 | les ondulations apparaissent | rapport des attractions Soleil/Terre sur la Lune, **2,1775** |
-| × 29,108 | les boucles apparaissent | rapport des vitesses, 29,78 / 1,023 km/s |
+## Inconnu — à ne pas prendre pour des résultats
 
-Le premier seuil a été trouvé par dichotomie sur la mesure et coïncide
-avec le rapport théorique **à quatre décimales**.
-
-### L'erreur que j'ai faite en route
-
-Un premier balayage comptait les changements de signe de la courbure et
-concluait « ×5 à ×29 : boucles ; ×50 : convexe ». Absurde. La cause :
-**une boucle ne change pas le signe de la courbure** — elle ajoute un
-tour. Inflexion et boucle sont deux défauts distincts qu'il faut mesurer
-séparément : signe de la courbure d'un côté, mouvement rétrograde de
-l'autre.
-
-### L'échelle
-
-L'orbite lunaire fait 0,257 % de l'orbite terrestre. Sur un écran de
-300 pixels de rayon : **0,77 pixel**. Invisible. Il faut donc exagérer
-pour montrer quoi que ce soit — et c'est l'exagération elle-même qui
-fabrique la fausse spirale des manuels.
+- **Pourquoi l'image du milieu peut basculer.** Trois hypothèses dans le
+  musée (points épars difficiles à fusionner ; préférence de lecture ;
+  rivalité) — aucune n'est testée.
+- **Les copies de côté sont-elles indépendantes parce qu'aucune disparité ne
+  les contraint ?** Cohérent, non démontré. La littérature sur le *couplage
+  perceptif* (Kirkels et al. 2020 ; Klink et al. 2009) décrit des objets
+  voisins lus dans le même sens ; trois lectures indépendantes est plus libre
+  que ce qu'elle décrit. Je n'ai pas trouvé de source qui le décrive.
+- **Masque creux** : je ne peux pas savoir si l'illusion prend avec des points.
+- **Quatre lectures d'une sphère de points** (Brouwer et van Ee, via un résumé
+  de recherche) : non vérifié ; le théorème suggère que plusieurs de ces
+  lectures sont la même comptée deux fois.
+- Aucune de ces perceptions ne peut être vérifiée par la machine : seul
+  Pierre voit.
 
 ## Conformité à la charte (../REGLES-JEUX.md)
 
 Fait :
 
-- un seul `index.html` autonome, sans build, sans dépendance
-- esthétique oscilloscope : fond noir, points et traits fins en vert
-  phosphore, aucune forme pleine (sauf les trois astres, qui sont des
-  disques d'un ou trois pixels)
-- hors ligne complet : tout est calculé sur place, rien n'est chargé
-- sauvegarde locale des réglages (`localStorage`, en try/catch)
-- numéro de version affiché en haut, touchable, qui ouvre l'Historique
-- script de mise à jour automatique, clés `pm_*_relief`
-- zoom tactile et loupe iOS désactivés, pincement bloqué en JS
-- écran figé façon application, mise en page qui tient dans la hauteur
-- français et anglais
-- 60 images par seconde avec 1 500 points, y compris en anaglyphe qui
-  dessine deux fois — les points sont rangés par tranche d'éclat et
-  tracés en huit passes au lieu de 1 500
+- un seul `index.html` autonome, sans build, sans dépendance, hors ligne
+- esthétique oscilloscope (l'anaglyphe sort du vert : la technique l'impose)
+- sauvegarde locale en try/catch ; réglages, usage, écartement, combinaisons
+- numéro de version en haut, touchable, ouvre l'Historique
+- script de mise à jour automatique (clés `pm_*_relief`)
+- zoom tactile et loupe iOS bloqués, pincement bloqué en JS
+- écran figé, tient dans la hauteur (vérifié de 320×568 à 390×844)
+- français et anglais (tout, musée compris)
 
-Écarts restants :
+Écarts :
 
-- **pas de service worker ni de manifeste PWA**
-- l'anaglyphe sort du vert phosphore, forcément : il lui faut du rouge
-  et du cyan. Écart assumé, c'est la technique qui l'impose
-- cinq scènes et trois réglages : c'est beaucoup pour une page. Tenu
-  parce que c'est un outil, pas un jeu, et que les cinq scènes servent
-  toutes le même et unique propos
+- **195 Ko pour un fichier unique** : le musée en fait près de la moitié. À
+  charger à la demande si la taille gêne.
+- pas de service worker ni de manifeste PWA
+- le musée duplique quelques formules (rotation du théorème) plutôt que de
+  les partager avec le rendu
 
 ## Pistes
 
-- **Le masque creux**, pour de vrai : éclairer le visage et le rendre
-  concave. C'est la seule illusion de la page où un indice de profondeur
-  ne suffit pas à rétablir la vérité — même la stéréo perd contre le
-  préjugé « un visage est convexe ». Il faudrait l'ombrage pour la
-  montrer franchement.
-- **Mesurer les bascules** : un bouton « j'ai basculé » qui enregistre
-  les instants, et une courbe de la durée entre deux bascules. La
-  littérature donne une loi gamma ; on pourrait la retrouver sur soi.
-- Charger un vrai nuage de points (une main scannée) plutôt qu'une main
-  construite au tube.
-- Le **balancement** mérite son propre réglage de cadence : l'effet
-  dépend beaucoup de la fréquence, et 150 ms est un choix, pas un
-  optimum mesuré.
+- **Mini-jeu de vol en relief** : voir `../vol-relief/`.
+- Mesurer les bascules sur plusieurs jours (le compteur existe, pas l'analyse).
+- Charger un vrai nuage de points (une main scannée).
+- Un vrai test A/B du balancement (la cadence de 150 ms est un choix, pas un
+  optimum mesuré).
+- Formes de l'espace-temps : géodésiques dans le puits, lentille gravitationnelle,
+  diagramme de Penrose.
