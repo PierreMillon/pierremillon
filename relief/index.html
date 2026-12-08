@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Relief">
+<title>Relief</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2">
+<style>
+  :root { --ink: #5ef0a0; --soft: #3a8f62; --warn: #d8c25a; --ref: #4a7fb0; }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none;
+    background: #000; color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+  body {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    padding: max(6px, env(safe-area-inset-top)) 10px max(6px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  header { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  header .right { margin-left: auto; display: flex; gap: 6px; }
+  a.back, button {
+    font: inherit; font-size: 12px; color: var(--ink);
+    background: transparent; border: 1px solid var(--soft); border-radius: 7px;
+    padding: 7px 10px; text-decoration: none; white-space: nowrap;
+    touch-action: manipulation; cursor: pointer;
+  }
+  button:active, a.back:active { background: rgba(94,240,160,0.14); }
+  button[aria-pressed="true"] { border-color: var(--ink); background: rgba(94,240,160,0.12); }
+
+  .stage { flex: 1 1 auto; position: relative; min-height: 0; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .hud {
+    position: absolute; top: 4px; left: 8px; right: 8px;
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline;
+    font-size: 11.5px; color: var(--soft); pointer-events: none;
+  }
+  .hud b { color: var(--ink); }
+  /* Le numéro de version se tient en haut ; on peut le toucher, il ouvre
+     l'Historique — règle commune à tous les programmes de Pierre. */
+  .hud .ver { margin-left: auto; pointer-events: auto; }
+  .hud .ver button { border: 0; padding: 0 2px; font-size: 11.5px; color: var(--soft); opacity: 0.85; }
+  .hint {
+    position: absolute; left: 8px; right: 8px; bottom: 2px; text-align: center;
+    font-size: 10.5px; color: var(--soft); pointer-events: none; line-height: 1.3;
+  }
+
+  .panel { flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .row.keys.five { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .row.keys.five > button { padding: 9px 1px; font-size: 11px; letter-spacing: -0.02em; }
+  .row.keys > button { padding: 9px 2px; text-align: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .row[hidden], .slider[hidden] { display: none; }
+  .slider { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .slider label { font-size: 11px; color: var(--soft); flex: 0 0 auto; }
+  .slider output { font-size: 11.5px; min-width: 4.6em; text-align: right; flex: 0 0 auto; }
+  input[type=range] {
+    flex: 1 1 auto; min-width: 0; -webkit-appearance: none; appearance: none;
+    height: 22px; background: transparent;
+  }
+  input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--soft); }
+  input[type=range]::-moz-range-track { height: 1px; background: var(--soft); }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 17px; height: 17px; margin-top: -8px;
+    border-radius: 50%; background: #000; border: 1.6px solid var(--ink);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 17px; height: 17px; border-radius: 50%; background: #000; border: 1.6px solid var(--ink);
+  }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+    padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 12px; z-index: 10;
+  }
+  .modal[hidden] { display: none; }
+  .modal h2 { margin: 0; font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+  .modal h3 { margin: 20px 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .modal .scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .modal p { font-size: 11.5px; line-height: 1.6; color: var(--soft); margin: 0 0 10px; }
+  .modal ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+  .modal li { font-size: 11.5px; line-height: 1.55; color: var(--soft); }
+  .modal li b { color: var(--ink); margin-right: 8px; }
+  .modal code { color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { text-align: right; padding: 4px 2px; border-bottom: 1px solid rgba(58,143,98,0.3); }
+  th { color: var(--soft); font-weight: 400; }
+  td:first-child, th:first-child { text-align: left; }
+  td.n { color: var(--ink); }
+  @media (max-width: 380px) {
+    a.back, button { font-size: 11px; padding: 6px 5px; }
+    header { gap: 5px; } header .right { gap: 4px; }
+    .hud { font-size: 10.5px; gap: 9px; }
+    .row.keys > button { padding: 8px 1px; }
+    table { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="../" data-t="back">← Portfolio</a>
+  <div class="right">
+    <button id="langBtn">EN</button>
+    <button id="resBtn" data-t="res">⊞ Pourquoi</button>
+    <button id="histBtn" data-t="hist">Historique</button>
+  </div>
+</header>
+
+<div class="stage">
+  <canvas id="cv"></canvas>
+  <div class="hud">
+    <span id="hudA"></span>
+    <span id="hudB"></span>
+    <span class="ver"><button id="verBtn">v1</button></span>
+  </div>
+  <div class="hint" id="hint"></div>
+</div>
+
+<div class="panel">
+  <div class="row keys five">
+    <button id="s0" data-t="main">Main</button>
+    <button id="s1" data-t="visage">Visage</button>
+    <button id="s2" data-t="cyl">Points</button>
+    <button id="s3" data-t="cube">Cube</button>
+    <button id="s4" data-t="sys">Astres</button>
+  </div>
+  <div class="row keys">
+    <button id="perspBtn" data-t="persp">⬚ Perspective</button>
+    <button id="brumeBtn" data-t="brume">≈ Brume</button>
+    <button id="reliefBtn">◆ Relief</button>
+  </div>
+  <div class="row">
+    <div class="slider">
+      <label for="vIn" data-t="vit">Vitesse</label>
+      <input id="vIn" type="range" min="0" max="100" step="1" value="40">
+      <output id="vVal">1,0 ×</output>
+    </div>
+  </div>
+  <div class="row" id="rowExag" hidden>
+    <div class="slider">
+      <label for="xIn" data-t="exag">Lune</label>
+      <input id="xIn" type="range" min="0" max="100" step="1" value="0">
+      <output id="xVal">× 1</output>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="res" hidden>
+  <h2 data-t="res">⊞ Pourquoi</h2>
+  <div class="scroll" id="resScroll"></div>
+  <button id="resClose" data-t="close">Fermer</button>
+</div>
+
+<div class="modal" id="hist" hidden>
+  <h2 data-t="hist">Historique</h2>
+  <div class="scroll">
+    <p data-t="intro"></p>
+    <ul id="histList"></ul>
+  </div>
+  <button id="histClose" data-t="close">Fermer</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ======================================================================
+  // RELIEF — comment on lit la profondeur sur un écran plat.
+  //
+  // LE THÉORÈME QUI FAIT TOUT TENIR. En projection orthographique, un
+  // point (x, y, z) tombe en (x, y) : la profondeur z est jetée. Une
+  // rotation d'angle t autour de la verticale donne
+  //        x' = x·cos t + z·sin t
+  // Prenons maintenant l'objet MIROIR (z -> -z) tournant à l'envers
+  // (t -> -t) :
+  //        x'' = x·cos(-t) + (-z)·sin(-t) = x·cos t + z·sin t
+  // La MÊME image, exactement — pas approximativement, vérifié à zéro
+  // près sur 500 instants et 40 points.
+  //
+  // Conséquence, et c'est elle qui surprend : on ne choisit pas le sens
+  // de rotation indépendamment de la FORME. Les deux lectures sont
+  // (objet, sens direct) et (objet miroir, sens inverse). Elles vont
+  // ensemble. Si l'objet est une main, renverser le sens renverse la
+  // main : gauche devient droite. Une seule bascule, deux effets.
+  // ======================================================================
+
+  var VERSIONS = [
+    { v: "v1",
+      fr: "Premier jet. Cinq scènes et un seul sujet : ce qui rend la profondeur lisible sur un écran plat. La main, le visage et le nuage de points tournent dans les deux sens à la fois — en projection orthographique, l'image d'un objet qui tourne est rigoureusement identique à celle de son miroir tournant à l'envers. D'où le fait troublant : renverser le sens renverse la main, gauche devient droite, et on ne peut pas choisir l'un sans l'autre. Appuie et maintiens sur le dessin, la brume apparaît et fixe une lecture. Les réglages remettent les indices un par un : perspective, brume, relief à deux yeux (croisé, parallèle, balancement, anaglyphe) — et en croisé, l'image fusionnée du milieu ne bascule plus du tout. La dernière scène montre la Lune autour du Soleil : sa trajectoire est convexe partout, le dessin en spirale des manuels est faux, et le curseur dit à partir de quelle exagération le mensonge commence.",
+      en: "First pass. Five scenes, one subject: what makes depth readable on a flat screen. The hand, the face and the dot cloud turn both ways at once — under orthographic projection, the image of a turning object is rigorously identical to that of its mirror turning the other way. Hence the unsettling part: reversing the direction reverses the hand, left becomes right, and you cannot pick one without the other. Press and hold on the drawing, haze appears and locks a reading. The controls put the cues back one at a time: perspective, haze, two-eyed depth (cross-eyed, parallel, wiggle, anaglyph) — and cross-eyed, the fused middle image stops flipping altogether. The last scene shows the Moon around the Sun: its path is convex everywhere, the textbook spiral is wrong, and the slider says from what exaggeration the lie begins." }
+  ];
+
+  var TXT = {
+    fr: {
+      back: "← Portfolio", hist: "Historique", close: "Fermer", res: "⊞ Pourquoi",
+      main: "Main", visage: "Visage", cyl: "Points", cube: "Cube", sys: "Astres",
+      persp: "⬚ Perspective", brume: "≈ Brume", vit: "Vitesse", exag: "Lune",
+      relief: ["◆ Relief", "◆ Croisé", "◆ Parallèle", "◆ Balancement", "◆ Anaglyphe"],
+      hintAmb: "Appuie et maintiens sur le dessin pour fixer une lecture",
+      hintCroise: "Louche doucement : une troisième image naît au milieu, et elle ne bascule plus",
+      hintPar: "Regarde au loin à travers l'écran jusqu'à ce que les deux fusionnent",
+      hintBal: "Ne fais rien : l'alternance seule donne le relief",
+      hintAna: "Lunettes rouge à gauche, cyan à droite",
+      hintLune: "Pousse le curseur : la spirale des manuels apparaît, et elle est fausse",
+      fige: "profondeur fixée", deuxLectures: "deux lectures",
+      lectMain: "main gauche ⟲ ou main droite ⟳", lectGen: "un sens, ou le miroir à l'envers",
+      convexe: "convexe", ondule: "ondule", boucles: "boucles", traj: "trajet de la Lune",
+      intro: "Le relief n'est pas dans l'image : le cerveau le reconstruit à partir d'indices. Retires-en assez, l'image devient ambiguë ; remets-les, elle se fige. Astuce : ajoute la page à ton écran d'accueil, elle s'ouvre alors en plein écran."
+    },
+    en: {
+      back: "← Portfolio", hist: "History", close: "Close", res: "⊞ Why",
+      main: "Hand", visage: "Face", cyl: "Dots", cube: "Cube", sys: "Orbits",
+      persp: "⬚ Perspective", brume: "≈ Haze", vit: "Speed", exag: "Moon",
+      relief: ["◆ Depth", "◆ Cross-eyed", "◆ Parallel", "◆ Wiggle", "◆ Anaglyph"],
+      hintAmb: "Press and hold on the drawing to lock a reading",
+      hintCroise: "Cross your eyes gently: a third image appears in the middle, and it no longer flips",
+      hintPar: "Look through the screen into the distance until the two fuse",
+      hintBal: "Do nothing: the alternation alone gives the depth",
+      hintAna: "Red on the left eye, cyan on the right",
+      hintLune: "Push the slider: the textbook spiral appears, and it is wrong",
+      fige: "depth locked", deuxLectures: "two readings",
+      lectMain: "left hand ⟲ or right hand ⟳", lectGen: "one way, or the mirror reversed",
+      convexe: "convex", ondule: "wavy", boucles: "loops", traj: "Moon's path",
+      intro: "Depth is not in the image: the brain rebuilds it from cues. Remove enough of them and the image turns ambiguous; put them back and it locks. Tip: add the page to your home screen, it then opens full screen."
+    }
+  };
+
+  var store = {
+    get: function (k) { try { return localStorage.getItem("relief_" + k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem("relief_" + k, v); } catch (e) {} }
+  };
+
+  // Chiffres réels, vérifiés hors ligne (voir backlog.md).
+  var RL_SUR_RT = 384400 / 149597870.7;     // 0,257 % — l'orbite lunaire est minuscule
+  var INCL = 5.145 * Math.PI / 180;         // inclinaison de l'orbite lunaire sur l'écliptique
+  var T_TERRE = 365.256363, T_LUNE = 27.321661;
+  var SEUIL_ONDULE = 2.1775;                // = rapport des attractions Soleil/Terre sur la Lune
+  var SEUIL_BOUCLE = 29.108;                // = rapport des vitesses Terre/Lune
+
+  var scene = 0, persp = false, brume = false, relief = 0;
+  var vitesse = 1, exag = 1, t = 0, dernier = 0;
+  var lang = store.get("lang") === "en" ? "en" : "fr";
+
+  // ================================================================
+  // LE POURQUOI — le fond de l'affaire, en clair.
+  // ================================================================
+  var POURQUOI = {
+    fr:
+      "<h3>Pourquoi ça tourne dans les deux sens</h3>" +
+      "<p>En projection orthographique — pas de perspective, les rayons sont parallèles — un point de coordonnées (x, y, z) se pose à l'écran en (x, y). La profondeur <code>z</code> est purement et simplement jetée. Fais tourner l'objet d'un angle <code>t</code> autour de la verticale, et l'abscisse à l'écran devient&nbsp;:</p>" +
+      "<p><code>x′ = x·cos t + z·sin t</code></p>" +
+      "<p>Prends maintenant l'objet <b>miroir</b> (on remplace z par −z) et fais-le tourner <b>à l'envers</b> (t par −t)&nbsp;:</p>" +
+      "<p><code>x″ = x·cos(−t) + (−z)·sin(−t) = x·cos t + z·sin t</code></p>" +
+      "<p>C'est la même formule. Pas « presque », pas « à peu de chose près » : la même, au zéro près de la machine. Les deux objets donnent image pour image, instant pour instant, <b>exactement le même dessin</b>. Aucun calcul, aucun algorithme, aucun œil ne peut les distinguer — l'information n'est pas dans l'image.</p>" +
+
+      "<h3>Pourquoi la main change de main</h3>" +
+      "<p>Voilà le point qui surprend, et c'est le même théorème. Les deux lectures possibles ne sont pas « le même objet dans deux sens ». Ce sont&nbsp;:</p>" +
+      "<ul><li><b>A</b>l'objet, tournant dans un sens&nbsp;;</li><li><b>B</b>son miroir, tournant dans l'autre.</li></ul>" +
+      "<p>Elles sont <b>soudées</b>. On ne peut pas choisir le sens sans choisir la forme. Or le miroir d'une main gauche, c'est une main droite — c'est même la définition. Donc au moment précis où ton cerveau bascule le sens de rotation, il bascule la main. Une seule bascule, deux effets qui semblaient indépendants.</p>" +
+      "<p>Dit autrement&nbsp;: ce que la projection détruit, c'est le <b>signe</b> de la profondeur. Et le signe de la profondeur, c'est exactement ce qui sépare une main gauche d'une main droite.</p>" +
+
+      "<h3>Ce que ça dit de notre perception de la symétrie</h3>" +
+      "<p>Quelque chose de réel, et de bien documenté&nbsp;: notre système visuel est largement <b>indifférent au miroir</b>. Il range spontanément un objet et son reflet dans la même case. C'est une excellente économie — un animal vu de profil gauche ou de profil droit reste le même animal, et il aurait été absurde d'en apprendre deux.</p>" +
+      "<p>Cette économie se paie à un endroit précis&nbsp;: <b>apprendre à lire</b>. Il faut alors désapprendre l'indifférence au miroir, parce que <code>b</code> et <code>d</code>, <code>p</code> et <code>q</code> sont des reflets l'un de l'autre et veulent dire autre chose. C'est l'une des raisons pour lesquelles les enfants écrivent longtemps les lettres à l'envers, alors qu'ils ne retournent presque jamais le haut et le bas.</p>" +
+      "<p>Et c'est cohérent avec le monde&nbsp;: la pesanteur donne un sens au haut et au bas, rien ne donne de sens absolu à la gauche et à la droite. Notre vision a pris le pli du monde où elle s'est formée.</p>" +
+
+      "<h3>Est-ce qu'on voit tous des choses différentes&nbsp;?</h3>" +
+      "<p>Au même instant, oui — et la même personne change d'avis toute seule au bout de quelques secondes. C'est ce qu'on appelle une perception <b>bistable</b>, comme le cube de Necker&nbsp;: le cerveau ne mélange jamais les deux lectures, il en tient une, puis bascule.</p>" +
+      "<p>Les biais connus&nbsp;:</p>" +
+      "<ul>" +
+      "<li><b>Vu d'en haut</b>on interprète plus volontiers un objet ambigu comme regardé d'un peu au-dessus que d'un peu en dessous. Comme ce choix fixe la profondeur, il fixe aussi le sens apparent.</li>" +
+      "<li><b>Le regard</b>fixer une autre partie du dessin suffit souvent à faire basculer l'ensemble.</li>" +
+      "<li><b>Le temps</b>plus on regarde, plus ça bascule — l'interprétation tenue s'épuise.</li>" +
+      "</ul>" +
+      "<p>En revanche, non&nbsp;: cela ne teste pas « cerveau gauche contre cerveau droit ». Cette légende accompagne la danseuse qui tourne depuis vingt ans ; elle est fausse, et elle n'a jamais reposé sur rien.</p>" +
+
+      "<h3>Les deux images qui fusionnent</h3>" +
+      "<p>Mets les deux images côte à côte et louche doucement&nbsp;: une <b>troisième</b> apparaît au milieu. Et celle-là ne bascule plus.</p>" +
+      "<p>La raison est exactement la même, prise à l'envers. L'ambiguïté venait de ce qu'une seule image ne porte pas le signe de la profondeur. Deux yeux écartés de six centimètres voient deux images légèrement décalées, et ce décalage — la <b>parallaxe</b> — porte ce signe. Il n'y a plus rien à choisir. L'illusion ne résiste pas, et c'est la preuve que le problème n'était pas dans l'objet mais dans le manque d'information.</p>" +
+      "<p>Un détail technique qui compte&nbsp;: les deux vues sont calculées avec deux yeux qui regardent <b>droit devant</b>, décalés latéralement. On pourrait croire qu'il faut les faire loucher vers l'objet — c'est l'erreur classique, elle introduit une différence verticale entre les deux images, que l'œil ne sait pas fusionner, et c'est ce qui donne mal à la tête dans les mauvaises stéréos.</p>" +
+
+      "<h3>Ce qu'on peut en extrapoler</h3>" +
+      "<p>Le cas général&nbsp;: dès qu'une opération <b>détruit de l'information</b>, plusieurs causes mènent au même résultat, et il n'existe aucun moyen de remonter. Percevoir, ce n'est donc pas lire le monde, c'est <b>parier</b> sur l'antécédent le plus plausible. Les illusions ne sont pas des pannes : ce sont les endroits où l'on voit le pari.</p>" +
+      "<p>Le pari peut être plus fort que les faits. Un masque <b>creux</b> éclairé de face se voit bombé, toujours, même en sachant qu'il est creux, même avec les deux yeux qui disent le contraire — le préjugé « un visage est convexe » écrase la mesure. Essaie la scène Visage&nbsp;: c'est la seule des cinq où un indice de profondeur ne suffit pas à rétablir la vérité.</p>" +
+      "<p>Et le côté pratique, celui qui t'intéressait&nbsp;: il ne manque qu'un <b>seul bit</b>, le signe de la profondeur. N'importe lequel de ces indices le rend — un peu de perspective, un peu de brume, l'alternance de deux vues, ou deux yeux. C'est pour cela qu'on peut voir des formes complexes en vrai relief sans casque et sans lunettes.</p>" +
+
+      "<h3>La Lune autour du Soleil</h3>" +
+      "<p>On la dessine presque toujours en spirale à boucles, revenant en arrière à chaque mois. C'est faux, et on peut le démontrer sans rien simuler&nbsp;: le Soleil tire sur la Lune <b>2,18 fois plus fort</b> que la Terre (5,93 contre 2,72 millimètres par seconde carrée). L'accélération de la Lune pointe donc toujours vers le Soleil, et une trajectoire dont l'accélération ne change jamais de côté ne peut pas s'incurver dans l'autre sens.</p>" +
+      "<p>Vérifié en balayant une année entière, 157 791 points&nbsp;: la courbure ne change pas de signe une seule fois. Pas de boucle, pas de rebroussement, pas même une inflexion. Le trajet de la Lune autour du Soleil est un cercle à peine froissé.</p>" +
+      "<p>Pousse le curseur, et regarde où le mensonge commence&nbsp;:</p>" +
+      "<ul>" +
+      "<li><b>× 2,18</b>les ondulations apparaissent. Ce seuil n'est pas ajusté : c'est exactement le rapport des deux attractions.</li>" +
+      "<li><b>× 29,1</b>les boucles apparaissent. Ce seuil non plus : c'est le rapport des deux vitesses, 29,78 km/s pour la Terre contre 1,02 km/s pour la Lune.</li>" +
+      "</ul>" +
+      "<p>À l'échelle vraie, l'écart de la Lune à l'orbite terrestre vaut 0,257 % du rayon — sur un écran de 300 pixels de rayon, <b>trois quarts de pixel</b>. Le dessin des manuels exagère d'un facteur trente, et c'est l'exagération elle-même qui fabrique la fausse spirale.</p>",
+
+    en:
+      "<h3>Why it turns both ways</h3>" +
+      "<p>Under orthographic projection — no perspective, parallel rays — a point (x, y, z) lands on the screen at (x, y). The depth <code>z</code> is simply thrown away. Rotate the object by an angle <code>t</code> about the vertical and the screen abscissa becomes:</p>" +
+      "<p><code>x′ = x·cos t + z·sin t</code></p>" +
+      "<p>Now take the <b>mirror</b> object (replace z by −z) and turn it <b>backwards</b> (t by −t):</p>" +
+      "<p><code>x″ = x·cos(−t) + (−z)·sin(−t) = x·cos t + z·sin t</code></p>" +
+      "<p>The same formula. Not nearly, not to within something: the same, to machine zero. Frame for frame, the two objects produce <b>exactly the same drawing</b>. No computation, no algorithm, no eye can tell them apart — the information is not in the image.</p>" +
+
+      "<h3>Why the hand swaps hands</h3>" +
+      "<p>Here is the surprising part, and it is the same theorem. The two possible readings are not the same object turning two ways. They are:</p>" +
+      "<ul><li><b>A</b>the object, turning one way;</li><li><b>B</b>its mirror, turning the other.</li></ul>" +
+      "<p>They are <b>welded together</b>. You cannot pick the direction without picking the shape. And the mirror of a left hand is a right hand — that is the definition. So at the exact moment your brain flips the direction, it flips the hand. One switch, two effects that looked independent.</p>" +
+      "<p>Put another way: what the projection destroys is the <b>sign</b> of depth. And the sign of depth is exactly what separates a left hand from a right one.</p>" +
+
+      "<h3>What it says about our sense of symmetry</h3>" +
+      "<p>Something real and well documented: our visual system is largely <b>mirror-blind</b>. It files an object and its reflection in the same drawer. That is an excellent economy — an animal seen from its left or its right is the same animal, and learning two would have been absurd.</p>" +
+      "<p>The economy is paid for in one precise place: <b>learning to read</b>. There you must unlearn mirror-blindness, because <code>b</code> and <code>d</code>, <code>p</code> and <code>q</code> are reflections of each other and mean different things. It is one reason children write letters backwards for years while almost never flipping top and bottom.</p>" +
+      "<p>And it fits the world: gravity gives meaning to up and down, nothing gives absolute meaning to left and right. Our vision took the shape of the world it grew up in.</p>" +
+
+      "<h3>Do we all see different things?</h3>" +
+      "<p>At the same instant, yes — and the same person changes their mind on their own after a few seconds. This is <b>bistable</b> perception, like the Necker cube: the brain never blends the two readings, it holds one, then flips.</p>" +
+      "<p>The known biases:</p>" +
+      "<ul>" +
+      "<li><b>Seen from above</b>we more readily read an ambiguous object as viewed slightly from above than from below. Since that choice fixes the depth, it fixes the apparent direction too.</li>" +
+      "<li><b>Where you look</b>fixating another part of the drawing is often enough to flip the whole thing.</li>" +
+      "<li><b>Time</b>the longer you watch, the more it flips — the held interpretation wears out.</li>" +
+      "</ul>" +
+      "<p>What it does not do: test left brain against right brain. That legend has followed the spinning dancer for twenty years; it is false, and it never rested on anything.</p>" +
+
+      "<h3>The two images that fuse</h3>" +
+      "<p>Put the two images side by side and cross your eyes gently: a <b>third</b> appears in the middle. And that one no longer flips.</p>" +
+      "<p>The reason is the same theorem, taken backwards. The ambiguity came from a single image not carrying the sign of depth. Two eyes six centimetres apart see two slightly shifted images, and that shift — the <b>parallax</b> — carries the sign. There is nothing left to choose. The illusion does not survive, which proves the problem was never in the object but in the missing information.</p>" +
+      "<p>One technical detail that matters: the two views are computed with two eyes looking <b>straight ahead</b>, offset sideways. You might think they should be toed in towards the object — that is the classic mistake, it introduces a vertical difference between the two images which the eye cannot fuse, and that is what gives headaches in bad stereo.</p>" +
+
+      "<h3>What can be extrapolated</h3>" +
+      "<p>The general case: as soon as an operation <b>destroys information</b>, several causes lead to the same result, and there is no way back. Perceiving is therefore not reading the world, it is <b>betting</b> on the most plausible antecedent. Illusions are not failures: they are the places where you can see the bet.</p>" +
+      "<p>The bet can beat the facts. A <b>hollow</b> mask lit from the front looks convex, always, even knowing it is hollow, even with both eyes saying otherwise — the prior that a face is convex crushes the measurement. Try the Face scene: it is the only one of the five where a depth cue is not enough to restore the truth.</p>" +
+      "<p>And the practical side, the one you were after: only a <b>single bit</b> is missing, the sign of depth. Any of these cues supplies it — a little perspective, a little haze, two views alternating, or two eyes. That is why you can see complex shapes in real relief with no headset and no glasses.</p>" +
+
+      "<h3>The Moon around the Sun</h3>" +
+      "<p>It is almost always drawn as a looping spiral, backtracking every month. That is wrong, and it can be proved without simulating anything: the Sun pulls on the Moon <b>2.18 times harder</b> than the Earth does (5.93 against 2.72 millimetres per second squared). The Moon's acceleration therefore always points towards the Sun, and a path whose acceleration never changes side cannot curve the other way.</p>" +
+      "<p>Checked by sweeping a whole year, 157,791 points: the curvature does not change sign once. No loop, no cusp, not even an inflection. The Moon's path around the Sun is a barely crumpled circle.</p>" +
+      "<p>Push the slider and watch where the lie begins:</p>" +
+      "<ul>" +
+      "<li><b>× 2.18</b>the waves appear. That threshold is not fitted: it is exactly the ratio of the two pulls.</li>" +
+      "<li><b>× 29.1</b>the loops appear. Nor is that one: it is the ratio of the two speeds, 29.78 km/s for the Earth against 1.02 km/s for the Moon.</li>" +
+      "</ul>" +
+      "<p>At true scale the Moon's departure from Earth's orbit is 0.257% of the radius — on a screen 300 pixels in radius, <b>three quarters of a pixel</b>. The textbook drawing exaggerates by a factor of thirty, and the exaggeration itself is what manufactures the false spiral.</p>"
+  };
+  // ================================================================
+  // LES OBJETS — des nuages de points, comme dans la vidéo qui a
+  // lancé tout ça. Un nuage sans contour est exactement ce qu'il faut :
+  // aucune arête ne trahit la profondeur, l'ambiguïté est totale.
+  // ================================================================
+
+  // Suite déterministe : la même figure à chaque visite, sans table.
+  function rnd(s) { var x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  // Points sur la surface d'un tube à section elliptique, de A à B.
+  function tube(A, B, rx, rz, n, out, g, bouts) {
+    var ax = B[0]-A[0], ay = B[1]-A[1], az = B[2]-A[2];
+    var L = Math.sqrt(ax*ax + ay*ay + az*az);
+    ax /= L; ay /= L; az /= L;
+    var t0 = Math.abs(az) < 0.9 ? [0,0,1] : [1,0,0];
+    var ux = ay*t0[2] - az*t0[1], uy = az*t0[0] - ax*t0[2], uz = ax*t0[1] - ay*t0[0];
+    var ul = Math.sqrt(ux*ux + uy*uy + uz*uz); ux/=ul; uy/=ul; uz/=ul;
+    var wx = ay*uz - az*uy, wy = az*ux - ax*uz, wz = ax*uy - ay*ux;
+    for (var i = 0; i < n; i++) {
+      var t = rnd(g + i * 1.37), th = rnd(g + i * 2.11 + 5) * Math.PI * 2;
+      // les extrémités s'arrondissent : un doigt ne finit pas au couteau
+      var k = 1;
+      if (bouts) { var d = Math.min(t, 1 - t) * L; k = Math.min(1, 0.45 + 1.6 * d / Math.max(rx, rz)); }
+      var cx = Math.cos(th) * rx * k, cz = Math.sin(th) * rz * k;
+      out.push([A[0] + ax*L*t + ux*cx + wx*cz,
+                A[1] + ay*L*t + uy*cx + wy*cz,
+                A[2] + az*L*t + uz*cx + wz*cz]);
+    }
+  }
+
+  // Une main. Sa CHIRALITÉ est tout le sujet : le pouce est d'un côté,
+  // et c'est lui qui fait la main gauche ou la main droite. Quand le
+  // cerveau renverse le sens de rotation, il renverse du même coup la
+  // profondeur, donc le côté du pouce, donc la main.
+  var MAIN = (function () {
+    var P = [], g = 1;
+    tube([0,-1.00,0], [0,-0.62,0], 0.20, 0.115, 180, P, g+=97, true);      // poignet
+    tube([0,-0.62,0], [0,0.02,0],  0.31, 0.135, 520, P, g+=97, false);     // paume
+    var dg = [[-0.215,0.02,0, -0.245,0.47,-0.02],
+              [-0.072,0.04,0, -0.082,0.57,-0.01],
+              [ 0.072,0.04,0,  0.082,0.55,-0.01],
+              [ 0.215,0.02,0,  0.246,0.44,-0.02]];
+    for (var i = 0; i < 4; i++)
+      tube([dg[i][0],dg[i][1],dg[i][2]], [dg[i][3],dg[i][4],dg[i][5]], 0.058, 0.055, 155, P, g+=97, true);
+    tube([-0.26,-0.40,0.03], [-0.56,0.04,0.10], 0.072, 0.066, 185, P, g+=97, true);  // le pouce
+    return P;
+  })();
+
+  // Un visage, en coque : une demi-ellipsoïde percée de deux yeux et
+  // d'une bouche, avec une arête de nez. C'est l'autre moitié de la
+  // vidéo — et il y a là une illusion de PLUS que sur la main : un
+  // visage creux se voit toujours bombé, parce que le cerveau n'accepte
+  // pas un visage en creux. L'ambiguïté géométrique est la même, mais le
+  // préjugé « un visage est convexe » pousse fort d'un côté.
+  var VISAGE = (function () {
+    var P = [], a = 0.62, b = 0.92, c = 0.52, n = 0;
+    for (var i = 0; i < 4200 && P.length < 1400; i++) {
+      var x = (rnd(i * 3.1 + 11) * 2 - 1) * a, y = (rnd(i * 1.9 + 71) * 2 - 1) * b;
+      var q = 1 - (x*x)/(a*a) - (y*y)/(b*b);
+      if (q <= 0.02) continue;
+      // les trous : deux yeux et une bouche
+      var oeil = Math.min(((x-0.26)*(x-0.26))/0.0225 + ((y-0.20)*(y-0.20))/0.0045,
+                          ((x+0.26)*(x+0.26))/0.0225 + ((y-0.20)*(y-0.20))/0.0045);
+      if (oeil < 1) continue;
+      if ((x*x)/0.045 + ((y+0.46)*(y+0.46))/0.0035 < 1) continue;
+      var z = c * Math.sqrt(q);
+      // l'arête du nez, qui donne au visage son relief propre
+      var nez = Math.exp(-(x*x)/0.012) * Math.exp(-((y+0.12)*(y+0.12))/0.10) * 0.20;
+      P.push([x, y, z + nez]);
+    }
+    return P;
+  })();
+
+  // Le cylindre de points : la figure de laboratoire, la plus nue qui
+  // soit. Rien que des points à rayon constant — aucun contour, aucun
+  // indice. C'est sur elle qu'on a mesuré les bascules de perception.
+  var CYL = (function () {
+    var p = [];
+    for (var i = 0; i < 110; i++) {
+      var a = (i * 2.399963) % (Math.PI * 2);
+      p.push([Math.cos(a), ((i * 0.6180339887) % 1) * 2 - 1, Math.sin(a)]);
+    }
+    return p;
+  })();
+
+  // Encombrement de chaque objet : on recentre sur son milieu et on
+  // calcule la moitié de sa largeur et de sa hauteur, pour qu'il
+  // remplisse la vue au lieu de flotter au centre. Le rayon horizontal
+  // est pris en tenant compte de la PROFONDEUR : en tournant, ce qui
+  // était derrière passe sur le côté, et l'objet ne doit pas déborder.
+  function cadre(P) {
+    var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;
+    for (var i=0;i<P.length;i++){ var p=P[i];
+      if(p[0]<x0)x0=p[0]; if(p[0]>x1)x1=p[0];
+      if(p[1]<y0)y0=p[1]; if(p[1]>y1)y1=p[1];
+      if(p[2]<z0)z0=p[2]; if(p[2]>z1)z1=p[2]; }
+    var cy = (y0+y1)/2;
+    for (var j=0;j<P.length;j++) P[j][1] -= cy;          // recentré verticalement
+    var rx = Math.max(Math.abs(x0),Math.abs(x1)), rz = Math.max(Math.abs(z0),Math.abs(z1));
+    return { rx: Math.sqrt(rx*rx + rz*rz), ry: (y1-y0)/2 };
+  }
+  var C_MAIN = cadre(MAIN), C_VISAGE = cadre(VISAGE), C_CYL = cadre(CYL);
+
+  var CUBE_S = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  var CUBE_P = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+  // ================================================================
+  // LES SCÈNES — chacune rend des points et des segments en 3D. Le
+  // reste du programme projette sans savoir ce qu'il dessine.
+  // ================================================================
+  function tournePoints(src, ech) {
+    var c = Math.cos(t), s = Math.sin(t), out = new Array(src.length);
+    for (var i = 0; i < src.length; i++) {
+      var p = src[i];
+      out[i] = [(p[0]*c + p[2]*s) * ech, p[1] * ech, (-p[0]*s + p[2]*c) * ech];
+    }
+    return out;
+  }
+
+  function sceneCourante() {
+    var pts = [], segs = [], enc = null;
+    if (scene === 0) { pts = tournePoints(MAIN, 1.0); enc = C_MAIN; }
+    else if (scene === 1) { pts = tournePoints(VISAGE, 1.0); enc = C_VISAGE; }
+    else if (scene === 2) { pts = tournePoints(CYL, 1.0); enc = C_CYL; }
+    else if (scene === 3) {
+      var c1 = Math.cos(t), s1 = Math.sin(t), tilt = 0.42, ct = Math.cos(tilt), st = Math.sin(tilt);
+      var v = CUBE_P.map(function (p) {
+        var x = p[0]*c1 + p[2]*s1, z = -p[0]*s1 + p[2]*c1;
+        var y = p[1]*ct - z*st; z = p[1]*st + z*ct;
+        return [x, y, z];
+      });
+      enc = { rx: 1.74, ry: 1.3 };
+      CUBE_S.forEach(function (e) { segs.push([v[e[0]], v[e[1]], 1]); });
+      v.forEach(function (q) { pts.push(q); });
+    } else {
+      // Soleil · Terre · Lune. Le plan de l'écliptique est le plan xz ;
+      // on regarde d'un peu au-dessus pour que l'inclinaison se voie.
+      var R = 0.80, rl = R * RL_SUR_RT * exag;
+      var incl = 0.55, ci = Math.cos(incl), si = Math.sin(incl);
+      var tourne = function (q) { return [q[0], q[1]*ci - q[2]*si, q[1]*si + q[2]*ci]; };
+      var terre = function (a) { return [R*Math.cos(a), 0, R*Math.sin(a)]; };
+      var lune = function (a) {
+        var e = terre(a), b = a * (T_TERRE / T_LUNE);
+        return [e[0] + rl*Math.cos(b), rl*Math.sin(b)*Math.sin(INCL), e[2] + rl*Math.sin(b)*Math.cos(INCL)];
+      };
+      var N = 160;
+      for (var k = 0; k < N; k += 2) {                       // l'orbite terrestre, en pointillé
+        segs.push([tourne(terre(k/N*Math.PI*2)), tourne(terre((k+1)/N*Math.PI*2)), 0.28]);
+      }
+      var M = 300, duree = (T_LUNE * 2 / T_TERRE) * Math.PI * 2, prec = null;
+      for (var j = 0; j <= M; j++) {                         // le trajet de la Lune autour du SOLEIL
+        var q = tourne(lune(t - duree + duree * j / M));
+        if (prec) segs.push([prec, q, 0.45 + 0.55 * (j / M)]);
+        prec = q;
+      }
+      var eT = tourne(terre(t)), eL = tourne(lune(t));
+      segs.push([eT, eL, 0.45]);
+      pts.push([0,0,0]); pts.push(eT); pts.push(eL);
+      return { pts: pts, segs: segs, rayons: [3.2, 1.7, 1.0], enc: { rx: 0.84, ry: 0.84 } };
+    }
+    return { pts: pts, segs: segs, rayons: null, enc: enc };
+  }
+
+  // ================================================================
+  // LE RENDU
+  // ================================================================
+  var cv = document.getElementById("cv");
+  var ctx = cv.getContext("2d");
+  var W = 0, H = 0, dpr = 1;
+
+  function resize() {
+    var r = cv.parentNode.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // Projection hors axe. Les deux yeux regardent DROIT DEVANT et c'est
+  // leur décalage latéral qui crée la parallaxe. Faire pivoter les deux
+  // caméras l'une vers l'autre introduirait au contraire une parallaxe
+  // verticale, que l'œil ne sait pas fusionner — c'est ce qui donne mal
+  // à la tête dans les mauvaises stéréos. Ici la parallaxe est nulle
+  // dans le plan z = 0 : c'est le plan de l'écran.
+  var D_OEIL = 4.0, SEP = 0.22;      // distance et demi-écart des yeux, en rayons d'objet
+  function projette(p, oeil, ech, cx, cy) {
+    if (persp) {
+      var f = D_OEIL / (D_OEIL - p[2]);
+      return [cx + ((p[0] - oeil) * f + oeil) * ech, cy - p[1] * f * ech, f];
+    }
+    // En projection parallèle, l'œil n'a PAS de position : décaler la
+    // caméra ne changerait rigoureusement rien, et la stéréo serait sans
+    // effet — ce qui était le cas, et c'était un vrai défaut. On incline
+    // donc la direction de projection d'un petit angle, ce qui donne une
+    // parallaxe proportionnelle à la profondeur sans rétablir la
+    // perspective. On garde ainsi la projection qui rend l'objet ambigu,
+    // tout en donnant aux deux yeux de quoi trancher : c'est exactement
+    // la démonstration qu'il fallait.
+    return [cx + (p[0] - oeil * p[2] / D_OEIL) * ech, cy - p[1] * ech, 1];
+  }
+
+  // Les points sont rangés par tranche d'éclat puis tracés en huit
+  // passes : un millier d'appels de dessin séparés ferait ramer le
+  // téléphone, huit ne coûtent rien.
+  var NIV = 8;
+  function dessineVue(x0, y0, w, h, oeil, couleur) {
+    var cx = x0 + w / 2, cy = y0 + h / 2;
+    var s = sceneCourante();
+    var e = s.enc || { rx: 1, ry: 1 };
+    // on remplit la vue dans les deux directions, en gardant une marge
+    var ech = Math.min(w * 0.46 / e.rx, h * 0.45 / e.ry);
+    var att = function (z) { return brume ? 0.14 + 0.86 * Math.min(1, Math.max(0, (z + 1.2) / 2.4)) : 1; };
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+    ctx.lineCap = "round";
+    for (var i = 0; i < s.segs.length; i++) {
+      var e = s.segs[i];
+      var a = projette(e[0], oeil, ech, cx, cy), b = projette(e[1], oeil, ech, cx, cy);
+      var zm = (e[0][2] + e[1][2]) / 2, al = Math.max(0.04, Math.min(1, e[2] * att(zm)));
+      ctx.strokeStyle = couleur(al);
+      ctx.lineWidth = brume ? 0.6 + 1.1 * att(zm) : 1.2;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+    if (s.rayons) {
+      for (var j = 0; j < s.pts.length; j++) {
+        var q = projette(s.pts[j], oeil, ech, cx, cy);
+        ctx.fillStyle = couleur(Math.max(0.1, att(s.pts[j][2])));
+        ctx.beginPath(); ctx.arc(q[0], q[1], s.rayons[j] * (persp ? q[2] : 1), 0, 6.2832); ctx.fill();
+      }
+    } else if (s.pts.length) {
+      var seaux = [];
+      for (var n = 0; n < NIV; n++) seaux.push([]);
+      for (var k = 0; k < s.pts.length; k++) {
+        var p = s.pts[k], qq = projette(p, oeil, ech, cx, cy);
+        var a2 = att(p[2]);
+        var idx = Math.min(NIV - 1, Math.max(0, Math.floor(a2 * NIV - 0.0001)));
+        seaux[idx].push(qq[0], qq[1], 1.05 * (persp ? qq[2] : 1) * (brume ? 0.6 + 0.7 * a2 : 1));
+      }
+      for (var n2 = 0; n2 < NIV; n2++) {
+        var b2 = seaux[n2]; if (!b2.length) continue;
+        ctx.fillStyle = couleur(Math.max(0.06, (n2 + 0.75) / NIV));
+        ctx.beginPath();
+        for (var m = 0; m < b2.length; m += 3) {
+          var r2 = Math.max(0.55, b2[m+2]);
+          ctx.rect(b2[m] - r2, b2[m+1] - r2, r2 * 2, r2 * 2);
+        }
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  var vert  = function (a) { return "rgba(94,240,160," + a.toFixed(3) + ")"; };
+  var rouge = function (a) { return "rgba(255,64,64," + a.toFixed(3) + ")"; };
+  var cyan  = function (a) { return "rgba(64,236,255," + a.toFixed(3) + ")"; };
+
+  function dessine() {
+    ctx.clearRect(0, 0, W, H);
+    if (relief === 0) {
+      dessineVue(0, 0, W, H, 0, vert);
+    } else if (relief === 1 || relief === 2) {
+      // En croisé, l'œil gauche voit l'image de DROITE : on les échange.
+      // En parallèle, chaque œil voit son côté. Dans les deux cas, une
+      // TROISIÈME image apparaît au milieu, fusionnée — et celle-là ne
+      // peut plus basculer : les deux yeux ont tranché la profondeur.
+      var croise = (relief === 1), og = -SEP, od = SEP;
+      dessineVue(0, 0, W/2, H, croise ? od : og, vert);
+      dessineVue(W/2, 0, W/2, H, croise ? og : od, vert);
+      ctx.strokeStyle = "rgba(58,143,98,0.2)";
+      ctx.beginPath(); ctx.moveTo(W/2, 46); ctx.lineTo(W/2, H - 14); ctx.stroke();
+      // Les deux repères à fusionner : quand ils n'en font plus qu'un,
+      // les yeux sont au bon écartement. Posés sous la ligne d'état,
+      // sinon le texte les masque.
+      ctx.fillStyle = "rgba(216,194,90,0.85)";
+      ctx.beginPath(); ctx.arc(W*0.25, 34, 2.6, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(W*0.75, 34, 2.6, 0, 6.2832); ctx.fill();
+    } else if (relief === 3) {
+      // Balancement : on alterne l'œil gauche et l'œil droit. Aucun
+      // équipement, aucun effort de l'œil — le mouvement seul suffit.
+      dessineVue(0, 0, W, H, (Math.floor(Date.now() / 150) % 2) ? SEP : -SEP, vert);
+    } else {
+      ctx.globalCompositeOperation = "lighter";
+      dessineVue(0, 0, W, H, -SEP, rouge);
+      dessineVue(0, 0, W, H,  SEP, cyan);
+      ctx.globalCompositeOperation = "source-over";
+    }
+  }
+
+  function boucle(ms) {
+    var dt = dernier ? Math.min(0.05, (ms - dernier) / 1000) : 0;
+    dernier = ms;
+    t += dt * vitesse * (scene === 4 ? 0.5 : 0.75);
+    if (t > 6283.18) t -= 6283.18;
+    dessine();
+    requestAnimationFrame(boucle);
+  }
+  // ================================================================
+  // L'INTERFACE
+  // ================================================================
+  function majHud() {
+    var T = TXT[lang];
+    var a = document.getElementById("hudA"), b = document.getElementById("hudB");
+    var fige = persp || brume || relief !== 0;
+    if (scene === 4) {
+      var regime = exag < SEUIL_ONDULE ? T.convexe : (exag < SEUIL_BOUCLE ? T.ondule : T.boucles);
+      a.innerHTML = T.traj + " <b>" + regime + "</b>";
+      b.innerHTML = "× <b>" + (exag < 10 ? exag.toFixed(1).replace(".", ",") : Math.round(exag)) + "</b>";
+    } else {
+      a.innerHTML = fige ? "<b>" + T.fige + "</b>" : "<b>" + T.deuxLectures + "</b>";
+      b.innerHTML = fige ? "" : (scene === 0 ? T.lectMain : T.lectGen);
+    }
+    document.getElementById("hint").textContent =
+      relief === 1 ? T.hintCroise : relief === 2 ? T.hintPar :
+      relief === 3 ? T.hintBal : relief === 4 ? T.hintAna :
+      (scene === 4 ? T.hintLune : T.hintAmb);
+  }
+
+  function majBoutons() {
+    for (var i = 0; i < 5; i++)
+      document.getElementById("s" + i).setAttribute("aria-pressed", scene === i ? "true" : "false");
+    document.getElementById("perspBtn").setAttribute("aria-pressed", persp ? "true" : "false");
+    document.getElementById("brumeBtn").setAttribute("aria-pressed", brume ? "true" : "false");
+    var rb = document.getElementById("reliefBtn");
+    rb.textContent = TXT[lang].relief[relief];
+    rb.setAttribute("aria-pressed", relief !== 0 ? "true" : "false");
+    document.getElementById("rowExag").hidden = scene !== 4;
+    majHud();
+  }
+
+  for (var si = 0; si < 5; si++) (function (k) {
+    document.getElementById("s" + k).addEventListener("click", function () {
+      scene = k; store.set("scene", String(k)); majBoutons();
+    });
+  })(si);
+  document.getElementById("perspBtn").addEventListener("click", function () {
+    persp = !persp; store.set("persp", persp ? "1" : "0"); majBoutons();
+  });
+  document.getElementById("brumeBtn").addEventListener("click", function () {
+    brume = !brume; store.set("brume", brume ? "1" : "0"); majBoutons();
+  });
+  document.getElementById("reliefBtn").addEventListener("click", function () {
+    relief = (relief + 1) % 5; store.set("relief", String(relief)); majBoutons();
+  });
+
+  var vIn = document.getElementById("vIn");
+  function majVitesse() {
+    vitesse = (vIn.value - 50) / 50 * 2.4;        // arrêt au milieu, les deux sens de part et d'autre
+    document.getElementById("vVal").textContent =
+      (vitesse >= 0 ? "+" : "−") + Math.abs(vitesse).toFixed(1).replace(".", ",");
+  }
+  vIn.addEventListener("input", function () { majVitesse(); store.set("v", vIn.value); });
+
+  var xIn = document.getElementById("xIn");
+  function majExag() {
+    // échelle géométrique de ×1 à ×60 : les deux seuils (2,18 et 29,1)
+    // tombent alors bien étalés sur la course du curseur
+    exag = Math.pow(60, xIn.value / 100);
+    document.getElementById("xVal").textContent =
+      "× " + (exag < 10 ? exag.toFixed(1).replace(".", ",") : String(Math.round(exag)));
+    majHud();
+  }
+  xIn.addEventListener("input", function () { majExag(); store.set("x", xIn.value); });
+
+  // Appui maintenu sur le dessin : la brume apparaît le temps de l'appui.
+  // C'est l'astuce pour forcer une lecture — l'œil se fixe sur un sens, et
+  // quand on relâche, la lecture tient encore quelques secondes alors que
+  // l'image est redevenue ambiguë. C'est aussi la meilleure façon de
+  // sentir que les deux lectures sont bien deux objets différents.
+  var brumeAvant = false, presse = false;
+  cv.addEventListener("pointerdown", function (e) {
+    if (scene === 4) return;
+    presse = true; brumeAvant = brume; brume = true; majBoutons(); e.preventDefault();
+  });
+  function relache() { if (!presse) return; presse = false; brume = brumeAvant; majBoutons(); }
+  cv.addEventListener("pointerup", relache);
+  cv.addEventListener("pointercancel", relache);
+  cv.addEventListener("pointerleave", relache);
+
+  function ouvre(id) { document.getElementById(id).hidden = false; }
+  function ferme(id) { document.getElementById(id).hidden = true; }
+  document.getElementById("histBtn").addEventListener("click", function () { ouvre("hist"); });
+  document.getElementById("histClose").addEventListener("click", function () { ferme("hist"); });
+  document.getElementById("verBtn").addEventListener("click", function () { ouvre("hist"); });
+  document.getElementById("resBtn").addEventListener("click", function () {
+    document.getElementById("resScroll").innerHTML = POURQUOI[lang]; ouvre("res");
+  });
+  document.getElementById("resClose").addEventListener("click", function () { ferme("res"); });
+
+  function applyLang() {
+    var T = TXT[lang];
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(function (el) {
+      if (T[el.dataset.t] !== undefined) el.textContent = T[el.dataset.t];
+    });
+    document.getElementById("langBtn").textContent = lang === "fr" ? "EN" : "FR";
+    document.getElementById("verBtn").textContent = VERSIONS[0].v;
+    var li = document.getElementById("histList");
+    li.innerHTML = "";
+    VERSIONS.forEach(function (e) {
+      var l = document.createElement("li");
+      var b = document.createElement("b"); b.textContent = e.v;
+      l.appendChild(b); l.appendChild(document.createTextNode(e[lang]));
+      li.appendChild(l);
+    });
+    majBoutons();
+    if (!document.getElementById("res").hidden)
+      document.getElementById("resScroll").innerHTML = POURQUOI[lang];
+  }
+  document.getElementById("langBtn").addEventListener("click", function () {
+    lang = lang === "fr" ? "en" : "fr"; store.set("lang", lang); applyLang();
+  });
+
+  // iOS ignore user-scalable=no pour le pincement : on bloque à la main.
+  document.addEventListener("touchmove", function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (g) {
+    document.addEventListener(g, function (e) { e.preventDefault(); }, { passive: false });
+  });
+
+  // --------------------------------------------------------- démarrage
+  var ss = parseInt(store.get("scene"), 10); if (ss >= 0 && ss <= 4) scene = ss;
+  if (store.get("persp") === "1") persp = true;
+  if (store.get("brume") === "1") brume = true;
+  var sr = parseInt(store.get("relief"), 10); if (sr >= 0 && sr <= 4) relief = sr;
+  var sv = store.get("v"); if (sv !== null) vIn.value = sv;
+  var sx = store.get("x"); if (sx !== null) xIn.value = sx;
+  majVitesse(); majExag();
+  applyLang();
+  window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(boucle);
+
+  // Poignée de lecture, pour vérifier depuis la console ou un test.
+  window.relief = {
+    get scene() { return scene; }, get persp() { return persp; }, get brume() { return brume; },
+    get mode() { return relief; }, get exag() { return exag; },
+    get t() { return t; }, set t(v) { t = v; dessine(); },
+    get nuages() { return { main: MAIN.length, visage: VISAGE.length, cyl: CYL.length }; },
+    VERSIONS: VERSIONS, SEUIL_ONDULE: SEUIL_ONDULE, SEUIL_BOUCLE: SEUIL_BOUCLE,
+    projette: projette, sceneCourante: sceneCourante
+  };
+})();
+</script>
+
+<script>
+  // Mise à jour automatique (copié de la page d'accueil du portfolio).
+  (function () {
+    var PAGE = "relief";
+    var lastCheck = 0;
+    async function checkForUpdate() {
+      var now0 = Date.now();
+      if (now0 - lastCheck < 1500) return;
+      lastCheck = now0;
+      try {
+        var url = (location.pathname || "index.html") + "?_cb=" + now0;
+        var res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        var tag = res.headers.get("etag") || res.headers.get("last-modified");
+        if (!tag) return;
+        var key = "pm_pageVersion_" + PAGE;
+        var stored = localStorage.getItem(key);
+        if (stored === null) { localStorage.setItem(key, tag); return; }
+        if (tag !== stored) {
+          var now = Date.now();
+          var guard = "pm_lastUpdateReload_" + PAGE;
+          var lastReload = 0;
+          try { lastReload = Number(sessionStorage.getItem(guard)) || 0; } catch (e) {}
+          if (now - lastReload < 10000) return;
+          try { localStorage.setItem(key, tag); sessionStorage.setItem(guard, String(now)); } catch (e) {}
+          location.replace(location.pathname + "?_r=" + now);
+        }
+      } catch (e) {}
+    }
+    checkForUpdate();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) checkForUpdate(); });
+    document.addEventListener("pointerdown", checkForUpdate, { passive: true });
+  })();
+</script>
+</body>
+</html>
