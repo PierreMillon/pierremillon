@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vol·Relief">
+<title>Vol·Relief</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2">
+<style>
+  :root { --ink: #5ef0a0; --soft: #3a8f62; --warn: #d8c25a; }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none;
+    background: #000; color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+  body {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    gap: 4px;
+  }
+  header { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  header .right { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  a.back, button {
+    font: inherit; font-size: 12px; color: var(--ink);
+    background: transparent; border: 1px solid var(--soft); border-radius: 7px;
+    padding: 5px 9px; text-decoration: none; white-space: nowrap;
+    touch-action: manipulation; cursor: pointer;
+  }
+  button:active, a.back:active { background: rgba(94,240,160,0.14); }
+  button[aria-pressed="true"] { border-color: var(--ink); background: rgba(94,240,160,0.12); }
+  #verBtn { border: 0; color: var(--soft); padding: 5px 4px; }
+  .stage { flex: 1 1 auto; position: relative; min-height: 0; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+  .modal { position: fixed; inset: 0; z-index: 10; background: #000; display: flex; flex-direction: column; padding: max(10px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom)); gap: 10px; }
+  .modal[hidden] { display: none; }
+  .modal h2 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: .04em; }
+  .modal .corps { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; font-size: 12.5px; line-height: 1.5; color: var(--soft); }
+  .modal .corps b { color: var(--ink); }
+  .modal .corps p { margin: 0 0 10px; }
+  .modal .corps .ligne { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; flex-wrap: wrap; }
+  .modal .corps label { color: var(--ink); }
+  .modal .corps input[type=range] { flex: 1 1 140px; accent-color: #5ef0a0; }
+  .modal .corps ul { margin: 0; padding-left: 0; list-style: none; }
+  .modal .corps li { margin: 0 0 8px; }
+  .modal .corps li b { margin-right: 6px; }
+  .modal .pied { display: flex; gap: 8px; flex: 0 0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" id="back" href="../relief/" aria-label="Relief">←</a>
+  <button id="modeBtn" aria-label="Mode"></button>
+  <span class="right">
+    <button id="menuBtn" aria-label="Réglages">⚙</button>
+    <button id="verBtn">v1</button>
+  </span>
+</header>
+<div class="stage"><canvas id="cv"></canvas></div>
+
+<div class="modal" id="menu" hidden>
+  <h2 id="menuT"></h2>
+  <div class="corps" id="menuC"></div>
+  <div class="pied"><button id="histBtn"></button><button id="menuClose"></button></div>
+</div>
+<div class="modal" id="hist" hidden>
+  <h2 id="histT"></h2>
+  <div class="corps"><ul id="histL"></ul></div>
+  <div class="pied"><button id="histClose"></button></div>
+</div>
+
+<script>
+"use strict";
+(function () {
+  // ───────── Versions : la première ligne est le numéro affiché ─────────
+  var VERSIONS = [
+    { v: "v1",
+      fr: "Premier jet : un vaisseau fil de fer, un manche flottant (glisse le pouce), anneaux à traverser, rochers à éviter, sol quadrillé. Espace tiré au hasard à chaque partie. Toujours en relief : croisé, parallèle, anaglyphe, ou mono pour se reposer.",
+      en: "First cut: a wireframe ship, a floating stick (drag your thumb), rings to fly through, rocks to dodge, a grid floor. Space is drawn at random each run. Always stereoscopic: cross-eyed, parallel, anaglyph, or mono to rest." }
+  ];
+
+  // ───────── Textes ─────────
+  var TXT = {
+    fr: {
+      mode: ["Croisé", "Parallèle", "Anaglyphe", "Mono"],
+      menu: "Réglages",
+      close: "Fermer", hist: "Historique",
+      relief: "Relief", relHelp: "L'écart entre les deux images, au plus loin. Trop fort = fatigue. Si tu dois forcer, baisse.",
+      invert: "Manche inversé (tirer = monter)", sound: "Son",
+      lang: "Langue",
+      how: "<p><b>Comment voir en relief.</b> <b>Croisé</b> : louche jusqu'à ce que les deux images deviennent trois, puis regarde celle du milieu. <b>Parallèle</b> : regarde au loin à travers l'écran. <b>Anaglyphe</b> : lunettes rouge-cyan (les couleurs sortent du vert, c'est la technique). <b>Mono</b> : une seule image, pour se reposer ou comparer. Téléphone à l'horizontale, c'est bien plus grand.</p><p><b>Repos.</b> Les yeux se fatiguent : après quelques minutes, passe en Mono un moment.</p>",
+      touch: "TOUCHE ET GLISSE",
+      stick: "le pouce est le manche",
+      over: "FIN DE VOL", score: "SCORE", best: "RECORD", shields: "BOUCLIER",
+      retry: "TOUCHE POUR REPARTIR",
+      portrait: "tourne le téléphone ↻",
+      newbest: "NOUVEAU RECORD"
+    },
+    en: {
+      mode: ["Cross-eyed", "Parallel", "Anaglyph", "Mono"],
+      menu: "Settings",
+      close: "Close", hist: "History",
+      relief: "Depth", relHelp: "Gap between the two images at the far end. Too much tires the eyes. If you have to force it, lower it.",
+      invert: "Inverted stick (pull = climb)", sound: "Sound",
+      lang: "Language",
+      how: "<p><b>How to see depth.</b> <b>Cross-eyed</b>: squint until the two images become three, then look at the middle one. <b>Parallel</b>: look far away through the screen. <b>Anaglyph</b>: red-cyan glasses (colours leave the green, the technique needs it). <b>Mono</b>: one image, to rest or compare. Hold the phone sideways, it is much bigger.</p><p><b>Rest.</b> Eyes get tired: after a few minutes, switch to Mono for a while.</p>",
+      touch: "TOUCH AND DRAG",
+      stick: "your thumb is the stick",
+      over: "FLIGHT OVER", score: "SCORE", best: "BEST", shields: "SHIELD",
+      retry: "TOUCH TO GO AGAIN",
+      portrait: "turn the phone ↻",
+      newbest: "NEW BEST"
+    }
+  };
+
+  // ───────── Sauvegarde locale (toujours en try/catch) ─────────
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem("volrelief_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem("volrelief_" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var lang = store.get("lang", (navigator.language || "fr").slice(0, 2) === "en" ? "en" : "fr");
+  var mode = store.get("mode", 0);          // 0 croisé, 1 parallèle, 2 anaglyphe, 3 mono
+  var relief = store.get("relief", 0.04);   // écart total à l'infini, en part de la largeur d'une image
+  var invert = store.get("invert", false);
+  var sound = store.get("sound", true);
+  var best = store.get("best", 0);
+  if (!(mode >= 0 && mode <= 3)) mode = 0;
+  if (!(relief >= 0 && relief <= 0.08)) relief = 0.04;
+  function T() { return TXT[lang]; }
+
+  // ───────── Constantes du monde ─────────
+  var ZS = 4;          // distance du vaisseau : plan de l'écran (parallaxe nulle)
+  var ZFAR = 62;       // horizon : les objets naissent ici, éteints
+  var ZNEAR = 1.4;     // plan de coupe
+  var SP = 9;          // espacement des anneaux
+  var FLOOR = -1.9;
+  var BX = 2.0, BY = 1.25;
+
+  // ───────── Hasard (graine tirée à chaque partie) ─────────
+  var seed = 1;
+  function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+
+  // ───────── Géométrie : icosaèdre pour les rochers ─────────
+  var ICO = (function () {
+    var p = (1 + Math.sqrt(5)) / 2, n = Math.sqrt(1 + p * p);
+    var raw = [[-1, p, 0], [1, p, 0], [-1, -p, 0], [1, -p, 0], [0, -1, p], [0, 1, p], [0, -1, -p], [0, 1, -p], [p, 0, -1], [p, 0, 1], [-p, 0, -1], [-p, 0, 1]];
+    var v = raw.map(function (a) { return [a[0] / n, a[1] / n, a[2] / n]; });
+    var e = [];
+    for (var i = 0; i < 12; i++) for (var j = i + 1; j < 12; j++) {
+      var dx = v[i][0] - v[j][0], dy = v[i][1] - v[j][1], dz = v[i][2] - v[j][2];
+      if (Math.abs(Math.sqrt(dx * dx + dy * dy + dz * dz) - 2 / n) < 0.01) e.push([i, j]);
+    }
+    return { v: v, e: e };
+  })();
+  // Vaisseau : le nez vers +z (loin de nous)
+  var SHIP = [
+    [[0, 0, 0.55], [-0.5, 0, -0.3], [0, 0.04, -0.12], [0.5, 0, -0.3], [0, 0, 0.55]],
+    [[0, 0, 0.55], [0, 0.2, -0.3], [0, 0.04, -0.12]],
+    [[-0.5, 0, -0.3], [0, 0.2, -0.3], [0.5, 0, -0.3]],
+    [[-0.5, 0, -0.3], [-0.5, 0.0, -0.36], [-0.14, 0, -0.34]],
+    [[0.5, 0, -0.3], [0.5, 0.0, -0.36], [0.14, 0, -0.34]]
+  ];
+
+  // ───────── État du jeu ─────────
+  var S = null;
+  function nouvellePartie() {
+    seed = (Date.now() ^ (Math.random() * 4294967296)) >>> 0;
+    S = { etat: "pret", t: 0, vol: 0, vit: 8, sx: 0, sy: 0, vx: 0, vy: 0, bouclier: 3, score: 0, anneaux: 0, combo: 0,
+          inv: 0, flash: 0, objs: [], acc: SP * 0.5, idx: 0, px: rnd() * 6.28, py: rnd() * 6.28, qx: rnd() * 6.28, qy: rnd() * 6.28,
+          poussiere: [], finT: 0, record: false, tilt: 0 };
+    for (var i = 0; i < 120; i++) S.poussiere.push([(rnd() - 0.5) * 16, (rnd() - 0.5) * 9, ZNEAR + rnd() * 45]);
+    // pré-remplit l'espace jusqu'à l'horizon
+    var z = ZFAR;
+    while (z > ZS + 2) { spawnGate(z); z -= SP; }
+    S.acc = 0;
+  }
+  function chemin(i) {
+    var a = Math.min(1, i / 18);
+    return [(0.8 * Math.sin(i * 0.62 + S.px) + 0.5 * Math.sin(i * 1.37 + S.qx)) * (0.45 + 0.55 * a),
+            (0.5 * Math.sin(i * 0.51 + S.py) + 0.35 * Math.sin(i * 1.21 + S.qy)) * (0.45 + 0.55 * a)];
+  }
+  function spawnGate(z) {
+    var c = chemin(S.idx), t = S.vol;
+    var r = Math.max(0.68, 1.1 - t * 0.006);
+    S.objs.push({ k: "g", z: z, x: c[0], y: c[1], r: r, fait: false, ok: false, ang: rnd() * 6.28 });
+    S.idx++;
+    // des rochers sur le tronçon suivant, après un temps de grâce
+    var nb = t < 14 ? 0 : (t < 45 ? (rnd() < 0.6 ? 1 : 0) : (rnd() < 0.55 ? 2 : 1));
+    var c2 = chemin(S.idx);
+    for (var i = 0; i < nb; i++) {
+      var f = 0.3 + rnd() * 0.5, a = rnd() * 6.28, d = 0.25 + rnd() * 0.85;
+      S.objs.push({ k: "r", z: z + SP * f,
+        x: c[0] + (c2[0] - c[0]) * f + Math.cos(a) * d, y: c[1] + (c2[1] - c[1]) * f + Math.sin(a) * d * 0.8,
+        s: 0.28 + rnd() * 0.22, a: rnd() * 6.28, b: rnd() * 6.28, wa: (rnd() - 0.5) * 1.4, wb: (rnd() - 0.5) * 1.4 });
+    }
+  }
+
+  // ───────── Entrées : le pouce est le manche ─────────
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  var DPR = 1, CW = 0, CH = 0;
+  var stick = { actif: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
+  var cles = {};
+  var RAYON = 55;
+  function posEvt(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  cv.addEventListener("pointerdown", function (e) {
+    e.preventDefault(); debloqueSon();
+    if (S.etat === "pret") { S.etat = "vol"; }
+    else if (S.etat === "fin") { if (S.finT > 0.9) { nouvellePartie(); S.etat = "vol"; } return; }
+    if (stick.actif) return;
+    var p = posEvt(e); stick.actif = true; stick.id = e.pointerId; stick.ox = p[0]; stick.oy = p[1]; stick.x = 0; stick.y = 0;
+    try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  cv.addEventListener("pointermove", function (e) {
+    if (!stick.actif || e.pointerId !== stick.id) return;
+    e.preventDefault();
+    var p = posEvt(e), dx = (p[0] - stick.ox) / RAYON, dy = (p[1] - stick.oy) / RAYON, n = Math.sqrt(dx * dx + dy * dy);
+    if (n > 1) { dx /= n; dy /= n; }
+    stick.x = dx; stick.y = dy;
+  });
+  function lache(e) { if (e.pointerId === stick.id) { stick.actif = false; stick.id = null; stick.x = 0; stick.y = 0; } }
+  cv.addEventListener("pointerup", lache); cv.addEventListener("pointercancel", lache);
+  window.addEventListener("keydown", function (e) {
+    cles[e.key.toLowerCase()] = true;
+    if (e.key === " " || e.key === "Enter") {
+      if (S.etat === "pret") S.etat = "vol"; else if (S.etat === "fin" && S.finT > 0.9) { nouvellePartie(); S.etat = "vol"; }
+    }
+  });
+  window.addEventListener("keyup", function (e) { cles[e.key.toLowerCase()] = false; });
+  // Pincement et gestes iOS bloqués (iOS ignore user-scalable=no)
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+  document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+
+  function manche() {
+    var x = stick.x, y = stick.y;
+    if (cles["arrowleft"] || cles["a"] || cles["q"]) x -= 1;
+    if (cles["arrowright"] || cles["d"]) x += 1;
+    if (cles["arrowup"] || cles["w"] || cles["z"]) y -= 1;
+    if (cles["arrowdown"] || cles["s"]) y += 1;
+    x = Math.max(-1, Math.min(1, x)); y = Math.max(-1, Math.min(1, y));
+    if (Math.abs(x) < 0.08) x = 0; if (Math.abs(y) < 0.08) y = 0;
+    // écran : y vers le bas. Pousser vers le haut = monter (inversé : tirer = monter)
+    return [x, invert ? y : -y];
+  }
+
+  // ───────── Son (Web Audio, débloqué au premier geste) ─────────
+  var AC = null;
+  function debloqueSon() {
+    if (AC || !sound) { if (AC && AC.state === "suspended") AC.resume(); return; }
+    try { var C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } catch (e) {}
+  }
+  function bip(f0, f1, dur, type, vol) {
+    if (!AC || !sound) return;
+    try {
+      var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+      o.type = type || "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function vibre(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+  // ───────── Simulation ─────────
+  function pas(dt) {
+    if (dt > 0.05) dt = 0.05;
+    S.t += dt;
+    if (S.etat === "fin") { S.finT += dt; }
+    if (S.etat === "vol") {
+      S.vol += dt;
+      S.vit = Math.min(19, 8 + S.vol * 0.12);
+      var m = manche();
+      var k = Math.min(1, 9 * dt);
+      S.vx += (m[0] * 4.2 - S.vx) * k; S.vy += (m[1] * 3.6 - S.vy) * k;
+    } else {
+      S.vx *= 0.9; S.vy *= 0.9;
+    }
+    S.sx = Math.max(-BX, Math.min(BX, S.sx + S.vx * dt));
+    S.sy = Math.max(-BY, Math.min(BY, S.sy + S.vy * dt));
+    if (S.inv > 0) S.inv -= dt;
+    if (S.flash > 0) S.flash -= dt;
+    var av = S.etat === "fin" ? S.vit * 0.35 : S.vit;
+    var d = av * dt;
+    // poussière d'étoiles
+    for (var i = 0; i < S.poussiere.length; i++) {
+      var p = S.poussiere[i]; p[2] -= d * 1.0;
+      if (p[2] < ZNEAR) { p[0] = (rnd() - 0.5) * 16; p[1] = (rnd() - 0.5) * 9; p[2] += 45; }
+    }
+    S.acc += d; S.sol = ((S.sol || 0) + d) % 3;
+    for (i = 0; i < S.objs.length; i++) {
+      var o = S.objs[i], zPrec = o.z;
+      o.z -= d;
+      if (o.k === "r") { o.a += o.wa * dt; o.b += o.wb * dt; }
+      if (S.etat !== "vol") continue;
+      if (o.k === "g" && !o.fait && zPrec >= ZS && o.z < ZS) {
+        o.fait = true;
+        var dx = S.sx - o.x, dy = S.sy - o.y;
+        if (Math.sqrt(dx * dx + dy * dy) < o.r) {
+          o.ok = true; S.anneaux++; S.combo++; S.score += 10 + Math.min(S.combo, 10);
+          bip(520 + Math.min(S.combo, 10) * 40, 990 + Math.min(S.combo, 10) * 60, 0.18, "sine", 0.07);
+        } else { S.combo = 0; bip(180, 120, 0.12, "triangle", 0.04); }
+      }
+      if (o.k === "r" && !o.mort && S.inv <= 0 && zPrec + 0.3 >= ZS - 0.3 && o.z - 0.3 <= ZS + 0.3) {
+        var rx = S.sx - o.x, ry = S.sy - o.y;
+        if (Math.sqrt(rx * rx + ry * ry) < o.s * 0.95 + 0.22) {
+          o.mort = true; S.bouclier--; S.inv = 1.4; S.flash = 0.45; S.combo = 0;
+          bip(110, 40, 0.3, "sawtooth", 0.12); vibre(60);
+          if (S.bouclier <= 0) finDePartie();
+        }
+      }
+    }
+    // retire ce qui est passé, génère devant
+    S.objs = S.objs.filter(function (o) { return o.z > ZNEAR - 0.5 && !(o.mort && o.z < ZS - 0.5); });
+    while (S.acc >= SP) { S.acc -= SP; spawnGate(ZFAR - S.acc); }
+  }
+  function finDePartie() {
+    S.etat = "fin"; S.finT = 0; S.score += Math.floor(S.vol);
+    if (S.score > best) { best = S.score; S.record = true; store.set("best", best); }
+  }
+
+  // ───────── Rendu stéréoscopique ─────────
+  // Projection en perspective. Chaque œil est décalé de ±e/2, puis l'image est
+  // recalée pour que le plan du vaisseau (z = ZS) tombe à parallaxe nulle :
+  // tout ce qui est plus loin est « derrière l'écran » — le côté confortable.
+  var vue = null;
+  function fait(a) { return Math.max(0, Math.min(1, a)); }
+  function alphaZ(z) {
+    var far = fait((ZFAR - z) / ZFAR * 1.7), near = fait((z - 2.4) / 1.5);
+    return far * near;
+  }
+  function trait(coul, a, l) { ctx.strokeStyle = coul.replace("A", (a * l).toFixed(3)); ctx.stroke(); }
+  var CAM = [0, 0];
+  function P(X, Y, Z) { // → [px, py]
+    return [vue.cx + vue.f * (X - CAM[0] + vue.off) / Z - vue.f * vue.off / ZS,
+            vue.cy - vue.f * (Y - CAM[1]) / Z];
+  }
+  // segment (monde) avec coupe au plan proche, ajouté au chemin courant
+  function seg(a, b) {
+    var ax = a[0], ay = a[1], az = a[2], bx = b[0], by = b[1], bz = b[2];
+    if (az < ZNEAR && bz < ZNEAR) return;
+    if (az < ZNEAR) { var t = (ZNEAR - az) / (bz - az); ax += (bx - ax) * t; ay += (by - ay) * t; az = ZNEAR; }
+    else if (bz < ZNEAR) { var u = (ZNEAR - bz) / (az - bz); bx += (ax - bx) * u; by += (ay - by) * u; bz = ZNEAR; }
+    var p = P(ax, ay, az), q = P(bx, by, bz);
+    ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
+  }
+  function poly(pts) { for (var i = 0; i + 1 < pts.length; i++) seg(pts[i], pts[i + 1]); }
+  function dessineChemin(a, rempl) {
+    // un passage large et pâle (le halo du tube), un passage fin et net
+    if (a < 0.02) return;
+    var c = vue.coul;
+    ctx.lineWidth = 3.2 * DPR; ctx.strokeStyle = c.replace("A", (a * 0.16).toFixed(3)); ctx.stroke();
+    ctx.lineWidth = 1.2 * DPR; ctx.strokeStyle = c.replace("A", (a).toFixed(3)); ctx.stroke();
+  }
+  function rot(v, a, b) { // yaw a (autour de y), pitch b (autour de x)
+    var x = v[0] * Math.cos(a) + v[2] * Math.sin(a), z = -v[0] * Math.sin(a) + v[2] * Math.cos(a), y = v[1];
+    var y2 = y * Math.cos(b) - z * Math.sin(b), z2 = y * Math.sin(b) + z * Math.cos(b);
+    return [x, y2, z2];
+  }
+
+  function dessineMonde() {
+    var i, j, a, o;
+    // sol quadrillé
+    var cam = CAM, yS = FLOOR;
+    for (i = -4; i <= 4; i++) {
+      var x = i * 1.5, s = [x, yS, ZNEAR], t = [x, yS, ZFAR];
+      // longitudinales, par tronçons pour que l'éclat suive la distance
+      var zs = [ZNEAR, 5, 10, 18, 30, 45, ZFAR];
+      for (j = 0; j + 1 < zs.length; j++) {
+        a = alphaZ((zs[j] + zs[j + 1]) / 2) * 0.55;
+        ctx.beginPath(); seg([x, yS, zs[j]], [x, yS, zs[j + 1]]); dessineChemin(a);
+      }
+    }
+    for (var z = (S.sol ? 3 - S.sol : 3); z < ZFAR; z += 3) {
+      a = alphaZ(z) * 0.55; if (a < 0.02) continue;
+      ctx.beginPath(); seg([-6.5, yS, z], [6.5, yS, z]); dessineChemin(a);
+    }
+    // poussière
+    ctx.beginPath();
+    for (i = 0; i < S.poussiere.length; i++) {
+      var p = S.poussiere[i]; if (p[2] < 3) continue;
+      var q = P(p[0] + CAM[0] * 0, p[1], p[2]);
+      ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] + 0.01, q[1]);
+    }
+    ctx.lineWidth = 1.6 * DPR; ctx.lineCap = "round"; ctx.strokeStyle = vue.coul.replace("A", "0.5"); ctx.stroke(); ctx.lineCap = "butt";
+    // objets, du plus loin au plus proche
+    var objs = S.objs.slice().sort(function (m, n) { return n.z - m.z; });
+    for (i = 0; i < objs.length; i++) {
+      o = objs[i]; a = alphaZ(o.z); if (a < 0.02) continue;
+      if (o.k === "g") {
+        ctx.beginPath();
+        var N = 14, pts = [];
+        for (j = 0; j <= N; j++) { var th = o.ang + j / N * 6.2832; pts.push([o.x + o.r * Math.cos(th), o.y + o.r * Math.sin(th), o.z]); }
+        poly(pts);
+        // quatre repères vers l'intérieur
+        for (j = 0; j < 4; j++) { var t2 = o.ang + j * 1.5708; seg([o.x + o.r * Math.cos(t2), o.y + o.r * Math.sin(t2), o.z], [o.x + o.r * 0.78 * Math.cos(t2), o.y + o.r * 0.78 * Math.sin(t2), o.z]); }
+        dessineChemin(o.fait ? (o.ok ? a * 0.9 : a * 0.25) : a);
+      } else if (!o.mort) {
+        ctx.beginPath();
+        var V = ICO.v.map(function (w) { var r = rot(w, o.a, o.b); return [o.x + r[0] * o.s, o.y + r[1] * o.s, o.z + r[2] * o.s]; });
+        for (j = 0; j < ICO.e.length; j++) seg(V[ICO.e[j][0]], V[ICO.e[j][1]]);
+        dessineChemin(a);
+      }
+    }
+    // vaisseau
+    var clign = S.inv > 0 && Math.floor(S.t * 14) % 2 === 0;
+    if (!clign && S.etat !== "fin") {
+      var roll = -S.vx * 0.10, pitch = S.vy * 0.05, cr = Math.cos(roll), sr = Math.sin(roll), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      ctx.beginPath();
+      for (i = 0; i < SHIP.length; i++) {
+        var L = SHIP[i].map(function (w) {
+          var x1 = w[0] * cr - w[1] * sr, y1 = w[0] * sr + w[1] * cr, z1 = w[2];
+          var y2 = y1 * cp - z1 * sp, z2 = y1 * sp + z1 * cp;
+          return [S.sx + x1, S.sy + y2, ZS + z2];
+        });
+        poly(L);
+      }
+      var cc = vue.coul; vue.coul = vue.coulVaisseau || cc; dessineChemin(1); vue.coul = cc;
+    }
+  }
+
+  function texte(s, x, y, taille, alpha, align) {
+    ctx.font = (taille * DPR) + "px ui-monospace, Menlo, Consolas, monospace";
+    ctx.textAlign = align || "left"; ctx.textBaseline = "middle";
+    ctx.fillStyle = vue.coul.replace("A", alpha.toFixed(3));
+    ctx.fillText(s, x, y);
+  }
+  function dessineHud() {
+    var v = vue, tx = T(), m = 8 * DPR;
+    texte(tx.score + " " + S.score, v.x0 + m, v.y0 + 14 * DPR, 12, 0.9, "left");
+    var bs = ""; for (var i = 0; i < 3; i++) bs += i < S.bouclier ? "▲" : "·";
+    texte(bs, v.x0 + v.w - m, v.y0 + 14 * DPR, 12, 0.9, "right");
+    if (S.combo > 1 && S.etat === "vol") texte("×" + S.combo, v.x0 + v.w / 2, v.y0 + 14 * DPR, 12, 0.8, "center");
+    // jauge du manche, à parallaxe nulle, en bas de chaque image
+    var gx = v.x0 + v.w - 24 * DPR, gy = v.y0 + v.h - 24 * DPR, rr = 12 * DPR;
+    ctx.beginPath(); ctx.arc(gx, gy, rr, 0, 6.2832); ctx.lineWidth = 1 * DPR; ctx.strokeStyle = v.coul.replace("A", "0.4"); ctx.stroke();
+    var mm = manche();
+    ctx.beginPath(); ctx.arc(gx + mm[0] * rr, gy - mm[1] * rr, 2.4 * DPR, 0, 6.2832); ctx.strokeStyle = v.coul.replace("A", "0.95"); ctx.stroke();
+    // cadre : l'ancre de la fusion, identique dans les deux yeux
+    var pad = 3 * DPR, fl = S.flash > 0 ? 1 : 0.35;
+    ctx.lineWidth = (S.flash > 0 ? 3 : 1) * DPR; ctx.strokeStyle = v.coul.replace("A", fl.toFixed(2));
+    ctx.strokeRect(v.x0 + pad, v.y0 + pad, v.w - 2 * pad, v.h - 2 * pad);
+    // écrans de début et de fin
+    var cx = v.x0 + v.w / 2, cy = v.y0 + v.h / 2, big = Math.max(11, Math.min(18, v.w / DPR / 16));
+    if (S.etat === "pret" || S.etat === "fin") {
+      // fond noir derrière le texte, identique dans les deux yeux (parallaxe nulle)
+      var bw = Math.min(v.w - 16 * DPR, big * 22 * DPR * 0.62), bh = big * 8.2 * DPR;
+      ctx.fillStyle = "rgba(0,0,0,0.82)"; ctx.fillRect(cx - bw / 2, cy - bh / 2 - big * 0.4 * DPR, bw, bh);
+      ctx.lineWidth = 1 * DPR; ctx.strokeStyle = v.coul.replace("A", "0.5"); ctx.strokeRect(cx - bw / 2, cy - bh / 2 - big * 0.4 * DPR, bw, bh);
+    }
+    if (S.etat === "pret") {
+      texte("VOL·RELIEF", cx, cy - 4 * big, big * 1.5, 1, "center");
+      texte(tx.touch, cx, cy - 1.2 * big, big, 0.95, "center");
+      texte(tx.stick, cx, cy + 0.4 * big, big * 0.72, 0.6, "center");
+      if (best > 0) texte(tx.best + " " + best, cx, cy + 2.4 * big, big * 0.8, 0.7, "center");
+    } else if (S.etat === "fin") {
+      texte(tx.over, cx, cy - 2.6 * big, big * 1.3, 1, "center");
+      texte(tx.score + " " + S.score, cx, cy - 0.6 * big, big, 0.95, "center");
+      texte((S.record ? tx.newbest + " " : tx.best + " ") + best, cx, cy + 0.9 * big, big * 0.8, 0.8, "center");
+      if (S.finT > 0.9) texte(tx.retry, cx, cy + 3 * big, big * 0.85, 0.5 + 0.4 * Math.sin(S.t * 5), "center");
+    }
+    if (v.portrait) texte(tx.portrait, cx, v.y0 + v.h - 12 * DPR, 10, 0.55, "center");
+  }
+
+  function uneVue(x0, y0, w, h, off, coul, vaisseau) {
+    vue = { x0: x0, y0: y0, w: w, h: h, cx: x0 + w / 2, cy: y0 + h / 2, f: Math.min(w, h) * 1.0, off: off, coul: coul, coulVaisseau: vaisseau,
+            portrait: CH > CW };
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+    dessineMonde(); dessineHud();
+    ctx.restore();
+  }
+  function dessine() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, CW, CH);
+    var sh = S.flash > 0 ? Math.sin(S.t * 60) * 0.04 : 0;
+    CAM = [S.sx * 0.6, S.sy * 0.6 + 0.45 + sh];
+    var vert = "rgba(94,240,160,A)";
+    if (mode === 3) { uneVue(0, 0, CW, CH, 0, vert); return; }
+    // écart total à l'infini = relief × largeur d'une image  →  e
+    var w = mode === 2 ? CW : Math.floor(CW / 2), h = CH;
+    var f = Math.min(w, h) * 1.0, e = relief * w * ZS / f;
+    if (mode === 2) {
+      ctx.globalCompositeOperation = "lighter";
+      uneVue(0, 0, CW, CH, +e / 2, "rgba(255,40,40,A)");
+      uneVue(0, 0, CW, CH, -e / 2, "rgba(30,230,255,A)");
+      ctx.globalCompositeOperation = "source-over";
+      return;
+    }
+    // parallèle : l'œil gauche à gauche. Croisé : les images échangées.
+    var gauche = +e / 2, droite = -e / 2;
+    if (mode === 1) { uneVue(0, 0, w, h, gauche, vert); uneVue(w, 0, w, h, droite, vert); }
+    else { uneVue(0, 0, w, h, droite, vert); uneVue(w, 0, w, h, gauche, vert); }
+  }
+
+  // ───────── Mise en page ─────────
+  function taille() {
+    var r = cv.getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+    CW = Math.max(2, Math.round(r.width * DPR)); CH = Math.max(2, Math.round(r.height * DPR));
+    if (cv.width !== CW || cv.height !== CH) { cv.width = CW; cv.height = CH; }
+    RAYON = 55;
+  }
+  window.addEventListener("resize", taille);
+  window.addEventListener("orientationchange", function () { setTimeout(taille, 150); });
+
+  // ───────── Interface ─────────
+  var $ = function (id) { return document.getElementById(id); };
+  var modalOuvert = false;
+  function majBoutons() {
+    var tx = T();
+    $("modeBtn").textContent = tx.mode[mode];
+    $("verBtn").textContent = VERSIONS[0].v;
+    $("histBtn").textContent = tx.hist; $("menuClose").textContent = tx.close; $("histClose").textContent = tx.close;
+    $("menuT").textContent = tx.menu; $("histT").textContent = tx.hist;
+    document.documentElement.lang = lang;
+  }
+  function ouvre(id) { $(id).hidden = false; modalOuvert = true; }
+  function ferme(id) { $(id).hidden = true; modalOuvert = !$("menu").hidden || !$("hist").hidden; }
+  function construitMenu() {
+    var tx = T(), c = $("menuC");
+    c.innerHTML = tx.how +
+      '<div class="ligne"><label for="rel">' + tx.relief + '</label><input type="range" id="rel" min="0" max="80" step="1"><span id="relV"></span></div>' +
+      '<p>' + tx.relHelp + '</p>' +
+      '<div class="ligne"><button id="invBtn" aria-pressed="' + invert + '">' + tx.invert + '</button></div>' +
+      '<div class="ligne"><button id="sonBtn" aria-pressed="' + sound + '">' + tx.sound + '</button>' +
+      '<button id="langBtn">' + (lang === "fr" ? "English" : "Français") + '</button></div>';
+    var rel = $("rel"); rel.value = Math.round(relief * 1000);
+    var maj = function () { $("relV").textContent = (relief * 100).toFixed(1) + " %"; };
+    maj();
+    rel.addEventListener("input", function () { relief = rel.value / 1000; store.set("relief", relief); maj(); });
+    $("invBtn").addEventListener("click", function () { invert = !invert; store.set("invert", invert); this.setAttribute("aria-pressed", invert); });
+    $("sonBtn").addEventListener("click", function () { sound = !sound; store.set("sound", sound); this.setAttribute("aria-pressed", sound); if (sound) debloqueSon(); });
+    $("langBtn").addEventListener("click", function () { lang = lang === "fr" ? "en" : "fr"; store.set("lang", lang); majBoutons(); construitMenu(); construitHist(); });
+  }
+  function construitHist() {
+    var h = ""; VERSIONS.forEach(function (v) { h += "<li><b>" + v.v + "</b>" + v[lang] + "</li>"; });
+    $("histL").innerHTML = h;
+  }
+  $("modeBtn").addEventListener("click", function () { mode = (mode + 1) % 4; store.set("mode", mode); majBoutons(); });
+  $("menuBtn").addEventListener("click", function () { construitMenu(); ouvre("menu"); });
+  $("menuClose").addEventListener("click", function () { ferme("menu"); });
+  $("verBtn").addEventListener("click", function () { construitHist(); ouvre("hist"); });
+  $("histBtn").addEventListener("click", function () { construitHist(); ouvre("hist"); });
+  $("histClose").addEventListener("click", function () { ferme("hist"); });
+
+  // ───────── Boucle ─────────
+  var last = 0;
+  function boucle(ts) {
+    var dt = last ? (ts - last) / 1000 : 0.016; last = ts;
+    if (!document.hidden && !modalOuvert) { pas(dt); dessine(); }
+    requestAnimationFrame(boucle);
+  }
+  nouvellePartie(); majBoutons(); construitHist(); taille();
+  requestAnimationFrame(boucle);
+  window.volrelief = { get S() { return S; }, pas: pas, dessine: dessine, nouvellePartie: nouvellePartie, get mode() { return mode; }, setMode: function (m) { mode = m; majBoutons(); },
+    setRelief: function (r) { relief = r; }, ZS: ZS, get vue() { return vue; }, proj: function (X, Y, Z, off) { var o = vue.off; vue.off = off; var r = P(X, Y, Z); vue.off = o; return r; }, manche: manche, stick: stick };
+
+  // Mise à jour automatique (copié de la page d'accueil du portfolio).
+  (function () {
+    var PAGE = "vol-relief";
+    var lastCheck = 0;
+    async function checkForUpdate() {
+      var now0 = Date.now();
+      if (now0 - lastCheck < 1500) return;
+      lastCheck = now0;
+      try {
+        var url = (location.pathname || "index.html") + "?_cb=" + now0;
+        var res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        var tag = res.headers.get("etag") || res.headers.get("last-modified");
+        if (!tag) return;
+        var key = "pm_pageVersion_" + PAGE;
+        var stored = localStorage.getItem(key);
+        if (stored === null) { localStorage.setItem(key, tag); return; }
+        if (tag !== stored) {
+          var now = Date.now();
+          var guard = "pm_lastUpdateReload_" + PAGE;
+          var lastReload = 0;
+          try { lastReload = Number(sessionStorage.getItem(guard)) || 0; } catch (e) {}
+          if (now - lastReload < 10000) return;
+          try { localStorage.setItem(key, tag); sessionStorage.setItem(guard, String(now)); } catch (e) {}
+          location.replace(location.pathname + "?_r=" + now);
+        }
+      } catch (e) {}
+    }
+    checkForUpdate();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) checkForUpdate(); });
+    document.addEventListener("pointerdown", checkForUpdate, { passive: true });
+  })();
+})();
+</script>
+</body>
+</html>

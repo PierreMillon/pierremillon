@@ -163,6 +163,7 @@
   <a class="back" href="../" data-t="back">← Portfolio</a>
   <div class="right">
     <button id="langBtn">EN</button>
+    <a class="back" id="volLien" href="../vol-relief/" aria-label="Vol">✈ Vol</a>
     <button id="resBtn" data-t="res">⊞ Pourquoi</button>
     <button id="histBtn" data-t="hist">Historique</button>
   </div>
@@ -173,7 +174,7 @@
   <div class="hud">
     <span id="hudA"></span>
     <span id="hudB"></span>
-    <span class="ver"><button id="tutoBtn" aria-label="Tuto">?</button><button id="usageBtn" aria-label="Usage">⌛</button><button id="verBtn">v2</button></span>
+    <span class="ver"><button id="tutoBtn" aria-label="Tuto">?</button><button id="usageBtn" aria-label="Usage">⌛</button><button id="verBtn">v3</button></span>
   </div>
   <div class="avis" id="avis" hidden>
     <p id="avisTxt"></p>
@@ -248,6 +249,9 @@
   // ======================================================================
 
   var VERSIONS = [
+    { v: "v3",
+      fr: "Un lien « ✈ Vol » en haut : le mini-jeu de vol en relief (vol-relief/) — un vaisseau, un manche au pouce, un espace tiré au hasard à chaque partie, toujours en relief. Il vit dans son propre dossier.",
+      en: "A “✈ Vol” link at the top: the stereoscopic flight mini-game (vol-relief/) — a ship, a thumb stick, space drawn at random every run, always in depth. It lives in its own folder." },
     { v: "v2",
       fr: "Beaucoup de choses d'un coup. La main a une vraie pose détendue (doigts de longueurs différentes, légèrement écartés et fléchis, pouce en opposition, ongles). Le visage a un nez, des arcades, des pommettes, des lèvres, un menton, des oreilles. La spirale devient un escalier en colimaçon avec marches, contremarches, balustres et rampe. La Terre est une grosse sphère, la Lune une petite sphère collée ; une bille roule à l'intérieur de la Terre comme un motard dans un globe de la mort, et une autre se promène sur la Lune sans jamais faire d'angle. Nouvelles formes : danseuse, sphère de points, masque creux ombré, tourbillon de Lamb–Oseen, anneau de vortex, fibration de Hopf, cône de lumière, puits de Flamm, orbitale d'hydrogène, double hélice. Un mode « Double » pour tester l'indépendance des copies. Le suivi d'usage retire, avec ton accord, les scènes peu regardées et les remplace par de nouveaux tests. Le « Pourquoi » devient un musée avec des démonstrations qu'on manipule, un tuto en trois chapitres, et une table des réglages qui dit lesquels changent quelque chose et pourquoi. Trois corrections de ce que j'avais écrit : l'image fusionnée du milieu bascule bien (j'avais dit le contraire) ; le seuil d'ondulation de la Lune est le rapport du Soleil à l'accélération orbitale observée, 2,1775, et non « exactement » le rapport des attractions, 2,198 ; et l'écart de perspective varie en C/d avec une constante qui dépend de l'objet, pas en 3/d. Le curseur de Hopf ne faisait rien (0 %) : il pilote maintenant une porte quantique.",
       en: "A lot at once. The hand has a real relaxed pose (fingers of different lengths, slightly spread and curled, opposed thumb, nails). The face has a nose, brow ridges, cheekbones, lips, a chin, ears. The spiral becomes a spiral staircase with treads, risers, balusters and a rail. The Earth is a big sphere, the Moon a small sphere hugging it; a marble rolls inside the Earth like a stunt rider in a globe of death, and another wanders on the Moon without ever making a corner. New shapes: dancer, dot sphere, shaded hollow mask, Lamb–Oseen vortex, vortex ring, Hopf fibration, light cone, Flamm well, hydrogen orbital, double helix. A \"Double\" mode to test whether copies are independent. Usage tracking removes, with your consent, the scenes you rarely watch and replaces them with new tests. \"Why\" becomes a museum with demonstrations you can manipulate, a three-chapter tutorial, and a table of settings saying which ones change anything and why. Three corrections to what I had written: the fused middle image does flip (I had said the opposite); the Moon's waviness threshold is the Sun's acceleration over the observed orbital acceleration, 2.1775, not \"exactly\" the ratio of the pulls, 2.198; and the perspective gap varies as C/d with an object-dependent constant, not as 3/d. The Hopf slider did nothing (0%): it now drives a quantum gate." },
