@@ -261,3 +261,15 @@ main {
   line-height: 1.5;
 }
 .cc-links .focus b { font-style: normal; font-weight: 500; color: var(--ink); }
+
+.goals .goal { margin-top: 0.9rem; }
+.goals .goal-t { margin: 0 0 0.35rem; font-family: "Jost", sans-serif; font-size: 0.85rem; color: var(--ink); }
+.goals .goal-bar { position: relative; height: 8px; background: var(--hairline); border-radius: 4px; }
+.goals .goal-bar i { position: absolute; top: 0; bottom: 0; display: block; }
+.goals .goal-now { left: 0; background: var(--accent); border-radius: 4px; }
+.goals .goal-m15 { left: 75%; width: 2px; top: -3px; bottom: -3px; background: var(--ink); }
+.goals .goal-m20 { left: calc(100% - 2px); width: 2px; top: -3px; bottom: -3px; background: var(--ink-soft); }
+.goals .goal-l { display: flex; justify-content: space-between; margin: 0.3rem 0 0.2rem; font-family: "Jost", sans-serif; font-size: 0.7rem; color: var(--ink-soft); }
+.goals .goal-l .g15 { margin-left: auto; padding-right: 17%; }
+.goals .goal .vide { margin-top: 0.2rem; }
+.goals > .vide { line-height: 1.5; }
