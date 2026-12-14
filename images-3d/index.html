@@ -22,7 +22,11 @@ button:focus-visible{outline:2px solid var(--g)}
 #gw{flex:0 0 31%}
 #sw{flex:1}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#st{padding:3px 10px;min-height:38px;color:var(--hi);font-size:13px;border-top:1px solid var(--gd)}
+#st{padding:3px 10px;min-height:40px;color:var(--hi);font-size:12.5px;border-top:1px solid var(--gd)}
+#ban{position:absolute;left:8%;right:8%;top:30%;display:none;padding:12px 10px;text-align:center;background:rgba(0,0,0,.88);border:2px solid var(--g);pointer-events:none;z-index:3}
+#ban b{display:block;font-size:26px;margin-bottom:4px}
+#ban.ko{border-color:#ff5a5a;color:#ff8a8a}
+#ban.on{display:block}
 .rw{display:flex;gap:6px;padding:4px 10px}
 .rw button{flex:1}
 #hist{position:fixed;inset:0;background:#000;display:none;flex-direction:column;padding:12px;z-index:9;overflow:auto}
@@ -34,31 +38,67 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <body>
 <div id="top"><h1>&gt; images_3d</h1><button id="ver">v1</button><a href="../" aria-label="Retour">⌂</a></div>
 <div class="cw" id="gw"><canvas id="g" aria-label="Graphe de f"></canvas></div>
-<div class="cw" id="sw"><canvas id="s" aria-label="Machine f en 3D : glisse pour tourner, touche un cube pour le choisir"></canvas></div>
+<div class="cw" id="sw"><div id="ban"></div><canvas id="s" aria-label="Machine f en 3D : glisse pour tourner, touche un cube pour le choisir"></canvas></div>
 <div id="st"></div>
 <div class="rw"><button id="bF">▶ f(A)</button><button id="bR">◀ f⁻¹(B)</button><button id="bC">Effacer</button></div>
-<div class="rw"><button id="bL" aria-label="Tourner à gauche">⟲</button><button id="bQ" style="flex:4">Défi suivant</button><button id="bRt" aria-label="Tourner à droite">⟳</button></div>
+<div class="rw"><button id="bL" aria-label="Tourner à gauche">⟲</button><button id="bFn" style="flex:2">f : x²</button><button id="bQ" style="flex:2">Question +</button><button id="bRt" aria-label="Tourner à droite">⟳</button></div>
 <div id="hist" role="dialog" aria-label="Historique"><h2 style="margin:0 0 8px;font-size:16px">Historique</h2><ul id="hl" style="padding-left:18px;margin:0 0 10px"></ul><button id="hc">Fermer</button></div>
 <script>
 (function(){
-var VERSIONS=[{v:'v1',t:'Première version : f(x)=x² de E vers F, machine en 3D, images directes et réciproques à envoyer, graphe en haut, 4 défis.'}];
+var VERSIONS=[{v:'v2',t:'Résultat juste/faux visible après chaque réponse (passage automatique à la suite si juste), banque de questions générée et vérifiée par calcul, 4 fonctions (x², 2x+1, x²−2x, |x|), valeurs négatives dans F (ensemble vide possible), surlignage fluo des ensembles sur les axes du graphe, chaîne ▶◀ corrigée.'},{v:'v1',t:'Première version : f(x)=x² de E vers F, machine en 3D, images directes et réciproques à envoyer, graphe en haut, 4 défis.'}];
 var NS='i3_';
 function $(i){return document.getElementById(i)}
 $('hl').innerHTML=VERSIONS.map(function(x){return '<li><b>'+x.v+'</b> — '+x.t+'</li>'}).join('');
 $('ver').textContent='Version '+VERSIONS[0].v;
 $('ver').onclick=function(){$('hist').className='on'};$('hc').onclick=function(){$('hist').className=''};
-/* ---- données : f(x)=x², E → F ---- */
-var E=[-2,-1,0,1,2,3],F=[0,1,2,4,9];
-function f(x){return x*x}
+/* ---- données : plusieurs fonctions E → F ---- */
+var FUNCS=[
+ {n:'x²',f:function(x){return x*x},E:[-2,-1,0,1,2,3],F:[-1,0,1,2,4,9]},
+ {n:'2x+1',f:function(x){return 2*x+1},E:[-2,-1,0,1,2],F:[-3,-1,1,3,5,6]},
+ {n:'x²−2x',f:function(x){return x*x-2*x},E:[-1,0,1,2,3],F:[-1,0,3,4,5,8]},
+ {n:'|x|',f:function(x){return Math.abs(x)},E:[-3,-2,-1,0,1,2],F:[-1,0,1,2,3,4]}
+];
+FUNCS.forEach(function(g){g.E.forEach(function(x){if(g.F.indexOf(g.f(x))<0)throw new Error('f(E) pas dans F : '+g.n)})});
 var EP=[[-6.4,-1],[-5,-1],[-3.6,-1],[-6.4,1],[-5,1],[-3.6,1]];
-var FP=[[3.6,-1],[5,-1],[6.4,-1],[3.6,1],[5,1]];
+var FP=[[3.6,-1],[5,-1],[6.4,-1],[3.6,1],[5,1],[6.4,1]];
+var fi=0,E,F,f,FNAME;
 var selA={},selB={};
-var yaw=-0.55,tokens=[],busy=false,lastOp=null,A0=null,B0=null,chal=0,msg='',solved=false;
+var yaw=-0.55,tokens=[],busy=false,chain=null,qi=0,Q=[],okN=0,koN=0,msg='';
 function ids(o){return Object.keys(o).map(Number).sort(function(a,b){return a-b})}
-function imgIdx(){var r={};ids(selA).forEach(function(i){r[F.indexOf(f(E[i]))]=1});return r}
-function preIdx(){var r={};ids(selB).forEach(function(j){E.forEach(function(x,i){if(f(x)===F[j])r[i]=1})});return r}
-function setStr(o,arr){var a=ids(o).map(function(i){return arr[i]});return '{'+a.join(', ').replace(/-/g,'−')+'}'}
+function imgOfA(A){var r={};ids(A).forEach(function(i){r[F.indexOf(f(E[i]))]=1});return r}
+function preOfB(B){var r={};ids(B).forEach(function(j){E.forEach(function(x,i){if(f(x)===F[j])r[i]=1})});return r}
+function imgIdx(){return imgOfA(selA)}
+function preIdx(){return preOfB(selB)}
+function num(v){return String(v).replace('-','\u2212')}
+function setStr(o,arr){var a=ids(o).map(function(i){return num(arr[i])});return a.length?'{'+a.join(', ')+'}':'\u2205'}
 function eq(a,b){var x=ids(a),y=ids(b);return x.length===y.length&&x.every(function(v,i){return v===y[i]})}
+function sub(a,b){return ids(a).every(function(i){return b[i]})}
+function size(o){return ids(o).length}
+/* ---- banque de questions (calculées, donc justes) ---- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function subsets(n){var r=[];for(var m=1;m<(1<<n);m++){var o={};for(var i=0;i<n;i++)if(m>>i&1)o[i]=1;r.push(o)}return r}
+function buildQ(){
+  var R=rng(7+fi*13),qs=[];
+  function pick(arr){return arr[Math.floor(R()*arr.length)]}
+  var SA=subsets(E.length).filter(function(o){return size(o)<=3}),SB=subsets(F.length).filter(function(o){return size(o)<=2});
+  for(var k=0;k<2;k++){var A=pick(SA),T=imgOfA(A);qs.push({t:'img',target:T,text:'Trouve A tel que f(A) = '+setStr(T,F)+'.'})}
+  var multi=SB.filter(function(B){return size(preOfB(B))>=2});
+  var okB=multi.length?multi:SB.filter(function(B){return size(preOfB(B))>=1});
+  for(var k2=0;k2<2;k2++){var B=pick(okB),P=preOfB(B);qs.push({t:'pre',target:P,text:'Trouve B tel que f\u207B\u00B9(B) = '+setStr(P,E)+'.'})}
+  var noPre=F.some(function(v,j){return size(preOfB(function(){var o={};o[j]=1;return o}()))===0});
+  if(noPre)qs.push({t:'pre',target:{},text:'Trouve B non vide tel que f\u207B\u00B9(B) = \u2205.'});
+  var twoPre=F.some(function(v,j){var o={};o[j]=1;return size(preOfB(o))>=2});
+  if(twoPre)qs.push({t:'big',text:'\u25B6 puis \u25C0 : trouve A non vide avec f\u207B\u00B9(f(A)) plus grand que A.'});
+  if(noPre)qs.push({t:'small',text:'\u25C0 puis \u25B6 : trouve B non vide avec f(f\u207B\u00B9(B)) plus petit que B.'});
+  qs.push({t:'eqA',text:'\u25B6 puis \u25C0 : trouve A non vide avec f\u207B\u00B9(f(A)) = A.'});
+  qs.push({t:'eqB',text:'\u25C0 puis \u25B6 : trouve B non vide avec f(f\u207B\u00B9(B)) = B.'});
+  for(var i=qs.length-1;i>0;i--){var j=Math.floor(R()*(i+1)),t=qs[i];qs[i]=qs[j];qs[j]=t}
+  return qs;
+}
+function setFn(i){
+  fi=i;var g=FUNCS[i];E=g.E;F=g.F;f=g.f;FNAME=g.n;Q=buildQ();qi=0;okN=0;koN=0;
+  $('bFn').textContent='f : '+FNAME;reset();
+}
 /* ---- son ---- */
 var ac=null;
 function beep(fr,d,type,v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=fr;g.gain.value=v||.04;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d+.02)}catch(e){}}
@@ -119,24 +159,30 @@ function tpos(tk){
 /* ---- graphe ---- */
 function drawGraph(){
   var x=G.x,w=G.w,h=G.h;x.clearRect(0,0,w,h);x.fillStyle='#000';x.fillRect(0,0,w,h);
-  var L=28,R=8,T=34,B=18,xm=-3,xM=4,ym=-0.5,yM=10;
+  var L=30,R=8,T=34,B=18;
+  var xm=Math.min.apply(null,E)-1,xM=Math.max.apply(null,E)+1;
+  var cv=[];for(var i=0;i<=60;i++)cv.push(f(xm+(xM-xm)*i/60));
+  var ym=Math.min(Math.min.apply(null,F),Math.min.apply(null,cv))-0.8,yM=Math.max(Math.max.apply(null,F),Math.max.apply(null,cv))+0.8;
   function X(v){return L+(v-xm)/(xM-xm)*(w-L-R)}function Y(v){return h-B-(v-ym)/(yM-ym)*(h-T-B)}
-  x.strokeStyle='#1f9c4b';x.lineWidth=1;x.beginPath();x.moveTo(L,Y(0));x.lineTo(w-R,Y(0));x.moveTo(X(0),T-6);x.lineTo(X(0),h-B+4);x.stroke();
-  x.beginPath();for(var i=0;i<=60;i++){var v=xm+(xM-xm)*i/60;i?x.lineTo(X(v),Y(f(v))):x.moveTo(X(v),Y(f(v)))}x.strokeStyle='#0f5a2c';x.stroke();
+  var ax=X(0),ay=Y(0);
+  /* surlignage fluo des ensembles, sur les axes */
+  x.lineCap='butt';x.lineWidth=11;x.strokeStyle='rgba(212,255,58,.9)';
+  ids(selA).forEach(function(i){x.beginPath();x.moveTo(X(E[i])-9,ay);x.lineTo(X(E[i])+9,ay);x.stroke()});
+  ids(selB).forEach(function(j){x.beginPath();x.moveTo(ax,Y(F[j])-8);x.lineTo(ax,Y(F[j])+8);x.stroke()});
+  x.strokeStyle='#1f9c4b';x.lineWidth=1;x.beginPath();x.moveTo(L,ay);x.lineTo(w-R,ay);x.moveTo(ax,T-6);x.lineTo(ax,h-B+4);x.stroke();
+  x.beginPath();cv.forEach(function(v,i){var u=xm+(xM-xm)*i/60;i?x.lineTo(X(u),Y(v)):x.moveTo(X(u),Y(v))});x.strokeStyle='#0f5a2c';x.stroke();
   x.font='11px ui-monospace,monospace';x.textAlign='center';
-  E.forEach(function(v,i){var sel=selA[i];x.fillStyle=sel?'#ffc233':'#1f9c4b';x.fillText(String(v).replace('-','−'),X(v),h-4);if(sel){x.fillRect(X(v)-2,Y(0)-2,4,4)}});
+  E.forEach(function(v,i){var sel=selA[i];x.fillStyle=sel?'#d4ff3a':'#1f9c4b';x.fillText(num(v),X(v),h-4)});
   x.textAlign='right';
-  F.forEach(function(v,j){var sel=selB[j];x.fillStyle=sel?'#ffc233':'#4dd8ff';x.fillText(String(v),L-3,Y(v)+4);x.strokeStyle=sel?'#ffc233':'rgba(77,216,255,.25)';x.setLineDash([2,3]);x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-R,Y(v));x.stroke();x.setLineDash([])});
+  F.forEach(function(v,j){var sel=selB[j];x.fillStyle=sel?'#d4ff3a':'#4dd8ff';x.fillText(num(v),L-3,Y(v)+4);x.strokeStyle=sel?'#d4ff3a':'rgba(77,216,255,.22)';x.lineWidth=1;x.setLineDash([2,3]);x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-R,Y(v));x.stroke();x.setLineDash([])});
   E.forEach(function(v,i){var px=X(v),py=Y(f(v)),sa=!!selA[i],sb=!!selB[F.indexOf(f(v))];
-    if(sa){x.strokeStyle='#ffc233';x.setLineDash([3,3]);x.beginPath();x.moveTo(px,Y(0));x.lineTo(px,py);x.lineTo(L,py);x.stroke();x.setLineDash([])}
-    if(sb&&!sa){x.strokeStyle='#ffc233';x.setLineDash([3,3]);x.beginPath();x.moveTo(L,py);x.lineTo(px,py);x.lineTo(px,Y(0));x.stroke();x.setLineDash([])}
-    x.fillStyle=(sa||sb)?'#ffc233':'#39ff7a';x.fillRect(px-3,py-3,6,6)});
+    if(sa||sb){x.strokeStyle='#d4ff3a';x.lineWidth=1;x.setLineDash([3,3]);x.beginPath();x.moveTo(px,ay);x.lineTo(px,py);x.lineTo(sa?L:ax,py);x.stroke();x.setLineDash([])}
+    x.fillStyle=(sa||sb)?'#d4ff3a':'#39ff7a';x.fillRect(px-3,py-3,6,6)});
   x.textAlign='left';x.fillStyle='#d6ffe4';x.font='12px ui-monospace,monospace';
-  x.fillText('f : E → F,  f(x) = x²',6,13);
-  var fa=imgIdx(),pb=preIdx();
-  x.fillStyle='#ffc233';
-  x.fillText('A = '+setStr(selA,E)+'   f(A) = '+setStr(fa,F),6,26);
-  x.textAlign='right';x.fillText('B = '+setStr(selB,F)+'   f⁻¹(B) = '+setStr(pb,E),w-6,h-16);
+  x.fillText('f : E \u2192 F,  f(x) = '+FNAME,6,13);
+  x.fillStyle='#d4ff3a';
+  x.fillText('A = '+setStr(selA,E)+'   f(A) = '+setStr(imgIdx(),F),6,26);
+  x.textAlign='right';x.fillText('B = '+setStr(selB,F)+'   f\u207B\u00B9(B) = '+setStr(preIdx(),E),w-6,h-16);
   x.textAlign='left';
 }
 /* ---- boucle ---- */
@@ -155,42 +201,56 @@ function draw(){
   drawGraph();
 }
 /* ---- opérations ---- */
-function fly(from,to,label,delay,arrive,pit){
-  tokens.push({from:{x:from[0],y:from[1]},to:{x:to[0],y:to[1]},label:label,t:-delay,arrive:arrive,pit:pit})
-}
+function fly(from,to,label,delay,arrive,pit){tokens.push({from:{x:from[0],y:from[1]},to:{x:to[0],y:to[1]},label:label,t:-delay,arrive:arrive,pit:pit})}
+var lastOp=null;
 function opF(){
-  if(busy)return;A0=Object.assign({},selA);B0=null;selB={};busy=true;lastOp='F';
-  var k=0;ids(A0).forEach(function(i){var j=F.indexOf(f(E[i]));fly(EP[i],FP[j],String(f(E[i])),k*0.18,function(){selB[j]=1},k);k++});
-  if(!k){busy=false;settle()}
+  if(busy)return;
+  if(!size(selA)){msg='Touche d\u2019abord des cubes de E.';render_st();return}
+  if(chain&&chain.start==='B'&&chain.steps===1)chain.steps=2;else chain={start:'A',A:Object.assign({},selA),steps:1};
+  selB={};busy=true;lastOp='F';var k=0;
+  ids(chain.start==='A'&&chain.steps===1?chain.A:selA).forEach(function(i){var j=F.indexOf(f(E[i]));fly(EP[i],FP[j],num(f(E[i])),k*0.18,function(){selB[j]=1},k);k++});
 }
 function opR(){
-  if(busy)return;B0=Object.assign({},selB);A0=lastOp==='F'?A0:null;var prevA=A0;selA={};busy=true;lastOp='R';var k=0;
-  ids(B0).forEach(function(j){E.forEach(function(x,i){if(f(x)===F[j]){fly(FP[j],EP[i],String(x).replace('-','−'),k*0.18,function(){selA[i]=1},k);k++}})});
-  A0=prevA;
+  if(busy)return;
+  if(!size(selB)){msg='Touche d\u2019abord des cubes de F.';render_st();return}
+  if(chain&&chain.start==='A'&&chain.steps===1)chain.steps=2;else chain={start:'B',B:Object.assign({},selB),steps:1};
+  var src=Object.assign({},selB);selA={};busy=true;lastOp='R';var k=0;
+  ids(src).forEach(function(j){E.forEach(function(x,i){if(f(x)===F[j]){fly(FP[j],EP[i],num(x),k*0.18,function(){selA[i]=1},k);k++}})});
   if(!k){busy=false;settle()}
 }
+function banner(ok,big,small){var b=$('ban');b.className='on'+(ok?'':' ko');b.innerHTML='<b>'+big+'</b>'+small;clearTimeout(banner.t);banner.t=setTimeout(function(){b.className=''},ok?2300:3600)}
 function settle(){
-  var t='';
-  if(lastOp==='R'&&A0&&ids(A0).length&&ids(A0).every(function(i){return selA[i]})&&ids(selA).length>ids(A0).length)t='f⁻¹(f(A)) ⊋ A : des éléments de E ont la même image.';
-  if(lastOp==='F'&&B0&&ids(B0).length&&ids(selB).length<ids(B0).length)t='f(f⁻¹(B)) ⊊ B : un élément de B n’a aucun antécédent.';
-  msg=t;check();render_st();
+  var q=Q[qi],done=false,ok=false,why='';
+  var fin=(q.t==='img')?'F':(q.t==='pre'||q.t==='big'||q.t==='eqA'||q.t==='eqB'&&false)?'R':(q.t==='eqB'||q.t==='small')?'F':'R';
+  if(q.t==='eqA'||q.t==='big')fin='R';
+  if(lastOp===fin){
+    var needA=(q.t==='big'||q.t==='eqA'),needB=(q.t==='small'||q.t==='eqB');
+    if(needA&&!(chain&&chain.start==='A'&&chain.steps===2)){done=true;why='Fais d\u2019abord \u25B6 puis \u25C0 (dans cet ordre).'}
+    else if(needB&&!(chain&&chain.start==='B'&&chain.steps===2)){done=true;why='Fais d\u2019abord \u25C0 puis \u25B6 (dans cet ordre).'}
+    else{
+      done=true;
+      if(q.t==='img'){ok=eq(selB,q.target);why='f(A) = '+setStr(selB,F)+(ok?'':' \u2260 '+setStr(q.target,F))}
+      else if(q.t==='pre'){var emp=size(q.target)===0;ok=eq(selA,q.target)&&(!emp||size(chain&&chain.B||{})>0);why='f\u207B\u00B9(B) = '+setStr(selA,E)+(eq(selA,q.target)?'':' \u2260 '+setStr(q.target,E))}
+      else if(q.t==='big'){ok=size(chain.A)>0&&sub(chain.A,selA)&&size(selA)>size(chain.A);why='A = '+setStr(chain.A,E)+', f\u207B\u00B9(f(A)) = '+setStr(selA,E)+(ok?' \u2283 A strictement':(size(selA)===size(chain.A)?' = A : aucune valeur de f(A) n\u2019a d\u2019autre ant\u00E9c\u00E9dent':''))}
+      else if(q.t==='eqA'){ok=size(chain.A)>0&&eq(selA,chain.A);why='A = '+setStr(chain.A,E)+', f\u207B\u00B9(f(A)) = '+setStr(selA,E)+(ok?'':' \u2260 A')}
+      else if(q.t==='small'){ok=size(chain.B)>0&&sub(selB,chain.B)&&size(selB)<size(chain.B);why='B = '+setStr(chain.B,F)+', f(f\u207B\u00B9(B)) = '+setStr(selB,F)+(ok?' \u2282 B strictement':(size(selB)===size(chain.B)?' = B : tous les \u00E9l\u00E9ments de B ont un ant\u00E9c\u00E9dent':''))}
+      else if(q.t==='eqB'){ok=size(chain.B)>0&&eq(selB,chain.B);why='B = '+setStr(chain.B,F)+', f(f\u207B\u00B9(B)) = '+setStr(selB,F)+(ok?'':' \u2260 B')}
+    }
+  }
+  if(done){
+    if(ok){okN++;beep(660,.12,'square',.06);setTimeout(function(){beep(880,.12,'square',.06)},110);setTimeout(function(){beep(1175,.25,'square',.06)},220);banner(true,'\u2713 JUSTE',why);setTimeout(function(){if(Q[qi]===q)nextQ()},2400)}
+    else{koN++;beep(180,.35,'square',.06);banner(false,'\u2717 FAUX',why)}
+  }
+  msg=done?(ok?'\u2713 '+why:'\u2717 '+why):(lastOp==='F'?'f(A) = '+setStr(selB,F)+'. Continue avec \u25C0 si la consigne le demande.':'f\u207B\u00B9(B) = '+setStr(selA,E)+'. Continue avec \u25B6 si la consigne le demande.');render_st();
 }
-var CH=[
- {t:'Défi 1 : trouve A tel que f(A) = {1, 4}.',ok:function(){return lastOp==='F'&&eq(selB,{1:1,3:1})}},
- {t:'Défi 2 : trouve B tel que f⁻¹(B) = ∅.',ok:function(){return lastOp==='R'&&ids(B0).length>0&&ids(selA).length===0}},
- {t:'Défi 3 : envoie A, puis reviens : f⁻¹(f(A)) doit dépasser A.',ok:function(){return lastOp==='R'&&A0&&ids(A0).length>0&&ids(selA).length>ids(A0).length&&ids(A0).every(function(i){return selA[i]})}},
- {t:'Défi 4 : choisis B, reviens, renvoie : f(f⁻¹(B)) doit être plus petit que B.',ok:function(){return lastOp==='F'&&B0&&ids(B0).length>0&&ids(selB).length<ids(B0).length}}
-];
-function check(){
-  solved=false;
-  if(CH[chal].ok()){solved=true;beep(660,.12,'square',.06);setTimeout(function(){beep(880,.12,'square',.06)},110);setTimeout(function(){beep(1175,.25,'square',.06)},220)}
-}
-function render_st(){$('st').textContent=(solved?'✓ Réussi !  ':'')+CH[chal].t+(msg?'  '+msg:'')}
-function reset(){selA={};selB={};lastOp=null;A0=B0=null;msg='';solved=false;render_st()}
+function nextQ(){qi=(qi+1)%Q.length;reset()}
+function render_st(){$('st').textContent='Q'+(qi+1)+'/'+Q.length+'  \u2713'+okN+' \u2717'+koN+'  '+Q[qi].text+(msg?'  '+msg:'')}
+function reset(){selA={};selB={};chain=null;lastOp=null;msg='';$('ban').className='';render_st()}
 $('bF').onclick=function(){opF()};
 $('bR').onclick=function(){opR()};
 $('bC').onclick=function(){if(!busy)reset()};
-$('bQ').onclick=function(){if(busy)return;chal=(chal+1)%CH.length;reset()};
+$('bQ').onclick=function(){if(busy)return;nextQ()};
+$('bFn').onclick=function(){if(busy)return;setFn((fi+1)%FUNCS.length)};
 $('bL').onclick=function(){yaw-=Math.PI/6};
 $('bRt').onclick=function(){yaw+=Math.PI/6};
 /* ---- entrées : toucher un cube = le choisir ; glisser = tourner ---- */
@@ -201,7 +261,7 @@ $('s').addEventListener('pointerup',function(e){
   if(down&&!down.moved&&!busy){
     var r=$('s').getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,best=null;
     for(var i=hits.length-1;i>=0;i--){var b=hits[i].b;if(px>=b.minx&&px<=b.maxx&&py>=b.miny&&py<=b.maxy){best=hits[i];break}}
-    if(best){var k=+best.id.slice(1);if(best.id[0]==='e'){if(selA[k])delete selA[k];else selA[k]=1}else{if(selB[k])delete selB[k];else selB[k]=1}beep(400,.05,'square',.04)}
+    if(best){var k=+best.id.slice(1);if(best.id[0]==='e'){if(selA[k])delete selA[k];else selA[k]=1}else{if(selB[k])delete selB[k];else selB[k]=1}chain=null;beep(400,.05,'square',.04)}
   }
   down=null;
 });
@@ -231,7 +291,8 @@ async function checkForUpdate(){
 checkForUpdate();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)checkForUpdate()});
 document.addEventListener('pointerdown',checkForUpdate,{passive:true});
-resize();render_st();requestAnimationFrame(frame);
+window.__i3={hits:function(){return hits.map(function(h){return {id:h.id,x:(h.b.minx+h.b.maxx)/2,y:(h.b.miny+h.b.maxy)/2}})},q:function(){return Q[qi]}};
+resize();setFn(0);requestAnimationFrame(frame);
 })();
 </script>
 </body>
