@@ -32,3 +32,14 @@ Jeu-outil pédagogique (images directes et réciproques) : une mécanique (envoy
 - Fonctions et valeurs aleatoires a chaque question, plus de compteur ni de boutons fonction/question.
 - Question bloquee tant que non reussie ; apres 2 erreurs de suite, reponse expliquee puis question suivante.
 - Resultats gardes localement (localStorage i3_log), non envoyes a un serveur.
+
+## v7
+- Questions : soit une image, soit une image réciproque (plus de double étape) ; énoncé présélectionné, on touche la réponse.
+- Panneau de calcul blanc sous la 3D (f(2) = 2² = 4 ; f(x) = 3 ⇔ formule = 3 → x ∈ {…}).
+- B en rouge (axe y, cubes, plateau), « A » sur l'axe x, graphe centré, nombres plus petits dans les cubes.
+- Mode singletons / intervalles (bandes fluo seulement en intervalles).
+- Machine : murs transparents, boule à pics qui tourne (ambiguïté de profondeur) ; clic = « Shtuka ».
+- Image réciproque vide : le jeton passe dans f puis tombe dans un trou ∅ derrière la machine.
+- Renommé « Image directe / réciproque ».
+### Conformité à la charte (../REGLES-JEUX.md)
+- Inchangée par rapport aux versions précédentes ; écart restant : résultats seulement en localStorage (i3_log).
