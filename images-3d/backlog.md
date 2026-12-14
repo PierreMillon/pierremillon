@@ -24,3 +24,6 @@ Jeu-outil pédagogique (images directes et réciproques) : une mécanique (envoy
 - Le nombre rebondit sur la roue et change de valeur au contact.
 - Formule sous le cube, f au-dessus, etiquettes A (departs) et B (arrivees).
 - Fluo continu entre elements consecutifs.
+
+## Fait en v5
+- Etiquettes A et B courtes (plus de debordement), axe des abscisses vert, axe des ordonnees bleu.
