@@ -47,7 +47,7 @@ button[aria-selected=true],button.on{background:var(--gb);border-color:var(--g);
 <div id="hist" role="dialog" aria-label="Historique"><h2>Historique</h2><ul id="histList" style="padding-left:18px;margin:0"></ul><button id="histClose">Fermer</button></div>
 <script>
 (function(){
-var VERSIONS=[{v:'v1',t:'Première version : 3 sujets (changement de variable, intégration par parties, espaces vectoriels), chacun avec sa vidéo et un mode curseur.'}];
+var VERSIONS=[{v:'v2',t:'Nouveau sujet : transmission supraluminique (hypothèse, vidéo seule).'},{v:'v1',t:'Première version : 3 sujets (changement de variable, intégration par parties, espaces vectoriels), chacun avec sa vidéo et un mode curseur.'}];
 var NS='ev_';
 var DPR=Math.min(window.devicePixelRatio||1,2),W=360,H=230;
 function $(i){return document.getElementById(i)}
@@ -55,7 +55,8 @@ function fr(v,d){return v.toFixed(d).replace('.',',')}
 var TOPICS=[
  {id:'cv',name:'Changement de variable',videos:[['Portrait','videos/changement-de-variable.mp4'],['Long','videos/changement-de-variable-long.mp4']]},
  {id:'ipp',name:'IPP',videos:[['Portrait','videos/ipp.mp4']]},
- {id:'ev',name:'Espaces vectoriels',videos:[['Portrait','videos/espaces-vectoriels.mp4']]}
+ {id:'ev',name:'Espaces vectoriels',videos:[['Portrait','videos/espaces-vectoriels.mp4']]},
+ {id:'sup',name:'Supraluminique ?',videos:[['Portrait','videos/transmission-supraluminique.mp4']]}
 ];
 var cur=0,mode='V',vidIdx=0,timer=null;
 /* ---- historique ---- */
@@ -81,6 +82,8 @@ function render(){
       T.videos.forEach(function(x,i){var b=document.createElement('button');b.textContent=x[0];b.style.flex='1';b.className=i===vidIdx?'on':'';b.onclick=function(){vidIdx=i;render()};r.appendChild(b)});
       ct.appendChild(r);
     }
+  }else if(!LAB[T.id]){
+    var m=document.createElement('div');m.textContent='Pas de curseur pour ce sujet : vidéo seule.';m.style.color='#d6ffe4';st.appendChild(m);
   }else{
     LAB[T.id](st,ct);
   }
