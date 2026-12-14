@@ -27,3 +27,8 @@ Jeu-outil pédagogique (images directes et réciproques) : une mécanique (envoy
 
 ## Fait en v5
 - Etiquettes A et B courtes (plus de debordement), axe des abscisses vert, axe des ordonnees bleu.
+
+## Fait en v6
+- Fonctions et valeurs aleatoires a chaque question, plus de compteur ni de boutons fonction/question.
+- Question bloquee tant que non reussie ; apres 2 erreurs de suite, reponse expliquee puis question suivante.
+- Resultats gardes localement (localStorage i3_log), non envoyes a un serveur.
