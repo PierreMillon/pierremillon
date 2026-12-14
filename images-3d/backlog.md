@@ -71,3 +71,8 @@ Jeu-outil pédagogique (images directes et réciproques) : une mécanique (envoy
 ## v16
 - Ouverture depuis un lien dans Safari (barres du haut/bas, ~630 px utiles) : mise en page compacte automatique (innerHeight<700), bouton ⤢ pour agrandir la 3D (graphe réduit), balises apple-mobile-web-app-capable pour le plein écran depuis l'écran d'accueil.
 - Conformité à la charte (../REGLES-JEUX.md) : Historique à jour (v16) ; écart connu inchangé (résultats seulement en localStorage).
+
+## v17
+- Bouton ⤢ (agrandir la 3D) retiré.
+- Graphe mis à l'échelle : axes calés sur E et sur les valeurs de f (la courbe est rognée), il remplit toute sa zone ; zone du graphe un peu plus haute.
+- Fonctions plus variées : x³−3x, |x²−a|, x²−|x|, |x|+x en plus des affines/carrées (racines trouvées numériquement pour la ligne de calcul).
