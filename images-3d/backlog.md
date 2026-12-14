@@ -2,6 +2,11 @@
 
 Jeu-outil pédagogique (images directes et réciproques) : une mécanique (envoyer des éléments dans la machine f, dans un sens ou dans l'autre), un graphe qui suit en haut, 4 défis.
 
+## Fait en v2
+- Verdict juste/faux visible après chaque réponse, passage auto si juste.
+- Banque de questions générée par calcul (donc vérifiée), 4 fonctions, F contient des valeurs négatives (ensemble vide possible).
+- Surlignage fluo des ensembles sur les axes du graphe.
+
 ## À faire
 - Autres fonctions (non injective, non surjective, f(x) = x + 1, valeur absolue) à choisir.
 - Ensembles plus gros.
