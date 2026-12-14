@@ -56,3 +56,7 @@ Jeu-outil pédagogique (images directes et réciproques) : une mécanique (envoy
 
 ## v12
 - Cube ∅ intégré à chaque groupe (A et B), 5 nombres par ensemble ; ∅ envoyé dans le trou ; questions avec ∅ donné ; zone de consigne agrandie (3 lignes).
+
+## v13
+- On ne sélectionne plus que la réponse (résultat dans B pour une image, dans A pour une image réciproque) puis Valider ; ▶ ◀ restent libres pour vérifier.
+- Cible de test : iPhone 16e (390×844 pt, ≈390×763 visibles).
