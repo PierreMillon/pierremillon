@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, maximum-scale=1, viewport-fit=cover">
+<title>Espaces vectoriels</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2">
+<style>
+:root{--g:#39ff7a;--gd:#1f9c4b;--gb:#0b2a16;--hi:#d6ffe4;--a:#ffc233}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;margin:0}
+body{position:fixed;inset:0;display:flex;flex-direction:column;background:#000;color:var(--g);
+  font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:var(--g);background:#000;border:1px solid var(--gd);min-height:42px;padding:0 10px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--g)}
+#top{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--gd)}
+#top h1{margin:0;font-size:12px;line-height:1.15;flex:1;min-width:0;max-height:2.4em;overflow:hidden}
+#top button,#top a{flex:none;white-space:nowrap}
+#top a{color:var(--g);text-decoration:none;border:1px solid var(--gd);min-height:42px;display:flex;align-items:center;padding:0 10px}
+#tabs{display:flex;gap:6px;padding:4px 10px;align-items:center}
+#tabs button{min-height:38px;width:44px;flex:none}
+#tn{flex:1;min-width:0;text-align:center;font-size:12.5px;line-height:1.2;overflow:hidden;color:var(--hi)}
+#tn small{display:block;color:var(--gd);font-size:11px}
+#cw{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#st{padding:3px 10px;height:84px;overflow:hidden;color:var(--hi);font-size:12.5px;border-top:1px solid var(--gd);line-height:1.35}
+#st div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#st .k{color:var(--a)}
+#st .d{color:var(--gd)}
+#ct{display:flex;gap:8px;padding:4px 10px;align-items:center;min-height:56px}
+#ct label{flex:1;min-width:0;font-size:11.5px;color:var(--hi);display:flex;flex-direction:column}
+#ct input[type=range]{width:100%;accent-color:#39ff7a;touch-action:pan-x;margin:2px 0}
+#act{flex:none;max-width:38%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#hist{position:fixed;inset:0;background:#000;display:none;flex-direction:column;padding:12px;z-index:9;overflow:auto}
+#hist.on{display:flex}
+#hist li{margin:0 0 8px;color:var(--hi)}
+</style>
+</head>
+<body>
+<div id="top"><h1>&gt; espaces vectoriels</h1><button id="ver">v1</button><a href="../" aria-label="Retour">⌂</a></div>
+<div id="tabs"><button id="pv" aria-label="Terrain précédent">◀</button><div id="tn"></div><button id="nx" aria-label="Terrain suivant">▶</button></div>
+<div id="cw"><canvas id="c" aria-label="Terrain de jeu : glisse les points pour déplacer les vecteurs"></canvas></div>
+<div id="st"></div>
+<div id="ct"><label id="l1"><span id="t1"></span><input type="range" id="s1"></label><label id="l2"><span id="t2"></span><input type="range" id="s2"></label><button id="act"></button></div>
+<div id="hist" role="dialog" aria-label="Historique"><h2 style="margin:0 0 8px;font-size:16px">Historique</h2><ul id="hl" style="padding-left:18px;margin:0 0 10px"></ul><button id="hc">Fermer</button></div>
+<script>
+(function(){
+var VERSIONS=[{v:'v1',t:'Première version : 5 terrains pour jouer avec les vecteurs (sev, libre / liée, engendré et coordonnées, supplémentaires, plan de ℝ³), dans l’ordre de l’arbre de décision AL1.'}];
+var NS='ev_';
+function $(i){return document.getElementById(i)}
+$('hl').innerHTML=VERSIONS.map(function(x){return '<li><b>'+x.v+'</b> — '+x.t+'</li>'}).join('');
+$('ver').textContent='Version '+VERSIONS[0].v;
+$('ver').onclick=function(){$('hist').className='on'};$('hc').onclick=function(){$('hist').className=''};
+
+/* ---------- outils ---------- */
+var cv=$('c'),cx=cv.getContext('2d'),W=300,H=300,S=30,DPR=1;
+var G='#39ff7a',GD='#1f9c4b',HI='#d6ffe4',AM='#ffc233',DIM='rgba(31,156,75,.28)';
+function sn(v){return Math.round(v*2)/2}
+function cl(v,a,b){return Math.max(a,Math.min(b,v))}
+function eq(a,b){return Math.abs(a-b)<1e-9}
+function fmt(n){var s=(Math.round(n*100)/100).toString();return s.replace('-','−').replace('.',',')}
+function pt(x,y){return '('+fmt(x)+' ; '+fmt(y)+')'}
+function pt3(x,y,z){return '('+fmt(x)+' ; '+fmt(y)+' ; '+fmt(z)+')'}
+function X(x){return W/2+x*S}function Y(y){return H/2-y*S}
+function ux(px){return (px-W/2)/S}function uy(py){return (H/2-py)/S}
+function rs(){var r=cv.parentNode.getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,3);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);S=Math.min(W,H)/9.4;draw()}
+function line(x1,y1,x2,y2,col,w,dash){cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.strokeStyle=col;cx.lineWidth=w||1;cx.setLineDash(dash||[]);cx.stroke();cx.setLineDash([])}
+function glow(on){cx.shadowColor=G;cx.shadowBlur=on?7:0}
+function arrow(x1,y1,x2,y2,col,dash){ /* coordonnées maths */
+  var a=X(x1),b=Y(y1),c=X(x2),d=Y(y2);line(a,b,c,d,col,1.6,dash);
+  var an=Math.atan2(d-b,c-a),L=9;if(Math.hypot(c-a,d-b)<4)return;
+  cx.beginPath();cx.moveTo(c,d);cx.lineTo(c-L*Math.cos(an-.4),d-L*Math.sin(an-.4));cx.moveTo(c,d);cx.lineTo(c-L*Math.cos(an+.4),d-L*Math.sin(an+.4));cx.strokeStyle=col;cx.lineWidth=1.6;cx.stroke()}
+function txt(s,x,y,col,al){cx.fillStyle=col||HI;cx.font='12px ui-monospace,Menlo,Consolas,monospace';cx.textAlign=al||'left';cx.fillText(s,x,y)}
+function handle(x,y,lab,col){cx.beginPath();cx.arc(X(x),Y(y),9,0,7);cx.strokeStyle=col||G;cx.lineWidth=1.6;glow(1);cx.stroke();glow(0);
+  cx.beginPath();cx.arc(X(x),Y(y),2,0,7);cx.fillStyle=col||G;cx.fill();txt(lab,X(x)+12,Y(y)-9,col||HI)}
+function grid(){
+  var x0=Math.ceil(ux(0)),x1=Math.floor(ux(W)),y0=Math.ceil(uy(H)),y1=Math.floor(uy(0)),i;
+  for(i=x0;i<=x1;i++)line(X(i),0,X(i),H,i?DIM:GD,1);
+  for(i=y0;i<=y1;i++)line(0,Y(i),W,Y(i),i?DIM:GD,1);
+  cx.fillStyle=GD;cx.beginPath();cx.arc(X(0),Y(0),3,0,7);cx.fill();txt('0',X(0)+6,Y(0)+14,GD);
+  line(X(0),Y(0)-4,X(0),Y(0)+4,G,1)}
+function longline(ax,ay,dx,dy,col,w,dash){var k=30;line(X(ax-dx*k),Y(ay-dy*k),X(ax+dx*k),Y(ay+dy*k),col,w,dash)}
+function det(a,b){return a.x*b.y-a.y*b.x}
+function dot(a,b){return a.x*b.x+a.y*b.y}
+var snd=null;
+function beep(){try{if(!snd)snd=new (window.AudioContext||window.webkitAudioContext)();var o=snd.createOscillator(),g=snd.createGain();o.frequency.value=700;g.gain.value=.05;o.connect(g);g.connect(snd.destination);o.start();o.stop(snd.currentTime+.09)}catch(e){}}
+
+/* ---------- sauvegarde locale + défis ---------- */
+var DONE={};try{DONE=JSON.parse(localStorage.getItem(NS+'done')||'{}')}catch(e){}
+function goal(id){if(DONE[id])return;DONE[id]=1;beep();try{localStorage.setItem(NS+'done',JSON.stringify(DONE))}catch(e){}head()}
+function ok(id){return DONE[id]?'✓':'☐'}
+
+/* ---------- terrains ---------- */
+var mod=0,MODS=[];
+try{mod=Math.min(4,Math.max(0,parseInt(localStorage.getItem(NS+'mod')||'0',10)||0))}catch(e){}
+
+/* 1 · sev ? */
+var SETS=[
+ {n:'y = 2x',sev:1,g:'m1a',c:'Bouge u, v, λ : tu ne sors jamais de F',
+  inF:function(p){return eq(p.y,2*p.x)},
+  proj:function(p){var t=cl(sn((p.x+2*p.y)/5),-2,2);return {x:t,y:2*t}},
+  draw:function(){longline(0,0,1,2,G,2)},u:{x:1,y:2},v:{x:.5,y:1}},
+ {n:'x + y = 1',sev:0,g:'m1b',c:'Regarde 0 : est-il dans F ? Touche un vecteur',
+  inF:function(p){return eq(p.x+p.y,1)},
+  proj:function(p){var x=cl(sn(p.x),-3,4);return {x:x,y:1-x}},
+  draw:function(){longline(0,1,1,-1,G,2)},u:{x:1,y:0},v:{x:0,y:1}},
+ {n:'xy = 0 (deux axes)',sev:0,g:'m1c',c:'Trouve u, v ∈ F avec u + λv ∉ F',
+  inF:function(p){return eq(p.x*p.y,0)},
+  proj:function(p){return Math.abs(p.x)<Math.abs(p.y)?{x:0,y:cl(sn(p.y),-4,4)}:{x:cl(sn(p.x),-4,4),y:0}},
+  draw:function(){longline(0,0,1,0,G,2);longline(0,0,0,1,G,2)},u:{x:2,y:0},v:{x:0,y:1}},
+ {n:'x ≥ 0 (demi-plan)',sev:0,g:'m1d',c:'Trouve u, v ∈ F et λ avec u + λv ∉ F',
+  inF:function(p){return p.x>=0},
+  proj:function(p){return {x:cl(sn(p.x),0,4),y:cl(sn(p.y),-4,4)}},
+  draw:function(){for(var i=0;i<=9;i++)line(X(i*.5),0,X(i*.5),H,'rgba(57,255,122,.35)',1);line(X(0),0,X(0),H,G,2)},u:{x:1,y:1},v:{x:2,y:-1}}
+];
+var m1={k:0,u:{x:1,y:2},v:{x:.5,y:1},lam:1,cnt:0,last:''};
+function m1set(k){m1.k=k;var s=SETS[k];m1.u={x:s.u.x,y:s.u.y};m1.v={x:s.v.x,y:s.v.y};m1.lam=1;m1.cnt=0;m1.last='';$('s1').value=1}
+function m1w(){return {x:m1.u.x+m1.lam*m1.v.x,y:m1.u.y+m1.lam*m1.v.y}}
+function m1check(inter){var s=SETS[m1.k],w=m1w(),inw=s.inF(w),key=pt(w.x,w.y)+m1.lam;
+  if(inter&&key!==m1.last){m1.last=key;if(inw)m1.cnt++}
+  if(s.sev){if(m1.cnt>=6)goal(s.g)}else if(s.g==='m1b'){if(inter&&!s.inF({x:0,y:0}))goal(s.g)}else if(!inw)goal(s.g)}
+MODS[0]={name:'Sous-espace vectoriel ?',tree:'Arbre : q.2 → méthodes 1 et 2',
+ hs:function(){return {u:m1.u,v:m1.v}},
+ set:function(k,p){var s=SETS[m1.k],q=s.proj(p);m1[k].x=q.x;m1[k].y=q.y;m1check(1)},
+ ctl:function(){return {s1:{t:'λ',min:-2,max:2,step:.5,v:m1.lam},act:'Autre F'}},
+ onS1:function(v){m1.lam=v;m1check(1)},onAct:function(){m1set((m1.k+1)%SETS.length)},
+ draw:function(){var s=SETS[m1.k],w=m1w();s.draw();
+  arrow(0,0,m1.u.x,m1.u.y,G);arrow(0,0,m1.v.x,m1.v.y,GD);
+  arrow(m1.u.x,m1.u.y,w.x,w.y,AM,[5,4]);
+  var inw=s.inF(w);cx.strokeStyle=inw?G:AM;cx.lineWidth=2;glow(1);cx.strokeRect(X(w.x)-6,Y(w.y)-6,12,12);glow(0);
+  txt(inw?'u+λv ✓':'u+λv ✗',X(w.x)+10,Y(w.y)+16,inw?HI:AM);
+  handle(m1.u.x,m1.u.y,'u');handle(m1.v.x,m1.v.y,'v',GD)},
+ text:function(){var s=SETS[m1.k],w=m1w(),inw=s.inF(w),o=s.inF({x:0,y:0}),L=[];
+  L.push('F : '+s.n+'   λ = '+fmt(m1.lam));
+  L.push(o?'0 ∈ F ✓':'<span class="k">0 ∉ F ✗ → pas un sev (méthode 2)</span>');
+  L.push('u + λv = '+pt(w.x,w.y)+(inw?' ∈ F ✓':' <span class="k">∉ F ✗ → contre-exemple</span>'));
+  L.push('<span class="d">Défi '+ok(s.g)+' '+s.c+'</span>');return L}};
+
+/* 2 · libre / liée */
+var m2={u:{x:2,y:1},v:{x:-1,y:2},w:{x:1,y:3},w3:false};
+function rel(){var u=m2.u,v=m2.v;
+  if(!u.x&&!u.y)return {lie:1,t:'u = 0 : une famille qui contient 0 est liée',r:'1·u + 0·v = 0'};
+  if(!v.x&&!v.y)return {lie:1,t:'v = 0 : une famille qui contient 0 est liée',r:'0·u + 1·v = 0'};
+  if(eq(det(u,v),0)){var k=dot(u,v)/dot(u,u);return {lie:1,t:'v = '+fmt(k)+'·u : v est multiple de u',r:fmt(k)+'·u − 1·v = 0'}}
+  return {lie:0,t:'λ₁u + λ₂v = 0 ⇒ λ₁ = λ₂ = 0',r:''}}
+MODS[1]={name:'Libre ou liée ?',tree:'Arbre : q.5 → méthodes 4 et 5',
+ hs:function(){var h={u:m2.u,v:m2.v};if(m2.w3)h.w=m2.w;return h},
+ set:function(k,p){m2[k].x=cl(sn(p.x),-4,4);m2[k].y=cl(sn(p.y),-4,4);var r=rel();if(r.lie&&(m2.u.x||m2.u.y)&&(m2.v.x||m2.v.y))goal('m2a');if(!r.lie)goal('m2b')},
+ ctl:function(){return {act:m2.w3?'Sans w':'Ajouter w'}},
+ onAct:function(){m2.w3=!m2.w3;if(m2.w3)goal('m2c')},
+ draw:function(){var u=m2.u,v=m2.v,r=rel();
+  if(r.lie){if(u.x||u.y)longline(0,0,u.x,u.y,GD,1,[3,5]);else if(v.x||v.y)longline(0,0,v.x,v.y,GD,1,[3,5])}
+  else{line(X(u.x),Y(u.y),X(u.x+v.x),Y(u.y+v.y),GD,1,[4,4]);line(X(v.x),Y(v.y),X(u.x+v.x),Y(u.y+v.y),GD,1,[4,4])}
+  arrow(0,0,u.x,u.y,G);arrow(0,0,v.x,v.y,G);
+  if(m2.w3)arrow(0,0,m2.w.x,m2.w.y,AM);
+  handle(u.x,u.y,'u');handle(v.x,v.y,'v');if(m2.w3)handle(m2.w.x,m2.w.y,'w',AM)},
+ text:function(){var r=rel(),L=[],u=m2.u,v=m2.v,w=m2.w,d=det(u,v);
+  L.push('u = '+pt(u.x,u.y)+'   v = '+pt(v.x,v.y));
+  L.push(r.lie?'<span class="k">(u,v) liée ✗</span> '+r.t:'(u,v) libre ✓  '+r.t);
+  if(m2.w3){if(!eq(d,0)){var a=(w.x*v.y-w.y*v.x)/d,b=(u.x*w.y-u.y*w.x)/d;L.push('(u,v,w) liée : '+fmt(a)+'·u + '+fmt(b)+'·v − 1·w = 0')}else L.push('(u,v,w) liée aussi : '+r.r+' (0·w)')}
+  else L.push(r.lie?'Relation : '+r.r:'det(u,v) = '+fmt(d)+' ≠ 0 : pas de vecteur multiple de l’autre');
+  var q=!DONE.m2a?'Rends (u,v) liée (non nuls)':!DONE.m2b?'Rends (u,v) libre':!DONE.m2c?'Ajoute w : toujours liée dans ℝ²':'Tous les défis ✓';
+  L.push('<span class="d">Défi '+(DONE.m2a&&DONE.m2b&&DONE.m2c?'✓':'☐')+' '+q+'</span>');return L}};
+
+/* 3 · engendré, base, coordonnées */
+var m3={u:{x:2,y:0},v:{x:1,y:1.5},p:{x:3,y:2.5}};
+function m3s(){var u=m3.u,v=m3.v,p=m3.p,d=det(u,v);
+  if(!eq(d,0))return {t:'base',a:(p.x*v.y-p.y*v.x)/d,b:(u.x*p.y-u.y*p.x)/d};
+  var dd=(u.x||u.y)?u:((v.x||v.y)?v:null);
+  if(!dd)return {t:p.x||p.y?'hors':'multi',d:null};
+  return {t:eq(det(dd,p),0)?'multi':'hors',d:dd}}
+MODS[2]={name:'Vect, base, coordonnées',tree:'Arbre : q.6 à 8 → méthodes 6, 7, 8',
+ hs:function(){return {u:m3.u,v:m3.v,p:m3.p}},
+ set:function(k,p){m3[k].x=cl(sn(p.x),-4,4);m3[k].y=cl(sn(p.y),-4,4);var s=m3s();if(s.t==='base')goal('m3a');else if(s.t==='multi'&&s.d)goal('m3b');else if(s.t==='hors')goal('m3c')},
+ ctl:function(){return {}},
+ draw:function(){var u=m3.u,v=m3.v,p=m3.p,s=m3s(),i,j;
+  if(s.t==='base'){
+   for(i=-8;i<=8;i++){line(X(i*u.x-8*v.x),Y(i*u.y-8*v.y),X(i*u.x+8*v.x),Y(i*u.y+8*v.y),'rgba(57,255,122,.22)',1);
+    line(X(i*v.x-8*u.x),Y(i*v.y-8*u.y),X(i*v.x+8*u.x),Y(i*v.y+8*u.y),'rgba(57,255,122,.22)',1)}
+   arrow(0,0,s.a*u.x,s.a*u.y,GD);arrow(s.a*u.x,s.a*u.y,p.x,p.y,GD,[4,4])}
+  else if(s.d)longline(0,0,s.d.x,s.d.y,G,2);
+  arrow(0,0,u.x,u.y,G);arrow(0,0,v.x,v.y,G);
+  var inn=s.t!=='hors';
+  cx.beginPath();cx.arc(X(p.x),Y(p.y),9,0,7);cx.strokeStyle=inn?AM:AM;cx.lineWidth=2;cx.setLineDash(inn?[]:[3,3]);cx.stroke();cx.setLineDash([]);
+  txt(inn?'P':'P ✗',X(p.x)+12,Y(p.y)-9,AM);
+  handle(u.x,u.y,'u');handle(v.x,v.y,'v')},
+ text:function(){var s=m3s(),L=[],u=m3.u,v=m3.v,p=m3.p;
+  L.push('u = '+pt(u.x,u.y)+'  v = '+pt(v.x,v.y)+'  P = '+pt(p.x,p.y));
+  if(s.t==='base'){L.push('(u,v) libre ET génératrice → <b>base</b> ✓');L.push('P = '+fmt(s.a)+'·u + '+fmt(s.b)+'·v : coordonnées uniques')}
+  else if(s.t==='multi'){L.push('<span class="k">(u,v) liée</span> : Vect = une droite (ou {0})');L.push('P est dessus : <span class="k">une infinité</span> d’écritures → pas une base')}
+  else{L.push('<span class="k">(u,v) liée</span> : Vect = une droite (ou {0})');L.push('P hors de Vect(u,v) → <span class="k">pas génératrice</span>')}
+  var q=!DONE.m3a?'u, v non alignés : coordonnées de P':!DONE.m3b?'Aligne u, v et P sur une droite':!DONE.m3c?'Aligne u, v mais sors P de leur droite':'Tous les défis ✓';
+  L.push('<span class="d">Défi '+(DONE.m3a&&DONE.m3b&&DONE.m3c?'✓':'☐')+' '+q+'</span>');return L}};
+
+/* 4 · supplémentaires */
+var m4={f:{x:3,y:1},g:{x:-1,y:2},p:{x:2,y:3},un:false};
+function m4s(){var f=m4.f,g=m4.g,p=m4.p,d=det(f,g);
+  if(!eq(d,0))return {lin:1,a:(p.x*g.y-p.y*g.x)/d,b:(f.x*p.y-f.y*p.x)/d};
+  return {lin:0}}
+MODS[3]={name:'Somme, union, supplémentaires',tree:'Arbre : q.6 → méthodes 9 et 10',
+ hs:function(){return {f:m4.f,g:m4.g,p:m4.p}},
+ set:function(k,p){m4[k].x=cl(sn(p.x),-4,4);m4[k].y=cl(sn(p.y),-4,4);var s=m4s();
+  if(!m4.un&&s.lin)goal('m4a');if(!s.lin&&(m4.f.x||m4.f.y)&&(m4.g.x||m4.g.y))goal('m4b');
+  if(m4.un&&s.lin&&!eq(s.a,0)&&!eq(s.b,0))goal('m4c')},
+ ctl:function(){return {act:m4.un?'Mode : F ∪ G':'Mode : F + G'}},
+ onAct:function(){m4.un=!m4.un;var s=m4s();if(m4.un&&s.lin&&!eq(s.a,0)&&!eq(s.b,0))goal('m4c')},
+ draw:function(){var f=m4.f,g=m4.g,p=m4.p,s=m4s();
+  if(!m4.un&&s.lin){for(var i=-9;i<=9;i++){line(0,Y(i*.5),W,Y(i*.5),'rgba(57,255,122,.10)',1)}}
+  if(f.x||f.y)longline(0,0,f.x,f.y,G,2);if(g.x||g.y)longline(0,0,g.x,g.y,GD,2,[7,4]);
+  if(s.lin){var pf={x:s.a*f.x,y:s.a*f.y},pg={x:s.b*g.x,y:s.b*g.y};
+   line(X(pf.x),Y(pf.y),X(p.x),Y(p.y),AM,1.2,[4,4]);line(X(pg.x),Y(pg.y),X(p.x),Y(p.y),AM,1.2,[4,4]);
+   arrow(0,0,pf.x,pf.y,G);arrow(0,0,pg.x,pg.y,GD);
+   if(m4.un){var inU=eq(s.a,0)||eq(s.b,0);cx.strokeStyle=inU?G:AM;cx.lineWidth=2;glow(1);cx.strokeRect(X(p.x)-7,Y(p.y)-7,14,14);glow(0);txt(inU?'∈ F ∪ G':'∉ F ∪ G',X(p.x)+11,Y(p.y)+17,inU?HI:AM)}}
+  handle(f.x,f.y,'F');handle(g.x,g.y,'G',GD);
+  cx.beginPath();cx.arc(X(p.x),Y(p.y),8,0,7);cx.strokeStyle=AM;cx.lineWidth=2;cx.stroke();txt('P',X(p.x)+12,Y(p.y)-9,AM)},
+ text:function(){var s=m4s(),L=[],f=m4.f,g=m4.g,p=m4.p;
+  L.push('F = Vect'+pt(f.x,f.y)+'   G = Vect'+pt(g.x,g.y));
+  if(s.lin){
+   if(!m4.un){L.push('F ∩ G = {0} et F + G = ℝ² → <b>F ⊕ G = ℝ²</b> ✓');L.push('P = '+fmt(s.a)+'·f + '+fmt(s.b)+'·g : décomposition unique')}
+   else{var inU=eq(s.a,0)||eq(s.b,0);L.push('u = '+fmt(s.a)+'·f ∈ F   v = '+fmt(s.b)+'·g ∈ G');L.push(inU?'u + v ∈ F ∪ G (cas particulier)':'<span class="k">u + v ∉ F ∪ G</span> → F ∪ G n’est pas un sev')}}
+  else{L.push('<span class="k">F = G (ou nul) : F ∩ G ≠ {0}</span>');L.push('F + G ≠ ℝ² → pas supplémentaires')}
+  var q=!DONE.m4a?'Deux droites distinctes : F ⊕ G = ℝ²':!DONE.m4b?'Aligne f et g : plus de supplémentaires':!DONE.m4c?'Mode ∪ : place P hors de F ∪ G':'Tous les défis ✓';
+  L.push('<span class="d">Défi '+(DONE.m4a&&DONE.m4b&&DONE.m4c?'✓':'☐')+' '+q+'</span>');return L}};
+
+/* 5 · plan de R3 */
+var PL=[{n:'x + y + z = 0',a:1,b:1,c:1,d:0,g:'m5a',c2:'Bouge les curseurs : le point reste dans F'},
+        {n:'5x + 8y − 4z = 0 (TD)',a:5,b:8,c:-4,d:0,g:'m5b',c2:'Bouge y, z : M = y·u₁ + z·u₂'},
+        {n:'x + y + z = 1',a:1,b:1,c:1,d:1,g:'m5c',c2:'0 est-il dans ce plan ?'}];
+var m5={k:1,y:1,z:1,yaw:.9,pit:.45,drag:null};
+function p3(x,y,z){var X1=x*Math.cos(m5.yaw)-y*Math.sin(m5.yaw),Yd=x*Math.sin(m5.yaw)+y*Math.cos(m5.yaw),
+  up=z*Math.cos(m5.pit)+Yd*Math.sin(m5.pit),sc=Math.min(W,H)/12.5;return [W/2+sc*X1,H/2-sc*up]}
+function m5x(y,z){var p=PL[m5.k];return (p.d-p.b*y-p.c*z)/p.a}
+function l3(a,b,col,w,dash){var A=p3(a[0],a[1],a[2]),B=p3(b[0],b[1],b[2]);line(A[0],A[1],B[0],B[1],col,w||1,dash)}
+function a3(a,b,col,dash){var A=p3(a[0],a[1],a[2]),B=p3(b[0],b[1],b[2]);line(A[0],A[1],B[0],B[1],col,1.6,dash);
+  var an=Math.atan2(B[1]-A[1],B[0]-A[0]);if(Math.hypot(B[0]-A[0],B[1]-A[1])<5)return;
+  cx.beginPath();cx.moveTo(B[0],B[1]);cx.lineTo(B[0]-9*Math.cos(an-.4),B[1]-9*Math.sin(an-.4));cx.moveTo(B[0],B[1]);cx.lineTo(B[0]-9*Math.cos(an+.4),B[1]-9*Math.sin(an+.4));cx.strokeStyle=col;cx.lineWidth=1.6;cx.stroke()}
+MODS[4]={name:'Un plan de ℝ³',tree:'Arbre : méthode 3 (F = Vect, base)',
+ hs:function(){return {}},rot:1,
+ ctl:function(){return {s1:{t:'y',min:-2,max:2,step:.5,v:m5.y},s2:{t:'z',min:-2,max:2,step:.5,v:m5.z},act:'Autre plan'}},
+ onS1:function(v){m5.y=v;goal(PL[m5.k].g)},onS2:function(v){m5.z=v;goal(PL[m5.k].g)},
+ onAct:function(){m5.k=(m5.k+1)%PL.length;$('s1').value=m5.y;$('s2').value=m5.z},
+ draw:function(){var p=PL[m5.k],i,x=m5x(m5.y,m5.z),R=2;
+  var pa=p.a,A='rgba(57,255,122,.38)';
+  for(i=-R;i<=R;i+=.5){l3([m5x(i,-R),i,-R],[m5x(i,R),i,R],A,1);l3([m5x(-R,i),-R,i],[m5x(R,i),R,i],A,1)}
+  l3([m5x(-R,-R),-R,-R],[m5x(R,-R),R,-R],G,1.4);l3([m5x(R,-R),R,-R],[m5x(R,R),R,R],G,1.4);l3([m5x(R,R),R,R],[m5x(-R,R),-R,R],G,1.4);l3([m5x(-R,R),-R,R],[m5x(-R,-R),-R,-R],G,1.4);
+  l3([-5,0,0],[5,0,0],GD,1);l3([0,-5,0],[0,5,0],GD,1);l3([0,0,-5],[0,0,5],GD,1);
+  var T=[['x',[5.4,0,0]],['y',[0,5.4,0]],['z',[0,0,5.4]]];T.forEach(function(t){var q=p3(t[1][0],t[1][1],t[1][2]);txt(t[0],q[0]-3,q[1]+4,GD,'center')});
+  var O=p3(0,0,0);cx.beginPath();cx.arc(O[0],O[1],3.5,0,7);cx.fillStyle=G;cx.fill();txt('0',O[0]+7,O[1]+14,HI);
+  if(!p.d){
+   var u1=[-p.b/p.a,1,0],u2=[-p.c/p.a,0,1];
+   a3([0,0,0],u1,G);a3([0,0,0],u2,G);
+   var py=[m5.y*u1[0],m5.y,0],pz=[m5.z*u2[0],0,m5.z],P=[x,m5.y,m5.z];
+   l3([0,0,0],py,AM,1.2,[3,4]);l3(py,P,AM,1.2,[4,4]);l3([0,0,0],pz,AM,1.2,[3,4]);l3(pz,P,AM,1.2,[4,4]);
+   var q1=p3(u1[0],u1[1],u1[2]),q2=p3(u2[0],u2[1],u2[2]);txt('u₁',q1[0]+6,q1[1]-6,HI);txt('u₂',q2[0]+6,q2[1]-6,HI)}
+  var Q=p3(x,m5.y,m5.z);cx.beginPath();cx.arc(Q[0],Q[1],7,0,7);cx.strokeStyle=AM;cx.lineWidth=2;glow(1);cx.stroke();glow(0);txt('M',Q[0]+10,Q[1]-8,AM)},
+ text:function(){var p=PL[m5.k],L=[],x=m5x(m5.y,m5.z);
+  L.push('F : '+p.n+(p.d?'':'  ↻'));
+  if(!p.d){var u1=[-p.b/p.a,1,0],u2=[-p.c/p.a,0,1];
+   L.push('(x,y,z) ∈ F ⇔ x = '+fmt(-p.b/p.a)+'·y '+(p.c/p.a>0?'− ':'+ ')+fmt(Math.abs(p.c/p.a))+'·z');
+   L.push('u₁ = '+pt3(u1[0],1,0)+'   u₂ = '+pt3(u2[0],0,1));
+   L.push('<span class="d">M = '+pt3(x,m5.y,m5.z)+' = '+fmt(m5.y)+'·u₁ + '+fmt(m5.z)+'·u₂</span>')}
+  else{L.push('<span class="k">0 ∉ F</span> : 0+0+0 ≠ 1 → pas un sev');
+   L.push('M = '+pt3(x,m5.y,m5.z)+' ∈ F ; F évite 0');
+   L.push('<span class="d">Défi '+ok(p.g)+' '+p.c2+'</span>')}
+  if(!p.d)L[3]='<span class="d">Défi '+ok(p.g)+' '+p.c2+' — M = '+pt3(x,m5.y,m5.z)+'</span>';
+  return L}};
+
+/* ---------- affichage ---------- */
+function draw(){cx.clearRect(0,0,W,H);cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+  if(!MODS[mod].rot)grid();MODS[mod].draw();
+  var m=MODS[mod];txt(m.tree,8,H-8,GD)}
+function head(){var m=MODS[mod],ids={0:['m1a','m1b','m1c','m1d'],1:['m2a','m2b','m2c'],2:['m3a','m3b','m3c'],3:['m4a','m4b','m4c'],4:['m5a','m5b','m5c']}[mod],n=0;
+  ids.forEach(function(i){if(DONE[i])n++});
+  $('tn').innerHTML=(mod+1)+'/5 · '+m.name+'<small>défis '+n+'/'+ids.length+(n===ids.length?' ✓':'')+'</small>'}
+function ui(){var m=MODS[mod],c=m.ctl(),t=m.text();
+  $('st').innerHTML=t.map(function(l){return '<div>'+l+'</div>'}).join('');
+  ['1','2'].forEach(function(i){var s=c['s'+i];$('l'+i).style.display=s?'flex':'none';if(s){$('t'+i).textContent=s.t+' = '+fmt(s.v);var r=$('s'+i);r.min=s.min;r.max=s.max;r.step=s.step;if(+r.value!==s.v)r.value=s.v}});
+  $('act').style.display=c.act?'block':'none';$('act').textContent=c.act||'';head();draw()}
+function go(k){mod=(k+5)%5;try{localStorage.setItem(NS+'mod',mod)}catch(e){}ui()}
+$('pv').onclick=function(){go(mod-1)};$('nx').onclick=function(){go(mod+1)};
+$('s1').oninput=function(){var m=MODS[mod];if(m.onS1)m.onS1(+this.value);ui()};
+$('s2').oninput=function(){var m=MODS[mod];if(m.onS2)m.onS2(+this.value);ui()};
+$('act').onclick=function(){var m=MODS[mod];if(m.onAct)m.onAct();ui()};
+
+/* ---------- doigt ---------- */
+var drag=null,rot=null;
+function pos(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+cv.addEventListener('pointerdown',function(e){var m=MODS[mod],p=pos(e),hs=m.hs(),best=null,bd=36,k;
+  for(k in hs){var d=Math.hypot(X(hs[k].x)-p.x,Y(hs[k].y)-p.y);if(d<bd){bd=d;best=k}}
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(best){drag=best;rot=null}else if(m.rot){rot={x:p.x,y:p.y};drag=null}
+  if(snd&&snd.state==='suspended')snd.resume()});
+cv.addEventListener('pointermove',function(e){var m=MODS[mod],p=pos(e);
+  if(drag){m.set(drag,{x:ux(p.x),y:uy(p.y)});ui()}
+  else if(rot){m5.yaw+=(p.x-rot.x)*.012;m5.pit=cl(m5.pit-(p.y-rot.y)*.008,-.2,1.3);rot={x:p.x,y:p.y};draw()}});
+function up(){drag=null;rot=null}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+window.addEventListener('resize',rs);
+
+/* ---------- écran figé ---------- */
+['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()})});
+document.addEventListener('touchmove',function(e){if(!(e.target&&e.target.closest&&e.target.closest('#hist,input')))e.preventDefault()},{passive:false});
+
+/* ---------- mise à jour automatique (copie de la page d'accueil, clés propres au projet) ---------- */
+var lastCheck=0;
+async function checkForUpdate(){
+  var now0=Date.now();if(now0-lastCheck<1500)return;lastCheck=now0;
+  try{
+    var res=await fetch((location.pathname||'index.html')+'?_cb='+now0,{cache:'no-store'});
+    if(!res.ok)return;
+    var tag=res.headers.get('etag')||res.headers.get('last-modified');if(!tag)return;
+    var stored=localStorage.getItem(NS+'pageVersion');
+    if(stored===null){localStorage.setItem(NS+'pageVersion',tag);return}
+    if(tag!==stored){
+      var now=Date.now(),lr=0;
+      try{lr=Number(sessionStorage.getItem(NS+'lastUpdateReload'))||0}catch(e){}
+      if(now-lr<10000)return;
+      try{localStorage.setItem(NS+'pageVersion',tag);sessionStorage.setItem(NS+'lastUpdateReload',String(now))}catch(e){}
+      location.replace(location.pathname+'?_r='+now);
+    }
+  }catch(e){}
+}
+checkForUpdate();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkForUpdate()});
+document.addEventListener('pointerdown',checkForUpdate,{passive:true});
+
+window.__ev={go:go,done:function(){return DONE},st:function(){return {mod:mod,m1:m1,m2:m2,m3:m3,m4:m4,m5:m5}},hs:function(){return MODS[mod].hs()},px:function(x,y){return [X(x),Y(y)]}};
+m1set(0);rs();ui();
+})();
+</script>
+</body>
+</html>
