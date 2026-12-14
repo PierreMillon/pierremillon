@@ -15,3 +15,7 @@ Jeu-outil pédagogique (images directes et réciproques) : une mécanique (envoy
 ## Conformité à la charte (../REGLES-JEUX.md)
 - Fait : un seul index.html, oscilloscope (vert phosphore, traits fins, 3D en fil de fer), hors réseau (aucune lib ni police externe), numéro de version + Historique, zoom/loupe désactivés, écran figé, mise à jour automatique (clés `i3_`), sons courts.
 - Écarts restants : pas de sauvegarde locale (rien à sauvegarder pour l'instant), pas de PWA ni de service worker, français seulement.
+
+## Fait en v3
+- Les nombres entrent dans la machine, sont transformes (x, calcul, resultat) puis ressortent.
+- Vue isometrique fixe, plus de rotation. Cubes agrandis.
