@@ -53,3 +53,6 @@ Jeu-outil pédagogique (images directes et réciproques) : une mécanique (envoy
 - Réponse = cubes de départ ET d'arrivée puis Valider (rejoue la bonne direction) ; cube ∅ dans A pour « image réciproque vide ».
 - Une seule ligne de calcul (au clic sur ▶/◀) : f(x) = v ⇔ … ⇔ x = …, qui défile si trop longue.
 - Changer de mode garde la même fonction. Cubes et scène agrandis ; clic = cube le plus proche ; Shtuka 4 s puis fumée.
+
+## v12
+- Cube ∅ intégré à chaque groupe (A et B), 5 nombres par ensemble ; ∅ envoyé dans le trou ; questions avec ∅ donné ; zone de consigne agrandie (3 lignes).
