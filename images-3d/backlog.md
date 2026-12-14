@@ -48,3 +48,8 @@ Jeu-outil pédagogique (images directes et réciproques) : une mécanique (envoy
 - Rien de présélectionné : on joue librement avec ▶ ◀, puis on sélectionne la réponse et on appuie sur « Valider » (singletons ou intervalles). 1re erreur : FAUX ; 2e : réponse animée + explication.
 - Palette : A vert, B bleu azur, plus de rouge ; graduations de l'axe x en vert.
 - Anti-débordement : textes du graphe ajustés (police réduite puis …), panneau de calcul limité à 4 lignes, scène 3D dimensionnée pour que « B » ne soit plus coupé.
+
+## v10-v11
+- Réponse = cubes de départ ET d'arrivée puis Valider (rejoue la bonne direction) ; cube ∅ dans A pour « image réciproque vide ».
+- Une seule ligne de calcul (au clic sur ▶/◀) : f(x) = v ⇔ … ⇔ x = …, qui défile si trop longue.
+- Changer de mode garde la même fonction. Cubes et scène agrandis ; clic = cube le plus proche ; Shtuka 4 s puis fumée.
