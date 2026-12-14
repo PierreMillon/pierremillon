@@ -63,3 +63,7 @@ Jeu-outil pédagogique (images directes et réciproques) : une mécanique (envoy
 
 ## v14
 - Le trajet du nombre se voit sur le graphe, synchronisé avec la 3D : montée de l'axe A à la courbe (éclair + bip au contact), puis horizontale vers l'axe B ; ◀ = chemin inverse, ∅ qui s'éteint sans antécédent.
+
+## v15
+- Trajet sur le graphe rendu plus lisible (boule 9 px, trait 3 px, éclair plus long, vol 1,7 s).
+- Conformité à la charte (../REGLES-JEUX.md) : inchangée ; Historique à jour (v15).
