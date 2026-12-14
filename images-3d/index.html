@@ -45,7 +45,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div id="hist" role="dialog" aria-label="Historique"><h2 style="margin:0 0 8px;font-size:16px">Historique</h2><ul id="hl" style="padding-left:18px;margin:0 0 10px"></ul><button id="hc">Fermer</button></div>
 <script>
 (function(){
-var VERSIONS=[{v:'v3',t:'Les nombres entrent dans la machine, y sont transformés (x, calcul, résultat) puis ressortent de l\u2019autre côté. Vue isométrique fixe (plus de rotation). Cubes plus grands, plus faciles à toucher.'},{v:'v2',t:'Résultat juste/faux visible après chaque réponse (passage automatique à la suite si juste), banque de questions générée et vérifiée par calcul, 4 fonctions (x², 2x+1, x²−2x, |x|), valeurs négatives dans F (ensemble vide possible), surlignage fluo des ensembles sur les axes du graphe, chaîne ▶◀ corrigée.'},{v:'v1',t:'Première version : f(x)=x² de E vers F, machine en 3D, images directes et réciproques à envoyer, graphe en haut, 4 défis.'}];
+var VERSIONS=[{v:'v4',t:'Le nombre rebondit sur la roue de la machine et change de valeur au contact. Formule f(x) sous le cube, f au-dessus. Étiquettes A (départs) et B (arrivées). Surlignage fluo continu entre éléments consécutifs.'},{v:'v3',t:'Les nombres entrent dans la machine, y sont transformés (x, calcul, résultat) puis ressortent de l\u2019autre côté. Vue isométrique fixe (plus de rotation). Cubes plus grands, plus faciles à toucher.'},{v:'v2',t:'Résultat juste/faux visible après chaque réponse (passage automatique à la suite si juste), banque de questions générée et vérifiée par calcul, 4 fonctions (x², 2x+1, x²−2x, |x|), valeurs négatives dans F (ensemble vide possible), surlignage fluo des ensembles sur les axes du graphe, chaîne ▶◀ corrigée.'},{v:'v1',t:'Première version : f(x)=x² de E vers F, machine en 3D, images directes et réciproques à envoyer, graphe en haut, 4 défis.'}];
 var NS='i3_';
 function $(i){return document.getElementById(i)}
 $('hl').innerHTML=VERSIONS.map(function(x){return '<li><b>'+x.v+'</b> — '+x.t+'</li>'}).join('');
@@ -133,11 +133,18 @@ function items(){
   L.push({d:proj(-5.9,0,0).d-3,draw:function(){box(-5.9,0,-0.3,3.8,5.8,0.3,'#1f9c4b','rgba(11,42,22,.6)')}});
   L.push({d:proj(5.9,0,0).d-3,draw:function(){box(5.9,0,-0.3,3.8,5.8,0.3,'#4dd8ff','rgba(8,36,46,.6)')}});
   L.push({d:proj(0,0,0).d,draw:machine});
+  L.push({d:2000,draw:setLabels});L.push({d:2001,draw:formula});
   E.forEach(function(x,i){var p=EP[i],sel=!!selA[i];L.push({d:proj(p[0],p[1],0).d,draw:function(){cube(p[0],p[1],sel,'#39ff7a',String(x).replace('-','−'),'e'+i)}})});
   F.forEach(function(v,j){var p=FP[j],sel=!!selB[j];L.push({d:proj(p[0],p[1],0).d,draw:function(){cube(p[0],p[1],sel,'#4dd8ff',num(v),'f'+j)}})});
-  L.push({d:0.6,draw:glass});
-  tokens.forEach(function(tk){if(tk.t<0||tk.t>1)return;var q=tstate(tk);L.push({d:q.ins?0.4:proj(q.x,q.y,0).d+0.5+(q.ins?0:0),draw:function(){drawTok(q,q.ins)}})});
+  tokens.forEach(function(tk){if(tk.t<0||tk.t>1)return;var q=tstate(tk);L.push({d:1000,draw:function(){drawTok(q,q.flash)}})});
   return L;
+}
+function setLabels(){
+  var x=S.x;x.font='bold 12px ui-monospace,monospace';x.textAlign='center';
+  var bl=proj(-4.0,2.9,-0.3),br=proj(7.8,2.9,-0.3);
+  var l=proj(-5.9,0,0),r=proj(5.9,0,0);
+  x.fillStyle='#39ff7a';x.fillText('A : ensemble des départs',Math.max(l.x,80),bl.y+18);
+  x.fillStyle='#4dd8ff';x.fillText('B : ensemble des arrivées',Math.min(r.x,S.w-80),proj(7.8,2.9,-0.3).y+18);
 }
 function cube(x,y,sel,col,label,id){
   var z=sel?0.35:0;
@@ -150,19 +157,17 @@ function machine(){
   var t=performance.now()/1000,x=S.x;
   var c=proj(0,0,2.4);x.strokeStyle='#ffc233';x.lineWidth=1.5;x.beginPath();
   for(var i=0;i<=24;i++){var a=i/24*Math.PI*2+t*(busy?3:0.6),r=0.85+(i%2?0.18:0),p=proj(Math.cos(a)*r,Math.sin(a)*r,2.4);i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y)}
-  x.closePath();x.stroke();x.fillStyle='#ffc233';x.font='bold 18px ui-monospace,monospace';x.textAlign='center';x.fillText('f',c.x,c.y-12);
+  x.closePath();x.stroke();x.fillStyle='#ffc233';x.font='bold 18px ui-monospace,monospace';x.textAlign='center';x.fillText('f',c.x,c.y-30);
 }
-function glass(){
-  var inside=tokens.some(function(tk){return tk.t>=0.3&&tk.t<=0.7});
-  box(0,0,0,2.4,2.4,2.4,inside?'#ffe08a':'#ffc233','rgba(70,50,0,'+(inside?.42:.18)+')',inside?2.5:1.5);
-  var q=proj(0,0,1.2);S.x.fillStyle='rgba(255,194,51,.55)';S.x.font='bold 13px ui-monospace,monospace';S.x.textAlign='center';
-  if(!inside)S.x.fillText(FNAME,q.x,q.y+4);
+function formula(){
+  var x=S.x,fr=proj(1.2,1.2,0);x.font='bold 15px ui-monospace,monospace';x.textAlign='center';
+  var t='f(x) = '+FNAME,w=x.measureText(t).width+10;
+  x.fillStyle='rgba(0,0,0,.88)';x.fillRect(S.w/2-w/2,fr.y+7,w,20);x.fillStyle='#ffc233';x.fillText(t,S.w/2,fr.y+22);
 }
 function tstate(tk){
-  var u=tk.t,sd=tk.from.x<0?-1:1,X=sd*1.5;
-  if(u<0.3){var v=u/0.3;return {x:tk.from.x+(X-tk.from.x)*v,y:tk.from.y*(1-v),z:0.6+0.6*v,lab:tk.label,ins:false}}
-  if(u<0.7){var w=(u-0.3)/0.4,lab=w<0.33?tk.label:(w<0.66?tk.mid:tk.res);return {x:sd*0.9*(1-2*w),y:0,z:0.75+0.5*(tk.pit%3),lab:lab,ins:true,w:w}}
-  var r=(u-0.7)/0.3;return {x:-X+(tk.to.x+X)*r,y:tk.to.y*r,z:1.2-0.6*r,lab:tk.res,ins:false}
+  var u=tk.t,top=2.75,z0=0.7;
+  if(u<0.5){var v=u/0.5;return {x:tk.from.x*(1-v),y:tk.from.y*(1-v),z:z0+(top-z0)*v+1.5*Math.sin(Math.PI*v),lab:tk.label,flash:false}}
+  var w=(u-0.5)/0.5;return {x:tk.to.x*w,y:tk.to.y*w,z:top+(z0-top)*w+1.5*Math.sin(Math.PI*w),lab:tk.res,flash:w<0.18}
 }
 function drawTok(q,ins){
   var pr=proj(q.x,q.y,q.z),x=S.x;x.font='bold 14px ui-monospace,monospace';
@@ -180,10 +185,17 @@ function drawGraph(){
   var ym=Math.min(Math.min.apply(null,F),Math.min.apply(null,cv))-0.8,yM=Math.max(Math.max.apply(null,F),Math.max.apply(null,cv))+0.8;
   function X(v){return L+(v-xm)/(xM-xm)*(w-L-R)}function Y(v){return h-B-(v-ym)/(yM-ym)*(h-T-B)}
   var ax=X(0),ay=Y(0);
-  /* surlignage fluo des ensembles, sur les axes */
-  x.lineCap='butt';x.lineWidth=11;x.strokeStyle='rgba(212,255,58,.9)';
-  ids(selA).forEach(function(i){x.beginPath();x.moveTo(X(E[i])-9,ay);x.lineTo(X(E[i])+9,ay);x.stroke()});
-  ids(selB).forEach(function(j){x.beginPath();x.moveTo(ax,Y(F[j])-8);x.lineTo(ax,Y(F[j])+8);x.stroke()});
+  /* surlignage fluo : gros points, et bande continue entre éléments consécutifs sélectionnés */
+  function fluo(sel,n,pos,horiz){
+    x.strokeStyle='rgba(212,255,58,.85)';x.fillStyle='rgba(212,255,58,.9)';x.lineCap='butt';x.lineWidth=12;
+    for(var i=0;i<n;i++){
+      if(!sel[i])continue;
+      if(sel[i+1]){x.beginPath();if(horiz){x.moveTo(pos(i),ay);x.lineTo(pos(i+1),ay)}else{x.moveTo(ax,pos(i));x.lineTo(ax,pos(i+1))}x.stroke()}
+    }
+    for(var k=0;k<n;k++){if(!sel[k])continue;x.beginPath();if(horiz)x.arc(pos(k),ay,7,0,7);else x.arc(ax,pos(k),7,0,7);x.fill()}
+  }
+  fluo(selA,E.length,function(i){return X(E[i])},true);
+  fluo(selB,F.length,function(j){return Y(F[j])},false);
   x.strokeStyle='#1f9c4b';x.lineWidth=1;x.beginPath();x.moveTo(L,ay);x.lineTo(w-R,ay);x.moveTo(ax,T-6);x.lineTo(ax,h-B+4);x.stroke();
   x.beginPath();cv.forEach(function(v,i){var u=xm+(xM-xm)*i/60;i?x.lineTo(X(u),Y(v)):x.moveTo(X(u),Y(v))});x.strokeStyle='#0f5a2c';x.stroke();
   x.font='11px ui-monospace,monospace';x.textAlign='center';
