@@ -54,7 +54,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div id="hist" role="dialog" aria-label="Historique"><h2 style="margin:0 0 8px;font-size:16px">Historique</h2><ul id="hl" style="padding-left:18px;margin:0 0 10px"></ul><button id="hc">Fermer</button></div>
 <script>
 (function(){
-var VERSIONS=[{v:'v12',t:'Cube \u2205 dans chaque groupe (A et B) pour signifier \u00AB rien \u00BB, vol de l\u2019\u2205 vers le trou ; 5 nombres par ensemble ; consigne en bas sur 3 lignes sans d\u00E9border.'},{v:'v11',t:'Une seule ligne de calcul, d\u00E9taill\u00E9e au clic sur \u25B6 / \u25C0. Changer de mode garde la m\u00EAme fonction et la m\u00EAme courbe. Valider en vert. Sc\u00E8ne 3D et cubes beaucoup plus grands (toute la largeur), clic sur le cube le plus proche du doigt, Shtuka plus long puis part en fum\u00E9e.'},{v:'v10',t:'Pour r\u00E9pondre : choisir les cubes de d\u00E9part ET d\u2019arriv\u00E9e (m\u00EAme cas, singletons ou intervalles), Valider joue ensuite la bonne direction ; un cube \u2205 dans A pour r\u00E9pondre \u00AB image r\u00E9ciproque vide \u00BB. Clic : le cube le plus proche du doigt est choisi (fini les cubes qui ne r\u00E9pondent pas).'},{v:'v9',t:'Plus rien de pr\u00E9s\u00E9lectionn\u00E9 : on joue librement avec \u25B6 \u25C0, puis on s\u00E9lectionne la r\u00E9ponse et on valide (bouton Valider, singletons ou intervalles). Couleurs : A vert, B bleu, plus de rouge. Textes ajust\u00E9s contre les d\u00E9bordements.'},{v:'v8',t:'Titre et bouton de version qui tiennent sur t\u00E9l\u00E9phone, sc\u00E8ne 3D remont\u00E9e (B n\u2019est plus coup\u00E9), \u00E9tiquettes de l\u2019axe B sans chevauchement.'},{v:'v7',t:'Questions : soit une image, soit une image réciproque (plus de double étape), l\u2019énoncé est déjà sélectionné et on touche la réponse. Calcul substitué en blanc sous la 3D. Axe des ordonnées et ensemble B en rouge, A sur l\u2019axe des abscisses, nombres plus petits dans les cubes, graphe centré. Bouton Mode singletons / intervalles : en intervalles, deux cubes (début, fin) forment un intervalle, report continu sur l\u2019autre axe, dans les deux sens. Les boutons et les cubes ne sont plus ignorés pendant un vol : le vol se termine tout de suite.'},{v:'v6',t:'Fonctions et valeurs tirées au hasard à chaque question (jamais deux fois la même). Plus de compteur, ni de boutons fonction/question. Question bloquée tant qu\u2019elle n\u2019est pas réussie ; après 2 erreurs de suite, la réponse est donnée et expliquée, puis on passe à la suite.'},{v:'v5',t:'Étiquettes courtes A et B (plus de débordement), axe des abscisses vert, axe des ordonnées bleu, formule décalée pour ne pas couvrir les cubes.'},{v:'v4',t:'Le nombre rebondit sur la roue de la machine et change de valeur au contact. Formule f(x) sous le cube, f au-dessus. Étiquettes A (départs) et B (arrivées). Surlignage fluo continu entre éléments consécutifs.'},{v:'v3',t:'Les nombres entrent dans la machine, y sont transformés (x, calcul, résultat) puis ressortent de l\u2019autre côté. Vue isométrique fixe (plus de rotation). Cubes plus grands, plus faciles à toucher.'},{v:'v2',t:'Résultat juste/faux visible après chaque réponse (passage automatique à la suite si juste), banque de questions générée et vérifiée par calcul, 4 fonctions (x², 2x+1, x²−2x, |x|), valeurs négatives dans F (ensemble vide possible), surlignage fluo des ensembles sur les axes du graphe, chaîne ▶◀ corrigée.'},{v:'v1',t:'Première version : f(x)=x² de E vers F, machine en 3D, images directes et réciproques à envoyer, graphe en haut, 4 défis.'}];
+var VERSIONS=[{v:'v13',t:'On ne s\u00E9lectionne plus que la r\u00E9ponse (le r\u00E9sultat dans B pour une image, dans A pour une image r\u00E9ciproque) puis Valider ; jouer avec \u25B6 \u25C0 reste libre pour v\u00E9rifier.'},{v:'v12',t:'Cube \u2205 dans chaque groupe (A et B) pour signifier \u00AB rien \u00BB, vol de l\u2019\u2205 vers le trou ; 5 nombres par ensemble ; consigne en bas sur 3 lignes sans d\u00E9border.'},{v:'v11',t:'Une seule ligne de calcul, d\u00E9taill\u00E9e au clic sur \u25B6 / \u25C0. Changer de mode garde la m\u00EAme fonction et la m\u00EAme courbe. Valider en vert. Sc\u00E8ne 3D et cubes beaucoup plus grands (toute la largeur), clic sur le cube le plus proche du doigt, Shtuka plus long puis part en fum\u00E9e.'},{v:'v10',t:'Pour r\u00E9pondre : choisir les cubes de d\u00E9part ET d\u2019arriv\u00E9e (m\u00EAme cas, singletons ou intervalles), Valider joue ensuite la bonne direction ; un cube \u2205 dans A pour r\u00E9pondre \u00AB image r\u00E9ciproque vide \u00BB. Clic : le cube le plus proche du doigt est choisi (fini les cubes qui ne r\u00E9pondent pas).'},{v:'v9',t:'Plus rien de pr\u00E9s\u00E9lectionn\u00E9 : on joue librement avec \u25B6 \u25C0, puis on s\u00E9lectionne la r\u00E9ponse et on valide (bouton Valider, singletons ou intervalles). Couleurs : A vert, B bleu, plus de rouge. Textes ajust\u00E9s contre les d\u00E9bordements.'},{v:'v8',t:'Titre et bouton de version qui tiennent sur t\u00E9l\u00E9phone, sc\u00E8ne 3D remont\u00E9e (B n\u2019est plus coup\u00E9), \u00E9tiquettes de l\u2019axe B sans chevauchement.'},{v:'v7',t:'Questions : soit une image, soit une image réciproque (plus de double étape), l\u2019énoncé est déjà sélectionné et on touche la réponse. Calcul substitué en blanc sous la 3D. Axe des ordonnées et ensemble B en rouge, A sur l\u2019axe des abscisses, nombres plus petits dans les cubes, graphe centré. Bouton Mode singletons / intervalles : en intervalles, deux cubes (début, fin) forment un intervalle, report continu sur l\u2019autre axe, dans les deux sens. Les boutons et les cubes ne sont plus ignorés pendant un vol : le vol se termine tout de suite.'},{v:'v6',t:'Fonctions et valeurs tirées au hasard à chaque question (jamais deux fois la même). Plus de compteur, ni de boutons fonction/question. Question bloquée tant qu\u2019elle n\u2019est pas réussie ; après 2 erreurs de suite, la réponse est donnée et expliquée, puis on passe à la suite.'},{v:'v5',t:'Étiquettes courtes A et B (plus de débordement), axe des abscisses vert, axe des ordonnées bleu, formule décalée pour ne pas couvrir les cubes.'},{v:'v4',t:'Le nombre rebondit sur la roue de la machine et change de valeur au contact. Formule f(x) sous le cube, f au-dessus. Étiquettes A (départs) et B (arrivées). Surlignage fluo continu entre éléments consécutifs.'},{v:'v3',t:'Les nombres entrent dans la machine, y sont transformés (x, calcul, résultat) puis ressortent de l\u2019autre côté. Vue isométrique fixe (plus de rotation). Cubes plus grands, plus faciles à toucher.'},{v:'v2',t:'Résultat juste/faux visible après chaque réponse (passage automatique à la suite si juste), banque de questions générée et vérifiée par calcul, 4 fonctions (x², 2x+1, x²−2x, |x|), valeurs négatives dans F (ensemble vide possible), surlignage fluo des ensembles sur les axes du graphe, chaîne ▶◀ corrigée.'},{v:'v1',t:'Première version : f(x)=x² de E vers F, machine en 3D, images directes et réciproques à envoyer, graphe en haut, 4 défis.'}];
 var NS='i3_';
 function $(i){return document.getElementById(i)}
 $('hl').innerHTML=VERSIONS.map(function(x){return '<li><b>'+x.v+'</b> — '+x.t+'</li>'}).join('');
@@ -141,15 +141,15 @@ function calcLines(A){return ids(A).map(function(i){return 'f('+num(E[i])+') = '
 function snapE(v){var b=null;E.forEach(function(e){if(Math.abs(e-v)<6e-3)b=e});return b}
 function mkSetQ(){
   var r0=RND();
-  if(r0<.07)return {t:'img',given:{},truth:{},text:'Image de A = \u2205 : choisis d\u00E9part et arriv\u00E9e, puis Valider.',ex:function(){return 'f(\u2205) = \u2205 : rien \u00E0 envoyer dans f.'}};
-  if(r0<.14)return {t:'pre',given:{},truth:{},text:'Image r\u00E9ciproque de B = \u2205 : choisis d\u00E9part et arriv\u00E9e, puis Valider.',ex:function(){return 'f\u207B\u00B9(\u2205) = \u2205 : rien \u00E0 renvoyer.'}};
+  if(r0<.07)return {t:'img',given:{},truth:{},text:'Image de A = \u2205 : s\u00E9lectionne le r\u00E9sultat dans B, puis Valider.',ex:function(){return 'f(\u2205) = \u2205 : rien \u00E0 envoyer dans f.'}};
+  if(r0<.14)return {t:'pre',given:{},truth:{},text:'Image r\u00E9ciproque de B = \u2205 : s\u00E9lectionne le r\u00E9sultat dans A, puis Valider.',ex:function(){return 'f\u207B\u00B9(\u2205) = \u2205 : rien \u00E0 renvoyer.'}};
   var t=pick(['img','img','pre','pre','empty']);
-  if(t==='img'){var A=subsetRand(E.length,3),T=imgOfA(A);return {t:'img',given:A,truth:T,text:'Image de A = '+setStr(A,E)+' : choisis d\u00E9part et arriv\u00E9e, puis Valider.',ex:function(){return calcLines(A)+' donc f(A) = '+setStr(T,F)+'.'}}}
+  if(t==='img'){var A=subsetRand(E.length,3),T=imgOfA(A);return {t:'img',given:A,truth:T,text:'Image de A = '+setStr(A,E)+' : s\u00E9lectionne le r\u00E9sultat dans B, puis Valider.',ex:function(){return calcLines(A)+' donc f(A) = '+setStr(T,F)+'.'}}}
   var B;
   if(t==='empty'){var nop=[];F.forEach(function(v,j){var o={};o[j]=1;if(size(preOfB(o))===0)nop.push(j)});if(!nop.length)return null;B={};B[pick(nop)]=1;if(RND()<.5)B[ri(0,F.length-1)]=1}
   else B=subsetRand(F.length,2);
   var P=preOfB(B);
-  return {t:'pre',given:B,truth:P,text:'Image r\u00E9ciproque de B = '+setStr(B,F)+' : choisis d\u00E9part et arriv\u00E9e, puis Valider.',ex:function(){return ids(B).map(function(j){var o={};o[j]=1;var pr=preOfB(o);return 'f(x) = '+num(F[j])+(size(pr)?' pour x \u2208 '+setStr(pr,E):' : aucun x')}).join(' ; ')+'. Donc f\u207B\u00B9(B) = '+setStr(P,E)+'.'}}
+  return {t:'pre',given:B,truth:P,text:'Image r\u00E9ciproque de B = '+setStr(B,F)+' : s\u00E9lectionne le r\u00E9sultat dans A, puis Valider.',ex:function(){return ids(B).map(function(j){var o={};o[j]=1;var pr=preOfB(o);return 'f(x) = '+num(F[j])+(size(pr)?' pour x \u2208 '+setStr(pr,E):' : aucun x')}).join(' ; ')+'. Donc f\u207B\u00B9(B) = '+setStr(P,E)+'.'}}
 }
 function mkIvQ(){
   if(RND()<.5){
@@ -157,13 +157,13 @@ function mkIvQ(){
     if(T.length!==1||!(T[0][1]-T[0][0]>1e-6))return null;
     var lo=T[0][0],hi=T[0][1];if(F.indexOf(Math.round(lo))<0||F.indexOf(Math.round(hi))<0||Math.abs(lo-Math.round(lo))>1e-3||Math.abs(hi-Math.round(hi))>1e-3)return null;
     T=[[Math.round(lo),Math.round(hi)]];
-    return {t:'img',iv:true,given:[[a,b]],truth:T,text:'Image de l\u2019intervalle '+ivStr([[a,b]])+' : choisis d\u00E9part et arriv\u00E9e, puis Valider.',ex:function(){return 'f('+ivStr([[a,b]])+') = '+ivStr(T)+'.'}}
+    return {t:'img',iv:true,given:[[a,b]],truth:T,text:'Image de l\u2019intervalle '+ivStr([[a,b]])+' : s\u00E9lectionne le r\u00E9sultat dans B (d\u00E9but, fin), puis Valider.',ex:function(){return 'f('+ivStr([[a,b]])+') = '+ivStr(T)+'.'}}
   }
   var i2=ri(0,F.length-2),j2=Math.min(F.length-1,i2+ri(1,3)),c=F[i2],d=F[j2],R=mergeIv(preIntervals(c,d));
   if(R.length>1)return null;
   var T2=[];
   if(R.length===1){var l=snapE(R[0][0]),h=snapE(R[0][1]);if(l===null||h===null||!(h>l))return null;T2=[[l,h]]}
-  return {t:'pre',iv:true,given:[[c,d]],truth:T2,text:'Image r\u00E9ciproque de '+ivStr([[c,d]])+' : choisis d\u00E9part et arriv\u00E9e (\u2205 possible), puis Valider.',ex:function(){return 'f\u207B\u00B9('+ivStr([[c,d]])+') = '+ivStr(T2)+'.'}}
+  return {t:'pre',iv:true,given:[[c,d]],truth:T2,text:'Image r\u00E9ciproque de '+ivStr([[c,d]])+' : s\u00E9lectionne le r\u00E9sultat dans A (d\u00E9but, fin ou \u2205), puis Valider.',ex:function(){return 'f\u207B\u00B9('+ivStr([[c,d]])+') = '+ivStr(T2)+'.'}}
 }
 function newQuestion(keep){
   var q=null,tries=0;
@@ -391,17 +391,20 @@ function validate(){
   finishFlight();
   var q=CUR;if(!q||locked)return;
   var ok;
-  if(!q.iv){var gA=q.t==='img'?q.given:q.truth,gB=q.t==='img'?q.truth:q.given;ok=eq(selA,gA)&&eq(selB,gB)&&emptyA===(size(gA)===0)&&emptyB===(size(gB)===0)}
-  else{var iA=q.t==='img'?q.given:q.truth,iB=q.t==='img'?q.truth:q.given;ok=eqIv(ivA,iA)&&eqIv(ivB,iB)&&emptyA===(iA.length===0)&&emptyB===(iB.length===0)}
-  if(ok){locked=true;logRes(true);if(q.t==='img')goF();else goR();beep(660,.12,'square',.06);setTimeout(function(){beep(880,.12,'square',.06)},110);setTimeout(function(){beep(1175,.25,'square',.06)},220);banner(true,'\u2713 JUSTE',q.ex());setTimeout(function(){if(CUR===q)newQuestion()},2600)}
-  else if(fails<1){fails++;logRes(false);beep(180,.3,'square',.05);banner(false,'\u2717 FAUX','Il faut le d\u00E9part ET l\u2019arriv\u00E9e. Joue avec \u25B6 \u25C0 pour voir o\u00F9 \u00E7a arrive, puis r\u00E9essaie.')}
+  if(!q.iv)ok=q.t==='img'?(eq(selB,q.truth)&&emptyB===(size(q.truth)===0)):(eq(selA,q.truth)&&emptyA===(size(q.truth)===0));
+  else ok=q.t==='img'?(eqIv(ivB,q.truth)&&emptyB===(q.truth.length===0)):(eqIv(ivA,q.truth)&&emptyA===(q.truth.length===0));
+  if(ok){locked=true;logRes(true);showTruth(q);beep(660,.12,'square',.06);setTimeout(function(){beep(880,.12,'square',.06)},110);setTimeout(function(){beep(1175,.25,'square',.06)},220);banner(true,'\u2713 JUSTE',q.ex());setTimeout(function(){if(CUR===q)newQuestion()},2600)}
+  else if(fails<1){fails++;logRes(false);beep(180,.3,'square',.05);banner(false,'\u2717 FAUX','Pas encore. Joue avec \u25B6 \u25C0 pour v\u00E9rifier, puis r\u00E9essaie.')}
   else{
     locked=true;fails++;logRes(false);beep(180,.35,'square',.06);
-    emptyA=false;emptyB=false;selA={};selB={};ivA=[];ivB=[];holeShow=false;
-    if(q.t==='img'){if(q.iv){ivA=q.given.map(function(v){return v.slice()});selA=cubesIn(ivA,E)}else selA=Object.assign({},q.given);if(!size(selA))emptyA=true;goF()}
-    else{if(q.iv){ivB=q.given.map(function(v){return v.slice()});selB=cubesIn(ivB,F)}else selB=Object.assign({},q.given);if(!size(selB))emptyB=true;goR()}
+    showTruth(q);
     banner(false,'R\u00C9PONSE',q.ex());setTimeout(function(){if(CUR===q)newQuestion()},7000);
   }
+}
+function showTruth(q){
+  emptyA=false;emptyB=false;selA={};selB={};ivA=[];ivB=[];holeShow=false;
+  if(q.t==='img'){if(q.iv){ivA=q.given.map(function(v){return v.slice()});selA=cubesIn(ivA,E)}else selA=Object.assign({},q.given);if(!size(selA))emptyA=true;goF()}
+  else{if(q.iv){ivB=q.given.map(function(v){return v.slice()});selB=cubesIn(ivB,F)}else selB=Object.assign({},q.given);if(!size(selB))emptyB=true;goR()}
 }
 function eqIv(a,b){return a.length===b.length&&a.every(function(v,i){return Math.abs(v[0]-b[i][0])<1e-6&&Math.abs(v[1]-b[i][1])<1e-6})}
 function banner(ok,big,small){var b=$('ban');b.className='on'+(ok?'':' ko');b.innerHTML='<b>'+big+'</b>'+small;clearTimeout(banner.t);banner.t=setTimeout(function(){b.className=''},ok?2200:(big==='R\u00C9PONSE'?6800:3000))}
