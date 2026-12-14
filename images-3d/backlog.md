@@ -19,3 +19,8 @@ Jeu-outil pédagogique (images directes et réciproques) : une mécanique (envoy
 ## Fait en v3
 - Les nombres entrent dans la machine, sont transformes (x, calcul, resultat) puis ressortent.
 - Vue isometrique fixe, plus de rotation. Cubes agrandis.
+
+## Fait en v4
+- Le nombre rebondit sur la roue et change de valeur au contact.
+- Formule sous le cube, f au-dessus, etiquettes A (departs) et B (arrivees).
+- Fluo continu entre elements consecutifs.
