@@ -45,7 +45,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div id="hist" role="dialog" aria-label="Historique"><h2 style="margin:0 0 8px;font-size:16px">Historique</h2><ul id="hl" style="padding-left:18px;margin:0 0 10px"></ul><button id="hc">Fermer</button></div>
 <script>
 (function(){
-var VERSIONS=[{v:'v4',t:'Le nombre rebondit sur la roue de la machine et change de valeur au contact. Formule f(x) sous le cube, f au-dessus. Étiquettes A (départs) et B (arrivées). Surlignage fluo continu entre éléments consécutifs.'},{v:'v3',t:'Les nombres entrent dans la machine, y sont transformés (x, calcul, résultat) puis ressortent de l\u2019autre côté. Vue isométrique fixe (plus de rotation). Cubes plus grands, plus faciles à toucher.'},{v:'v2',t:'Résultat juste/faux visible après chaque réponse (passage automatique à la suite si juste), banque de questions générée et vérifiée par calcul, 4 fonctions (x², 2x+1, x²−2x, |x|), valeurs négatives dans F (ensemble vide possible), surlignage fluo des ensembles sur les axes du graphe, chaîne ▶◀ corrigée.'},{v:'v1',t:'Première version : f(x)=x² de E vers F, machine en 3D, images directes et réciproques à envoyer, graphe en haut, 4 défis.'}];
+var VERSIONS=[{v:'v5',t:'Étiquettes courtes A et B (plus de débordement), axe des abscisses vert, axe des ordonnées bleu, formule décalée pour ne pas couvrir les cubes.'},{v:'v4',t:'Le nombre rebondit sur la roue de la machine et change de valeur au contact. Formule f(x) sous le cube, f au-dessus. Étiquettes A (départs) et B (arrivées). Surlignage fluo continu entre éléments consécutifs.'},{v:'v3',t:'Les nombres entrent dans la machine, y sont transformés (x, calcul, résultat) puis ressortent de l\u2019autre côté. Vue isométrique fixe (plus de rotation). Cubes plus grands, plus faciles à toucher.'},{v:'v2',t:'Résultat juste/faux visible après chaque réponse (passage automatique à la suite si juste), banque de questions générée et vérifiée par calcul, 4 fonctions (x², 2x+1, x²−2x, |x|), valeurs négatives dans F (ensemble vide possible), surlignage fluo des ensembles sur les axes du graphe, chaîne ▶◀ corrigée.'},{v:'v1',t:'Première version : f(x)=x² de E vers F, machine en 3D, images directes et réciproques à envoyer, graphe en haut, 4 défis.'}];
 var NS='i3_';
 function $(i){return document.getElementById(i)}
 $('hl').innerHTML=VERSIONS.map(function(x){return '<li><b>'+x.v+'</b> — '+x.t+'</li>'}).join('');
@@ -140,11 +140,10 @@ function items(){
   return L;
 }
 function setLabels(){
-  var x=S.x;x.font='bold 12px ui-monospace,monospace';x.textAlign='center';
-  var bl=proj(-4.0,2.9,-0.3),br=proj(7.8,2.9,-0.3);
-  var l=proj(-5.9,0,0),r=proj(5.9,0,0);
-  x.fillStyle='#39ff7a';x.fillText('A : ensemble des départs',Math.max(l.x,80),bl.y+18);
-  x.fillStyle='#4dd8ff';x.fillText('B : ensemble des arrivées',Math.min(r.x,S.w-80),proj(7.8,2.9,-0.3).y+18);
+  var x=S.x,l=proj(-5.9,2.9,-0.3),r=proj(5.9,2.9,-0.3);
+  x.font='bold 22px ui-monospace,monospace';x.textAlign='center';
+  x.fillStyle='#39ff7a';x.fillText('A',Math.max(22,l.x-6),l.y+30);
+  x.fillStyle='#4dd8ff';x.fillText('B',Math.min(S.w-22,r.x+6),r.y+30);
 }
 function cube(x,y,sel,col,label,id){
   var z=sel?0.35:0;
@@ -162,7 +161,7 @@ function machine(){
 function formula(){
   var x=S.x,fr=proj(1.2,1.2,0);x.font='bold 15px ui-monospace,monospace';x.textAlign='center';
   var t='f(x) = '+FNAME,w=x.measureText(t).width+10;
-  x.fillStyle='rgba(0,0,0,.88)';x.fillRect(S.w/2-w/2,fr.y+7,w,20);x.fillStyle='#ffc233';x.fillText(t,S.w/2,fr.y+22);
+  x.fillStyle='rgba(0,0,0,.88)';var cx=Math.min(S.w/2,S.w*0.52-w/2);x.fillRect(cx-w/2,fr.y+7,w,20);x.fillStyle='#ffc233';x.fillText(t,cx,fr.y+22);
 }
 function tstate(tk){
   var u=tk.t,top=2.75,z0=0.7;
@@ -196,7 +195,7 @@ function drawGraph(){
   }
   fluo(selA,E.length,function(i){return X(E[i])},true);
   fluo(selB,F.length,function(j){return Y(F[j])},false);
-  x.strokeStyle='#1f9c4b';x.lineWidth=1;x.beginPath();x.moveTo(L,ay);x.lineTo(w-R,ay);x.moveTo(ax,T-6);x.lineTo(ax,h-B+4);x.stroke();
+  x.lineWidth=2;x.strokeStyle='#39ff7a';x.beginPath();x.moveTo(L,ay);x.lineTo(w-R,ay);x.stroke();x.strokeStyle='#4dd8ff';x.beginPath();x.moveTo(ax,T-6);x.lineTo(ax,h-B+4);x.stroke();x.lineWidth=1;
   x.beginPath();cv.forEach(function(v,i){var u=xm+(xM-xm)*i/60;i?x.lineTo(X(u),Y(v)):x.moveTo(X(u),Y(v))});x.strokeStyle='#0f5a2c';x.stroke();
   x.font='11px ui-monospace,monospace';x.textAlign='center';
   E.forEach(function(v,i){var sel=selA[i];x.fillStyle=sel?'#d4ff3a':'#1f9c4b';x.fillText(num(v),X(v),h-4)});
