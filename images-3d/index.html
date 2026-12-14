@@ -16,7 +16,8 @@ body{position:fixed;inset:0;display:flex;flex-direction:column;background:#000;c
 button{font:inherit;color:var(--g);background:#000;border:1px solid var(--gd);min-height:42px;padding:0 10px;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:2px solid var(--g)}
 #top{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--gd)}
-#top h1{margin:0;font-size:14px;flex:1}
+#top h1{margin:0;font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#top button,#top a{flex:none;white-space:nowrap}
 #top a{color:var(--g);text-decoration:none;border:1px solid var(--gd);min-height:42px;display:flex;align-items:center;padding:0 10px}
 .cw{position:relative;min-height:0}
 #gw{flex:0 0 31%}
@@ -37,7 +38,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </style>
 </head>
 <body>
-<div id="top"><h1 style="font-size:14px;white-space:nowrap">&gt; image directe / réciproque</h1><button id="ver">v1</button><a href="../" aria-label="Retour">⌂</a></div>
+<div id="top"><h1>&gt; image directe / réciproque</h1><button id="ver">v1</button><a href="../" aria-label="Retour">⌂</a></div>
 <div class="cw" id="gw"><canvas id="g" aria-label="Graphe de f"></canvas></div>
 <div class="cw" id="sw"><div id="ban"></div><canvas id="s" aria-label="Machine f en 3D : glisse pour tourner, touche un cube pour le choisir"></canvas></div>
 <div id="fx"></div>
@@ -48,7 +49,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div id="hist" role="dialog" aria-label="Historique"><h2 style="margin:0 0 8px;font-size:16px">Historique</h2><ul id="hl" style="padding-left:18px;margin:0 0 10px"></ul><button id="hc">Fermer</button></div>
 <script>
 (function(){
-var VERSIONS=[{v:'v7',t:'Questions : soit une image, soit une image réciproque (plus de double étape), l\u2019énoncé est déjà sélectionné et on touche la réponse. Calcul substitué en blanc sous la 3D. Axe des ordonnées et ensemble B en rouge, A sur l\u2019axe des abscisses, nombres plus petits dans les cubes, graphe centré. Bouton Mode singletons / intervalles : en intervalles, deux cubes (début, fin) forment un intervalle, report continu sur l\u2019autre axe, dans les deux sens. Les boutons et les cubes ne sont plus ignorés pendant un vol : le vol se termine tout de suite.'},{v:'v6',t:'Fonctions et valeurs tirées au hasard à chaque question (jamais deux fois la même). Plus de compteur, ni de boutons fonction/question. Question bloquée tant qu\u2019elle n\u2019est pas réussie ; après 2 erreurs de suite, la réponse est donnée et expliquée, puis on passe à la suite.'},{v:'v5',t:'Étiquettes courtes A et B (plus de débordement), axe des abscisses vert, axe des ordonnées bleu, formule décalée pour ne pas couvrir les cubes.'},{v:'v4',t:'Le nombre rebondit sur la roue de la machine et change de valeur au contact. Formule f(x) sous le cube, f au-dessus. Étiquettes A (départs) et B (arrivées). Surlignage fluo continu entre éléments consécutifs.'},{v:'v3',t:'Les nombres entrent dans la machine, y sont transformés (x, calcul, résultat) puis ressortent de l\u2019autre côté. Vue isométrique fixe (plus de rotation). Cubes plus grands, plus faciles à toucher.'},{v:'v2',t:'Résultat juste/faux visible après chaque réponse (passage automatique à la suite si juste), banque de questions générée et vérifiée par calcul, 4 fonctions (x², 2x+1, x²−2x, |x|), valeurs négatives dans F (ensemble vide possible), surlignage fluo des ensembles sur les axes du graphe, chaîne ▶◀ corrigée.'},{v:'v1',t:'Première version : f(x)=x² de E vers F, machine en 3D, images directes et réciproques à envoyer, graphe en haut, 4 défis.'}];
+var VERSIONS=[{v:'v8',t:'Titre et bouton de version qui tiennent sur t\u00E9l\u00E9phone, sc\u00E8ne 3D remont\u00E9e (B n\u2019est plus coup\u00E9), \u00E9tiquettes de l\u2019axe B sans chevauchement.'},{v:'v7',t:'Questions : soit une image, soit une image réciproque (plus de double étape), l\u2019énoncé est déjà sélectionné et on touche la réponse. Calcul substitué en blanc sous la 3D. Axe des ordonnées et ensemble B en rouge, A sur l\u2019axe des abscisses, nombres plus petits dans les cubes, graphe centré. Bouton Mode singletons / intervalles : en intervalles, deux cubes (début, fin) forment un intervalle, report continu sur l\u2019autre axe, dans les deux sens. Les boutons et les cubes ne sont plus ignorés pendant un vol : le vol se termine tout de suite.'},{v:'v6',t:'Fonctions et valeurs tirées au hasard à chaque question (jamais deux fois la même). Plus de compteur, ni de boutons fonction/question. Question bloquée tant qu\u2019elle n\u2019est pas réussie ; après 2 erreurs de suite, la réponse est donnée et expliquée, puis on passe à la suite.'},{v:'v5',t:'Étiquettes courtes A et B (plus de débordement), axe des abscisses vert, axe des ordonnées bleu, formule décalée pour ne pas couvrir les cubes.'},{v:'v4',t:'Le nombre rebondit sur la roue de la machine et change de valeur au contact. Formule f(x) sous le cube, f au-dessus. Étiquettes A (départs) et B (arrivées). Surlignage fluo continu entre éléments consécutifs.'},{v:'v3',t:'Les nombres entrent dans la machine, y sont transformés (x, calcul, résultat) puis ressortent de l\u2019autre côté. Vue isométrique fixe (plus de rotation). Cubes plus grands, plus faciles à toucher.'},{v:'v2',t:'Résultat juste/faux visible après chaque réponse (passage automatique à la suite si juste), banque de questions générée et vérifiée par calcul, 4 fonctions (x², 2x+1, x²−2x, |x|), valeurs négatives dans F (ensemble vide possible), surlignage fluo des ensembles sur les axes du graphe, chaîne ▶◀ corrigée.'},{v:'v1',t:'Première version : f(x)=x² de E vers F, machine en 3D, images directes et réciproques à envoyer, graphe en haut, 4 défis.'}];
 var NS='i3_';
 function $(i){return document.getElementById(i)}
 $('hl').innerHTML=VERSIONS.map(function(x){return '<li><b>'+x.v+'</b> — '+x.t+'</li>'}).join('');
@@ -154,7 +155,7 @@ function resize(){G=fit($('g'));S=fit($('s'))}
 window.addEventListener('resize',resize);
 /* ---- projection ---- */
 function proj(x,y,z){
-  var c=Math.cos(yaw),s=Math.sin(yaw),xr=x*c-y*s,yr=x*s+y*c,k=Math.min(S.w/21,S.h/12);
+  var c=Math.cos(yaw),s=Math.sin(yaw),xr=x*c-y*s,yr=x*s+y*c,k=Math.min(S.w/21,S.h/13.5);
   return {x:S.w/2+(xr-yr)*k*0.866,y:S.h*0.54+(xr+yr)*k*0.5-z*k,d:xr+yr};
 }
 function faceVisible(nx,ny){var c=Math.cos(yaw),s=Math.sin(yaw);return (nx*c-ny*s)+(nx*s+ny*c)>0}
@@ -267,7 +268,7 @@ function drawGraph(){
   x.font='11px ui-monospace,monospace';x.textAlign='center';
   E.forEach(function(v,i){var sel=selA[i];x.fillStyle=sel?'#d4ff3a':'#1f9c4b';x.fillText(num(v),X(v),h-4)});
   x.textAlign='right';
-  F.forEach(function(v,j){var sel=selB[j];x.fillStyle=sel?'#d4ff3a':'#ff5a5a';x.fillText(num(v),L-3,Y(v)+4);x.strokeStyle=sel?'#d4ff3a':'rgba(255,90,90,.22)';x.lineWidth=1;x.setLineDash([2,3]);x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-R,Y(v));x.stroke();x.setLineDash([])});
+  var lastLy=1e9;F.map(function(v,j){return j}).sort(function(a,b){return F[a]-F[b]}).forEach(function(j){var v=F[j],sel=selB[j];x.fillStyle=sel?'#d4ff3a':'#ff5a5a';if(Math.abs(Y(v)-lastLy)>12||sel){x.fillText(num(v),L-3,Y(v)+4);lastLy=Y(v)}x.strokeStyle=sel?'#d4ff3a':'rgba(255,90,90,.22)';x.lineWidth=1;x.setLineDash([2,3]);x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-R,Y(v));x.stroke();x.setLineDash([])});
   E.forEach(function(v,i){var px=X(v),py=Y(f(v)),sa=!!selA[i],sb=!!selB[F.indexOf(f(v))];
     if((sa||sb)&&(mode==='I'||revealed)){x.strokeStyle='#d4ff3a';x.lineWidth=1;x.setLineDash([3,3]);x.beginPath();x.moveTo(px,ay);x.lineTo(px,py);x.lineTo(sa?L:ax,py);x.stroke();x.setLineDash([])}
     x.fillStyle=(sa||sb)?'#d4ff3a':'#39ff7a';x.fillRect(px-3,py-3,6,6)});
