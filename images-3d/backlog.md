@@ -60,3 +60,6 @@ Jeu-outil pédagogique (images directes et réciproques) : une mécanique (envoy
 ## v13
 - On ne sélectionne plus que la réponse (résultat dans B pour une image, dans A pour une image réciproque) puis Valider ; ▶ ◀ restent libres pour vérifier.
 - Cible de test : iPhone 16e (390×844 pt, ≈390×763 visibles).
+
+## v14
+- Le trajet du nombre se voit sur le graphe, synchronisé avec la 3D : montée de l'axe A à la courbe (éclair + bip au contact), puis horizontale vers l'axe B ; ◀ = chemin inverse, ∅ qui s'éteint sans antécédent.
