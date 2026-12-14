@@ -67,3 +67,7 @@ Jeu-outil pédagogique (images directes et réciproques) : une mécanique (envoy
 ## v15
 - Trajet sur le graphe rendu plus lisible (boule 9 px, trait 3 px, éclair plus long, vol 1,7 s).
 - Conformité à la charte (../REGLES-JEUX.md) : inchangée ; Historique à jour (v15).
+
+## v16
+- Ouverture depuis un lien dans Safari (barres du haut/bas, ~630 px utiles) : mise en page compacte automatique (innerHeight<700), bouton ⤢ pour agrandir la 3D (graphe réduit), balises apple-mobile-web-app-capable pour le plein écran depuis l'écran d'accueil.
+- Conformité à la charte (../REGLES-JEUX.md) : Historique à jour (v16) ; écart connu inchangé (résultats seulement en localStorage).
