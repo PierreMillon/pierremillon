@@ -40,6 +40,7 @@ button[aria-selected=true],button.on{background:var(--gb);border-color:var(--g);
 </head>
 <body>
 <div id="top"><h1>&gt; explications_vidéo</h1><button id="ver" aria-label="Historique des versions">v1</button><a href="../" aria-label="Retour à l’accueil">⌂</a></div>
+<div class="bar" id="cats" role="tablist" aria-label="Catégories"></div>
 <div class="bar" id="topics" role="tablist"></div>
 <div class="bar" id="modes"><button id="mV">▶ Vidéo</button><button id="mL">◇ Curseur</button></div>
 <div id="stage"></div>
@@ -47,31 +48,38 @@ button[aria-selected=true],button.on{background:var(--gb);border-color:var(--g);
 <div id="hist" role="dialog" aria-label="Historique"><h2>Historique</h2><ul id="histList" style="padding-left:18px;margin:0"></ul><button id="histClose">Fermer</button></div>
 <script>
 (function(){
-var VERSIONS=[{v:'v2',t:'Nouveau sujet : transmission supraluminique (hypothèse, vidéo seule).'},{v:'v1',t:'Première version : 3 sujets (changement de variable, intégration par parties, espaces vectoriels), chacun avec sa vidéo et un mode curseur.'}];
+var VERSIONS=[{v:'v4',t:'Rangement par catégories (Maths, Physique). Nouvelle vidéo Oracle poétique (99 s) : une étape par découverte scientifique, phrase longue lue avec un lexique commun, conclusion poétique.'},{v:'v3',t:'Supraluminique : vidéo longue (10 paires, zoom, lecture du même message, 40 pays) ajoutée avant la courte.'},{v:'v2',t:'Nouveau sujet : transmission supraluminique (hypothèse, vidéo seule).'},{v:'v1',t:'Première version : 3 sujets (changement de variable, intégration par parties, espaces vectoriels), chacun avec sa vidéo et un mode curseur.'}];
 var NS='ev_';
 var DPR=Math.min(window.devicePixelRatio||1,2),W=360,H=230;
 function $(i){return document.getElementById(i)}
 function fr(v,d){return v.toFixed(d).replace('.',',')}
+var CATS=['Maths','Physique'];
 var TOPICS=[
- {id:'cv',name:'Changement de variable',videos:[['Portrait','videos/changement-de-variable.mp4'],['Long','videos/changement-de-variable-long.mp4']]},
- {id:'ipp',name:'IPP',videos:[['Portrait','videos/ipp.mp4']]},
- {id:'ev',name:'Espaces vectoriels',videos:[['Portrait','videos/espaces-vectoriels.mp4']]},
- {id:'sup',name:'Supraluminique ?',videos:[['Portrait','videos/transmission-supraluminique.mp4']]}
+ {cat:0,id:'cv',name:'Changement de variable',videos:[['Portrait','videos/changement-de-variable.mp4'],['Long','videos/changement-de-variable-long.mp4']]},
+ {cat:0,id:'ipp',name:'IPP',videos:[['Portrait','videos/ipp.mp4']]},
+ {cat:0,id:'ev',name:'Espaces vectoriels',videos:[['Portrait','videos/espaces-vectoriels.mp4']]},
+ {cat:1,id:'sup',name:'Supraluminique ?',videos:[['Oracle poétique','videos/oracle-poetique.mp4'],['Oracle 40 pays','videos/oracle-40-pays.mp4'],['Court','videos/transmission-supraluminique.mp4']]}
 ];
+var curCat=0;
 var cur=0,mode='V',vidIdx=0,timer=null;
 /* ---- historique ---- */
 $('histList').innerHTML=VERSIONS.map(function(x){return '<li><b>'+x.v+'</b> — '+x.t+'</li>'}).join('');
 $('ver').textContent='Version '+VERSIONS[0].v;
 $('ver').onclick=function(){$('hist').className='on'};
 $('histClose').onclick=function(){$('hist').className=''};
-/* ---- onglets ---- */
-TOPICS.forEach(function(t,i){var b=document.createElement('button');b.textContent=t.name;b.setAttribute('role','tab');b.onclick=function(){cur=i;vidIdx=0;render()};$('topics').appendChild(b)});
+/* ---- catégories et onglets ---- */
+function buildTabs(){
+  var tp=$('topics');tp.innerHTML='';
+  TOPICS.forEach(function(t,i){if(t.cat!==curCat)return;var b=document.createElement('button');b.textContent=t.name;b.setAttribute('role','tab');b.dataset.i=i;b.onclick=function(){cur=i;vidIdx=0;render()};tp.appendChild(b)});
+}
+CATS.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.setAttribute('role','tab');b.onclick=function(){curCat=i;cur=TOPICS.findIndex(function(t){return t.cat===i});vidIdx=0;buildTabs();render()};$('cats').appendChild(b)});
+buildTabs();
 $('mV').onclick=function(){mode='V';render()};
 $('mL').onclick=function(){mode='L';render()};
 function stopTimer(){if(timer){clearInterval(timer);timer=null}}
 function render(){
   stopTimer();
-  Array.prototype.forEach.call($('topics').children,function(b,i){b.setAttribute('aria-selected',i===cur)});
+  Array.prototype.forEach.call($('cats').children,function(b,i){b.setAttribute('aria-selected',i===curCat)});Array.prototype.forEach.call($('topics').children,function(b){b.setAttribute('aria-selected',+b.dataset.i===cur)});
   $('mV').className=mode==='V'?'on':'';$('mL').className=mode==='L'?'on':'';
   var st=$('stage'),ct=$('ctl');st.innerHTML='';ct.innerHTML='';
   var T=TOPICS[cur];
