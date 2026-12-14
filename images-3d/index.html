@@ -41,30 +41,49 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div class="cw" id="sw"><div id="ban"></div><canvas id="s" aria-label="Machine f en 3D : glisse pour tourner, touche un cube pour le choisir"></canvas></div>
 <div id="st"></div>
 <div class="rw"><button id="bF">▶ f(A)</button><button id="bR">◀ f⁻¹(B)</button><button id="bC">Effacer</button></div>
-<div class="rw"><button id="bFn" style="flex:2">f : x²</button><button id="bQ" style="flex:2">Question +</button></div>
+
 <div id="hist" role="dialog" aria-label="Historique"><h2 style="margin:0 0 8px;font-size:16px">Historique</h2><ul id="hl" style="padding-left:18px;margin:0 0 10px"></ul><button id="hc">Fermer</button></div>
 <script>
 (function(){
-var VERSIONS=[{v:'v5',t:'Étiquettes courtes A et B (plus de débordement), axe des abscisses vert, axe des ordonnées bleu, formule décalée pour ne pas couvrir les cubes.'},{v:'v4',t:'Le nombre rebondit sur la roue de la machine et change de valeur au contact. Formule f(x) sous le cube, f au-dessus. Étiquettes A (départs) et B (arrivées). Surlignage fluo continu entre éléments consécutifs.'},{v:'v3',t:'Les nombres entrent dans la machine, y sont transformés (x, calcul, résultat) puis ressortent de l\u2019autre côté. Vue isométrique fixe (plus de rotation). Cubes plus grands, plus faciles à toucher.'},{v:'v2',t:'Résultat juste/faux visible après chaque réponse (passage automatique à la suite si juste), banque de questions générée et vérifiée par calcul, 4 fonctions (x², 2x+1, x²−2x, |x|), valeurs négatives dans F (ensemble vide possible), surlignage fluo des ensembles sur les axes du graphe, chaîne ▶◀ corrigée.'},{v:'v1',t:'Première version : f(x)=x² de E vers F, machine en 3D, images directes et réciproques à envoyer, graphe en haut, 4 défis.'}];
+var VERSIONS=[{v:'v6',t:'Fonctions et valeurs tirées au hasard à chaque question (jamais deux fois la même). Plus de compteur, ni de boutons fonction/question. Question bloquée tant qu\u2019elle n\u2019est pas réussie ; après 2 erreurs de suite, la réponse est donnée et expliquée, puis on passe à la suite.'},{v:'v5',t:'Étiquettes courtes A et B (plus de débordement), axe des abscisses vert, axe des ordonnées bleu, formule décalée pour ne pas couvrir les cubes.'},{v:'v4',t:'Le nombre rebondit sur la roue de la machine et change de valeur au contact. Formule f(x) sous le cube, f au-dessus. Étiquettes A (départs) et B (arrivées). Surlignage fluo continu entre éléments consécutifs.'},{v:'v3',t:'Les nombres entrent dans la machine, y sont transformés (x, calcul, résultat) puis ressortent de l\u2019autre côté. Vue isométrique fixe (plus de rotation). Cubes plus grands, plus faciles à toucher.'},{v:'v2',t:'Résultat juste/faux visible après chaque réponse (passage automatique à la suite si juste), banque de questions générée et vérifiée par calcul, 4 fonctions (x², 2x+1, x²−2x, |x|), valeurs négatives dans F (ensemble vide possible), surlignage fluo des ensembles sur les axes du graphe, chaîne ▶◀ corrigée.'},{v:'v1',t:'Première version : f(x)=x² de E vers F, machine en 3D, images directes et réciproques à envoyer, graphe en haut, 4 défis.'}];
 var NS='i3_';
 function $(i){return document.getElementById(i)}
 $('hl').innerHTML=VERSIONS.map(function(x){return '<li><b>'+x.v+'</b> — '+x.t+'</li>'}).join('');
 $('ver').textContent='Version '+VERSIONS[0].v;
 $('ver').onclick=function(){$('hist').className='on'};$('hc').onclick=function(){$('hist').className=''};
 /* ---- données : plusieurs fonctions E → F ---- */
-var FUNCS=[
- {n:'x²',ex:function(x){return pp(x)+'²'},f:function(x){return x*x},E:[-2,-1,0,1,2,3],F:[-1,0,1,2,4,9]},
- {n:'2x+1',ex:function(x){return '2·'+pp(x)+'+1'},f:function(x){return 2*x+1},E:[-2,-1,0,1,2],F:[-3,-1,1,3,5,6]},
- {n:'x²−2x',ex:function(x){return pp(x)+'²−2·'+pp(x)},f:function(x){return x*x-2*x},E:[-1,0,1,2,3],F:[-1,0,3,4,5,8]},
- {n:'|x|',ex:function(x){return '|'+num(x)+'|'},f:function(x){return Math.abs(x)},E:[-3,-2,-1,0,1,2],F:[-1,0,1,2,3,4]}
-];
-FUNCS.forEach(function(g){g.E.forEach(function(x){if(g.F.indexOf(g.f(x))<0)throw new Error('f(E) pas dans F : '+g.n)})});
+/* ---- fonctions tirées au hasard (paramètres aléatoires) ---- */
+var RND=Math.random;
+function ri(a,b){return a+Math.floor(RND()*(b-a+1))}
+function pick(arr){return arr[Math.floor(RND()*arr.length)]}
+function sg(v){return v>0?'+'+v:(v<0?'\u2212'+(-v):'')}
+function nm(t){return String(t).replace(/-/g,'\u2212')}
+function mkFn(){var g=mkFn0(),e=g.ex;g.n=nm(g.n);g.ex=function(x){return nm(e(x))};return g}
+function mkFn0(){
+  var k=ri(0,4),a,b;
+  if(k===0){a=pick([-3,-2,-1,2,3]);b=ri(-3,3);return {n:(a===1?'':a===-1?'\u2212':a)+'x'+sg(b),f:function(x){return a*x+b},ex:function(x){return (a===-1?'\u2212':a+'\u00B7')+pp(x)+sg(b)}}}
+  if(k===1){b=ri(-3,2);return {n:'x\u00B2'+sg(b),f:function(x){return x*x+b},ex:function(x){return pp(x)+'\u00B2'+sg(b)}}}
+  if(k===2){a=pick([-3,-2,-1,1,2,3]);return {n:'x\u00B2'+sg(a)+'x',f:function(x){return x*x+a*x},ex:function(x){return pp(x)+'\u00B2'+sg(a)+'\u00B7'+pp(x)}}}
+  if(k===3){var h=ri(-1,1);b=ri(-1,1);var inner=h===0?'x':'x'+sg(-h);return {n:'|'+inner+'|'+sg(b),f:function(x){return Math.abs(x-h)+b},ex:function(x){return '|'+num(x)+sg(-h)+'|'+sg(b)}}}
+  a=pick([-2,-1,2,3]);return {n:(a===-1?'\u2212':a)+'x\u00B2',f:function(x){return a*x*x},ex:function(x){return a+'\u00B7'+pp(x)+'\u00B2'}}
+}
+function mkSets(g){
+  var n=ri(5,6),s0=-ri(0,n-1),Ev=[];
+  for(var i=0;i<n;i++)Ev.push(s0+i);
+  var im=function(){var r=[];Ev.forEach(function(x){var v=g.f(x);if(r.indexOf(v)<0)r.push(v)});return r};
+  var images=im();
+  if(images.length>=6){Ev=Ev.slice(0,5);images=im()}
+  var Fv=images.slice(),lo=Math.min.apply(null,images)-2,hi=Math.max.apply(null,images)+2,guard=0;
+  while(Fv.length<6&&guard++<200){var v=ri(lo,hi);if(Fv.indexOf(v)<0)Fv.push(v)}
+  Fv.sort(function(a,b){return a-b});
+  return {E:Ev,F:Fv};
+}
 var EP=[[-6.8,-1.8],[-5,-1.8],[-6.8,0],[-5,0],[-6.8,1.8],[-5,1.8]];
 var FP=[[5,-1.8],[6.8,-1.8],[5,0],[6.8,0],[5,1.8],[6.8,1.8]];
 var fi=0,E,F,f,FNAME,EX;
 function pp(x){return x<0?'('+String(x).replace('-','\u2212')+')':String(x)}
 var selA={},selB={};
-var yaw=0,tokens=[],busy=false,chain=null,qi=0,Q=[],okN=0,koN=0,msg='';
+var yaw=0,tokens=[],busy=false,chain=null,CUR=null,fails=0,lastT='',msg='';
 function ids(o){return Object.keys(o).map(Number).sort(function(a,b){return a-b})}
 function imgOfA(A){var r={};ids(A).forEach(function(i){r[F.indexOf(f(E[i]))]=1});return r}
 function preOfB(B){var r={};ids(B).forEach(function(j){E.forEach(function(x,i){if(f(x)===F[j])r[i]=1})});return r}
@@ -75,31 +94,30 @@ function setStr(o,arr){var a=ids(o).map(function(i){return num(arr[i])});return 
 function eq(a,b){var x=ids(a),y=ids(b);return x.length===y.length&&x.every(function(v,i){return v===y[i]})}
 function sub(a,b){return ids(a).every(function(i){return b[i]})}
 function size(o){return ids(o).length}
-/* ---- banque de questions (calculées, donc justes) ---- */
-function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function subsets(n){var r=[];for(var m=1;m<(1<<n);m++){var o={};for(var i=0;i<n;i++)if(m>>i&1)o[i]=1;r.push(o)}return r}
-function buildQ(){
-  var R=rng(7+fi*13),qs=[];
-  function pick(arr){return arr[Math.floor(R()*arr.length)]}
-  var SA=subsets(E.length).filter(function(o){return size(o)<=3}),SB=subsets(F.length).filter(function(o){return size(o)<=2});
-  for(var k=0;k<2;k++){var A=pick(SA),T=imgOfA(A);qs.push({t:'img',target:T,text:'Trouve A tel que f(A) = '+setStr(T,F)+'.'})}
-  var multi=SB.filter(function(B){return size(preOfB(B))>=2});
-  var okB=multi.length?multi:SB.filter(function(B){return size(preOfB(B))>=1});
-  for(var k2=0;k2<2;k2++){var B=pick(okB),P=preOfB(B);qs.push({t:'pre',target:P,text:'Trouve B tel que f\u207B\u00B9(B) = '+setStr(P,E)+'.'})}
-  var noPre=F.some(function(v,j){return size(preOfB(function(){var o={};o[j]=1;return o}()))===0});
-  if(noPre)qs.push({t:'pre',target:{},text:'Trouve B non vide tel que f\u207B\u00B9(B) = \u2205.'});
-  var twoPre=F.some(function(v,j){var o={};o[j]=1;return size(preOfB(o))>=2});
-  if(twoPre)qs.push({t:'big',text:'\u25B6 puis \u25C0 : trouve A non vide avec f\u207B\u00B9(f(A)) plus grand que A.'});
-  if(noPre)qs.push({t:'small',text:'\u25C0 puis \u25B6 : trouve B non vide avec f(f\u207B\u00B9(B)) plus petit que B.'});
-  qs.push({t:'eqA',text:'\u25B6 puis \u25C0 : trouve A non vide avec f\u207B\u00B9(f(A)) = A.'});
-  qs.push({t:'eqB',text:'\u25C0 puis \u25B6 : trouve B non vide avec f(f\u207B\u00B9(B)) = B.'});
-  for(var i=qs.length-1;i>0;i--){var j=Math.floor(R()*(i+1)),t=qs[i];qs[i]=qs[j];qs[j]=t}
-  return qs;
+/* ---- une question au hasard, à chaque fois nouvelle ---- */
+function subsetRand(n,maxSize){var o={},k=ri(1,Math.min(maxSize,n)),guard=0;while(size(o)<k&&guard++<50)o[ri(0,n-1)]=1;return o}
+function hasEmptyFiber(){return F.some(function(v,j){var o={};o[j]=1;return size(preOfB(o))===0})}
+function hasBigFiber(){return F.some(function(v,j){var o={};o[j]=1;return size(preOfB(o))>=2})}
+function newQuestion(){
+  var g,st,q=null,tries=0;
+  while(!q&&tries++<100){
+    g=mkFn();st=mkSets(g);E=st.E;F=st.F;f=g.f;FNAME=g.n;EX=g.ex;
+    var types=['img','pre','eqA','eqB'];
+    if(hasEmptyFiber()){types.push('empty');types.push('small')}
+    if(hasBigFiber())types.push('big');
+    types=types.filter(function(t){return t!==lastT});
+    var t=pick(types);
+    if(t==='img'){var A=subsetRand(E.length,3),T=imgOfA(A);q={t:'img',target:T,text:'Trouve A tel que f(A) = '+setStr(T,F)+'.',sol:function(){var a={};E.forEach(function(x,i){if(T[F.indexOf(f(x))])a[i]=1});return {A:a,B:T,ex:'Il faut prendre tous les x dont l\u2019image est dans '+setStr(T,F)+' : A = '+setStr(a,E)+'.'}}}}
+    else if(t==='pre'){var B=subsetRand(F.length,2),P=preOfB(B);if(size(P)<1)continue;q={t:'pre',target:P,text:'Trouve B tel que f\u207B\u00B9(B) = '+setStr(P,E)+'.',sol:function(){var b={};ids(P).forEach(function(i){b[F.indexOf(f(E[i]))]=1});return {A:P,B:b,ex:'B = '+setStr(b,F)+' : on prend les images des \u00E9l\u00E9ments de '+setStr(P,E)+'.'}}}}
+    else if(t==='empty'){q={t:'pre',target:{},text:'Trouve B non vide tel que f\u207B\u00B9(B) = \u2205.',sol:function(){var b={};for(var j=0;j<F.length;j++){var o={};o[j]=1;if(size(preOfB(o))===0){b[j]=1;break}}return {A:{},B:b,ex:'B = '+setStr(b,F)+' : aucun x de E n\u2019a cette image, donc f\u207B\u00B9(B) = \u2205.'}}}}
+    else if(t==='big'){q={t:'big',text:'\u25B6 puis \u25C0 : trouve A non vide avec f\u207B\u00B9(f(A)) plus grand que A.',sol:function(){var a={},b={};for(var j=0;j<F.length;j++){var o={};o[j]=1;var pr=preOfB(o);if(size(pr)>=2){a[ids(pr)[0]]=1;b=o;break}}var full=preOfB(b);return {A:a,B:b,ex:'A = '+setStr(a,E)+' : f(A) = '+setStr(b,F)+', mais f\u207B\u00B9(f(A)) = '+setStr(full,E)+' contient d\u2019autres \u00E9l\u00E9ments.'}}}}
+    else if(t==='small'){q={t:'small',text:'\u25C0 puis \u25B6 : trouve B non vide avec f(f\u207B\u00B9(B)) plus petit que B.',sol:function(){var b={};for(var j=0;j<F.length;j++){var o={};o[j]=1;if(size(preOfB(o))===0){b[j]=1;break}}return {A:{},B:b,ex:'B = '+setStr(b,F)+' : aucun ant\u00E9c\u00E9dent, donc f(f\u207B\u00B9(B)) = \u2205 \u2282 B strictement.'}}}}
+    else if(t==='eqA'){q={t:'eqA',text:'\u25B6 puis \u25C0 : trouve A non vide avec f\u207B\u00B9(f(A)) = A.',sol:function(){var a={};E.forEach(function(x,i){a[i]=1});return {A:a,B:imgOfA(a),ex:'Avec A = E tout entier : f\u207B\u00B9(f(E)) = E.'}}}}
+    else {q={t:'eqB',text:'\u25C0 puis \u25B6 : trouve B non vide avec f(f\u207B\u00B9(B)) = B.',sol:function(){var a={};E.forEach(function(x,i){a[i]=1});var b=imgOfA(a);return {A:a,B:b,ex:'Avec B = f(E) : tous ses \u00E9l\u00E9ments ont un ant\u00E9c\u00E9dent, donc f(f\u207B\u00B9(B)) = B.'}}}}
+  }
+  CUR=q;lastT=q.t;fails=0;reset();
 }
-function setFn(i){
-  fi=i;var g=FUNCS[i];E=g.E;F=g.F;f=g.f;FNAME=g.n;EX=g.ex;Q=buildQ();qi=0;okN=0;koN=0;
-  $('bFn').textContent='f : '+FNAME;reset();
-}
+function logRes(ok){try{var L=JSON.parse(localStorage.getItem('i3_log')||'[]');L.push({t:Date.now(),f:FNAME,q:CUR.t,ok:ok,n:fails+(ok?0:1)});localStorage.setItem('i3_log',JSON.stringify(L.slice(-300)))}catch(e){}}
 /* ---- son ---- */
 var ac=null;
 function beep(fr,d,type,v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=fr;g.gain.value=v||.04;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d+.02)}catch(e){}}
@@ -181,7 +199,7 @@ function drawGraph(){
   var L=30,R=8,T=34,B=18;
   var xm=Math.min.apply(null,E)-1,xM=Math.max.apply(null,E)+1;
   var cv=[];for(var i=0;i<=60;i++)cv.push(f(xm+(xM-xm)*i/60));
-  var ym=Math.min(Math.min.apply(null,F),Math.min.apply(null,cv))-0.8,yM=Math.max(Math.max.apply(null,F),Math.max.apply(null,cv))+0.8;
+  var ym=Math.min(0,Math.min(Math.min.apply(null,F),Math.min.apply(null,cv)))-0.8,yM=Math.max(0,Math.max(Math.max.apply(null,F),Math.max.apply(null,cv)))+0.8;
   function X(v){return L+(v-xm)/(xM-xm)*(w-L-R)}function Y(v){return h-B-(v-ym)/(yM-ym)*(h-T-B)}
   var ax=X(0),ay=Y(0);
   /* surlignage fluo : gros points, et bande continue entre éléments consécutifs sélectionnés */
@@ -244,15 +262,15 @@ function opR(){
   ids(src).forEach(function(j){E.forEach(function(x,i){if(f(x)===F[j]){fly(FP[j],EP[i],num(F[j]),FNAME+' = '+num(F[j]),num(x),k*0.18,function(){selA[i]=1},k);k++}})});
   if(!k){busy=false;settle()}
 }
-function banner(ok,big,small){var b=$('ban');b.className='on'+(ok?'':' ko');b.innerHTML='<b>'+big+'</b>'+small;clearTimeout(banner.t);banner.t=setTimeout(function(){b.className=''},ok?2300:3600)}
+function banner(ok,big,small){var b=$('ban');b.className='on'+(ok?'':' ko');b.innerHTML='<b>'+big+'</b>'+small;clearTimeout(banner.t);banner.t=setTimeout(function(){b.className=''},ok?2200:(big==='R\u00C9PONSE'?6200:3400))}
 function settle(){
-  var q=Q[qi],done=false,ok=false,why='';
+  var q=CUR,done=false,ok=false,why='',hint=false;
   var fin=(q.t==='img')?'F':(q.t==='pre'||q.t==='big'||q.t==='eqA'||q.t==='eqB'&&false)?'R':(q.t==='eqB'||q.t==='small')?'F':'R';
   if(q.t==='eqA'||q.t==='big')fin='R';
   if(lastOp===fin){
     var needA=(q.t==='big'||q.t==='eqA'),needB=(q.t==='small'||q.t==='eqB');
-    if(needA&&!(chain&&chain.start==='A'&&chain.steps===2)){done=true;why='Fais d\u2019abord \u25B6 puis \u25C0 (dans cet ordre).'}
-    else if(needB&&!(chain&&chain.start==='B'&&chain.steps===2)){done=true;why='Fais d\u2019abord \u25C0 puis \u25B6 (dans cet ordre).'}
+    if(needA&&!(chain&&chain.start==='A'&&chain.steps===2)){done=true;hint=true;why='Fais d\u2019abord \u25B6 puis \u25C0 (dans cet ordre).'}
+    else if(needB&&!(chain&&chain.start==='B'&&chain.steps===2)){done=true;hint=true;why='Fais d\u2019abord \u25C0 puis \u25B6 (dans cet ordre).'}
     else{
       done=true;
       if(q.t==='img'){ok=eq(selB,q.target);why='f(A) = '+setStr(selB,F)+(ok?'':' \u2260 '+setStr(q.target,F))}
@@ -263,20 +281,23 @@ function settle(){
       else if(q.t==='eqB'){ok=size(chain.B)>0&&eq(selB,chain.B);why='B = '+setStr(chain.B,F)+', f(f\u207B\u00B9(B)) = '+setStr(selB,F)+(ok?'':' \u2260 B')}
     }
   }
-  if(done){
-    if(ok){okN++;beep(660,.12,'square',.06);setTimeout(function(){beep(880,.12,'square',.06)},110);setTimeout(function(){beep(1175,.25,'square',.06)},220);banner(true,'\u2713 JUSTE',why);setTimeout(function(){if(Q[qi]===q)nextQ()},2400)}
-    else{koN++;beep(180,.35,'square',.06);banner(false,'\u2717 FAUX',why)}
+  if(done&&hint){banner(false,'\u2717 ORDRE',why)}
+  else if(done){
+    if(ok){logRes(true);beep(660,.12,'square',.06);setTimeout(function(){beep(880,.12,'square',.06)},110);setTimeout(function(){beep(1175,.25,'square',.06)},220);banner(true,'\u2713 JUSTE',why);setTimeout(function(){if(CUR===q)newQuestion()},2300)}
+    else{
+      logRes(false);fails++;beep(180,.35,'square',.06);
+      if(fails>=2){var so=q.sol();selA=so.A;selB=so.B;chain=null;lastOp=null;banner(false,'R\u00C9PONSE',so.ex);setTimeout(function(){if(CUR===q)newQuestion()},6500)}
+      else banner(false,'\u2717 FAUX',why+' R\u00E9essaie.');
+    }
   }
-  msg=done?(ok?'\u2713 '+why:'\u2717 '+why):(lastOp==='F'?'f(A) = '+setStr(selB,F)+'. Continue avec \u25C0 si la consigne le demande.':'f\u207B\u00B9(B) = '+setStr(selA,E)+'. Continue avec \u25B6 si la consigne le demande.');render_st();
+  msg=done?'':(lastOp==='F'?'f(A) = '+setStr(selB,F)+'. Continue avec \u25C0 si la consigne le demande.':'f\u207B\u00B9(B) = '+setStr(selA,E)+'. Continue avec \u25B6 si la consigne le demande.');render_st();
 }
-function nextQ(){qi=(qi+1)%Q.length;reset()}
-function render_st(){$('st').textContent='Q'+(qi+1)+'/'+Q.length+'  \u2713'+okN+' \u2717'+koN+'  '+Q[qi].text+(msg?'  '+msg:'')}
+function nextQ(){newQuestion()}
+function render_st(){$('st').textContent=(CUR?CUR.text:'')+(msg?'  '+msg:'')}
 function reset(){selA={};selB={};chain=null;lastOp=null;msg='';$('ban').className='';render_st()}
 $('bF').onclick=function(){opF()};
 $('bR').onclick=function(){opR()};
 $('bC').onclick=function(){if(!busy)reset()};
-$('bQ').onclick=function(){if(busy)return;nextQ()};
-$('bFn').onclick=function(){if(busy)return;setFn((fi+1)%FUNCS.length)};
 /* ---- entrées : toucher un cube = le choisir ; glisser = tourner ---- */
 var down=null;
 $('s').addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY,yaw:yaw,moved:false};try{$('s').setPointerCapture(e.pointerId)}catch(er){}});
@@ -315,8 +336,21 @@ async function checkForUpdate(){
 checkForUpdate();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)checkForUpdate()});
 document.addEventListener('pointerdown',checkForUpdate,{passive:true});
-window.__i3={hits:function(){return hits.map(function(h){return {id:h.id,x:(h.b.minx+h.b.maxx)/2,y:(h.b.miny+h.b.maxy)/2}})},q:function(){return Q[qi]}};
-resize();setFn(0);requestAnimationFrame(frame);
+window.__i3={hits:function(){return hits.map(function(h){return {id:h.id,x:(h.b.minx+h.b.maxx)/2,y:(h.b.miny+h.b.maxy)/2}})},q:function(){return CUR},next:function(){newQuestion();return CUR},check:function(){
+  var q=CUR,so=q.sol(),bad=[];
+  if(E.length>6||F.length>6)bad.push('taille');
+  E.forEach(function(x){if(F.indexOf(f(x))<0)bad.push('f(E) hors F')});
+  var ok=true,A=so.A,B=so.B;
+  if(q.t==='img')ok=eq(imgOfA(A),q.target);
+  else if(q.t==='pre')ok=eq(preOfB(B),q.target)&&(size(q.target)>0||size(B)>0);
+  else if(q.t==='big'){var A2=preOfB(imgOfA(A));ok=size(A)>0&&sub(A,A2)&&size(A2)>size(A)}
+  else if(q.t==='small'){var B2=imgOfA(preOfB(B));ok=size(B)>0&&sub(B2,B)&&size(B2)<size(B)}
+  else if(q.t==='eqA')ok=size(A)>0&&eq(preOfB(imgOfA(A)),A);
+  else if(q.t==='eqB')ok=size(B)>0&&eq(imgOfA(preOfB(B)),B);
+  if(!ok)bad.push('solution '+q.t);
+  return {bad:bad,t:q.t,n:FNAME,text:q.text};
+}};
+resize();newQuestion();requestAnimationFrame(frame);
 })();
 </script>
 </body>
