@@ -7,17 +7,17 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#121212;color:#a8e6b8;font-family:ui-monospace,Menlo,Consolas,monospace;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{position:fixed;inset:0;display:flex;flex-direction:column}
-header{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #24402e;flex-wrap:wrap}
-h1{font-size:1rem;margin:0 10px 0 0;color:#5dff8f;font-weight:600}
+header{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:4px 10px;border-bottom:1px solid #24402e;flex-wrap:wrap}
+h1{font-size:.8rem;color:#7fb894!important;font-weight:400!important;margin:0 10px 0 0;color:#5dff8f;font-weight:600}
 .tab{font:inherit;font-size:.85rem;background:#1a1f1b;color:#a8e6b8;border:1px solid #2f6b44;border-radius:8px;padding:5px 10px;cursor:pointer}
 .tab.on{border-color:#39ff6a;color:#e0ffe8;background:#16301f}
 #ver{margin-left:auto;font:inherit;font-size:.75rem;background:none;border:1px solid #2f6b44;color:#7fb894;border-radius:6px;padding:3px 8px;cursor:pointer}
-#over{flex:1 1 auto;min-height:0;display:grid;gap:10px;padding:10px;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,1fr)}
-.card{border:1px solid #24402e;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;min-height:0;cursor:pointer;background:#151a16}.card:hover{border-color:#39ff6a}.card h3{margin:0;font-size:.85rem;color:#e0ffe8;font-weight:600}.card .tr{flex:1;min-height:0}.card .tr svg{width:100%;height:100%}.card .st{font-size:.68rem;color:#7fb894}
+#over{flex:1 1 auto;min-height:0;display:grid;gap:6px;padding:6px;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,1fr)}
+.card{position:relative;border:1px solid #1d2e22;border-radius:12px;min-height:0;cursor:pointer;background:#141815;overflow:hidden}.card:hover{border-color:#39ff6a}.card h3{position:absolute;left:8px;top:5px;margin:0;font-size:.62rem;color:#7fb894;font-weight:400;letter-spacing:.03em;z-index:1;pointer-events:none}.card .tr{position:absolute;inset:16px 4px 4px 4px}.card .tr svg{width:100%;height:100%;display:block}.card .st{display:none}
 @media (max-width:760px){#over{grid-template-columns:repeat(2,1fr)}}
 main{flex:1 1 auto;min-height:0;display:none;grid-template-columns:50% 50%;gap:10px;padding:10px}
 .pan{border:1px solid #24402e;border-radius:10px;padding:8px 10px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.lab{font-size:.7rem;color:#6fae80;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px}
+.lab{font-size:.6rem;color:#6fae80;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px}
 #big{flex:1;min-height:0}
 #big svg{width:100%;height:100%}
 #right{display:flex;flex-direction:column;gap:10px;min-height:0}
@@ -32,9 +32,9 @@ main{flex:1 1 auto;min-height:0;display:none;grid-template-columns:50% 50%;gap:1
 .empty{color:#7fb894;font-size:.8rem;line-height:1.5}
 #hist{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:9}
 #hist div{background:#1a1f1b;border:1px solid #39ff6a;border-radius:10px;padding:14px 18px;max-width:520px;font-size:.85rem;line-height:1.6}
-@media (max-width:760px){main{grid-template-columns:1fr!important;grid-template-rows:50% 50%}}
+@media (max-width:760px){main{grid-template-columns:1fr!important;grid-template-rows:55% 45%;padding:6px;gap:6px}.pan>.leg{display:none}#srs{display:none}#right>.pan:last-child{display:none}}
 </style></head><body>
-<header><h1>🌳 Forêt des notions</h1><button class="tab" id="back" style="display:none">← Toutes les matières</button><button id="ver">Version v3</button></header>
+<header><h1>Forêt des notions</h1><button class="tab" id="back" style="display:none">← Toutes</button><button id="ver">v4</button></header>
 <div id="over"></div>
 <main>
  <section class="pan"><div class="lab" id="bigLab">Arbre de méthode</div><div id="big"></div><div id="binfo" class="leg" style="color:#e0e0e0;min-height:1.4em"></div>
@@ -44,28 +44,28 @@ main{flex:1 1 auto;min-height:0;display:none;grid-template-columns:50% 50%;gap:1
   <div class="pan" style="flex:0 0 auto"><div class="lab">Répétition espacée</div><div id="srs"></div></div>
  </section>
 </main>
-<div id="hist"><div><b>Historique</b><br>v3 (15 déc 2026) : toutes les matières sur une seule page (7 arbres de méthode côte à côte) ; un clic ouvre la matière : arbre à gauche, exercices à droite. Ajout de Pratique du calcul, Statistiques & Probabilités, Géométrie hyperbolique.<br>v2 (15 déc 2026) : arbres de questions en ligne droite, mauvaises réponses en impasses perpendiculaires de même longueur.<br>v1 (15 déc 2026) : première forêt. Un arbre de méthode par matière (R&amp;E, Analyse, AL1, Python), la forêt des 15 questions du CC3 R&amp;E avec les chemins qui épaississent, et la répétition espacée (2 j, 1 sem, 2 sem, 1 mois, 3 mois, 6 mois, 1 an) pour ce qui est maîtrisé.<br><br><span style="color:#7fb894">Données : copie faite par Claude à chaque séance depuis les pages de quiz.</span></div></div>
+<div id="hist"><div><b>Historique</b><br>v4 (15 déc 2026) : les arbres prennent toute la place, nom de la matière en tout petit (affichage iPhone corrigé).<br>v3 (15 déc 2026) : toutes les matières sur une seule page (7 arbres de méthode côte à côte) ; un clic ouvre la matière : arbre à gauche, exercices à droite. Ajout de Pratique du calcul, Statistiques & Probabilités, Géométrie hyperbolique.<br>v2 (15 déc 2026) : arbres de questions en ligne droite, mauvaises réponses en impasses perpendiculaires de même longueur.<br>v1 (15 déc 2026) : première forêt. Un arbre de méthode par matière (R&amp;E, Analyse, AL1, Python), la forêt des 15 questions du CC3 R&amp;E avec les chemins qui épaississent, et la répétition espacée (2 j, 1 sem, 2 sem, 1 mois, 3 mois, 6 mois, 1 an) pour ce qui est maîtrisé.<br><br><span style="color:#7fb894">Données : copie faite par Claude à chaque séance depuis les pages de quiz.</span></div></div>
 <script src="data.js"></script>
 <script>
 const F=window.FORET||{methodTrees:{},questions:{},pages:{}};
-const SUBJ=[['RE','Raisonnement & Ensembles'],['AN','Analyse 1'],['AL','Algèbre linéaire 1'],['PY','Python'],['CA','Pratique du calcul (Calculus)'],['SP','Statistiques & Probabilités'],['GH','Géométrie hyperbolique']];
+const SUBJ=[['RE','Raisonnement & Ensembles','R&E'],['AN','Analyse 1','Analyse'],['AL','Algèbre linéaire 1','AL1'],['PY','Python','Python'],['CA','Pratique du calcul (Calculus)','Calcul'],['SP','Statistiques & Probabilités','Stats & Probas'],['GH','Géométrie hyperbolique','Géom. hyperbolique']];
 let cur='RE';
 const $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function wOf(n){return n?Math.min(7,1.2+1.6*Math.log2(1+n)):0.8}
 // ---- grand arbre de méthode ----
-function drawBig(K,elx,small){K=K||cur;const T=F.methodTrees[K];const el=elx||$('big');if(!T){el.innerHTML='<svg viewBox="0 0 200 120"><circle cx="100" cy="100" r="5" fill="#ffd86b"/><text x="100" y="80" font-size="10" fill="#7fb894" text-anchor="middle">graine : à planter</text></svg>';return;}
+function drawBig(K,elx,small){K=K||cur;const T=F.methodTrees[K];const el=elx||$('big');if(!T){el.innerHTML='<svg viewBox="0 0 100 100"><line x1="50" y1="92" x2="50" y2="78" stroke="#2f5a3e" stroke-width="1"/><circle cx="50" cy="92" r="2.5" fill="#a8e6b8"/><circle cx="50" cy="76" r="3.5" fill="#ffd86b" opacity=".6"/></svg>';return;}
  const cnt=(F.methodCounts&&F.methodCounts[K])||{};
  const W=el.clientWidth||600,H=el.clientHeight||400;let leaf=0;const pos={},depth={};let maxD=0;
  (function lay(id,d){depth[id]=d;maxD=Math.max(maxD,d);const n=T[id];if(!n||!n.oui){pos[id]=leaf++;return pos[id];}
   const a=lay(n.non,d+1),b=lay(n.oui,d+1);pos[id]=(a+b)/2;return pos[id];})('q1',0);
- const mx=small?8:30,my=small?8:26,X=function(id){return mx+(pos[id]+0.5)*(W-2*mx)/leaf},Y=function(id){return H-my-depth[id]*(H-2*my-14)/maxD};
+ const mx=small?6:30,my=small?6:26,X=function(id){return mx+(pos[id]+0.5)*(W-2*mx)/leaf},Y=function(id){return H-my-depth[id]*(H-2*my-14)/maxD};
  let s='<svg viewBox="0 0 '+W+' '+H+'">';
  
  Object.keys(T).forEach(function(id){const n=T[id];if(!n.oui)return;[['non',n.non],['oui',n.oui]].forEach(function(e){
   const c=(cnt[id+'>'+e[1]]||0)+(cnt[id+'>'+e[1]+'!']||0),bad=(cnt[id+'>'+e[1]+'!']||0)>(cnt[id+'>'+e[1]]||0),x1=X(id),y1=Y(id),x2=X(e[1]),y2=Y(e[1]);
   s+='<path d="M'+x1+' '+y1+' Q'+x2+' '+(y1-(y1-y2)*0.25)+' '+x2+' '+y2+'" fill="none" stroke="'+(c?(bad?'#c9703a':'#39ff6a'):'#2f5a3e')+'" stroke-width="'+wOf(c)+'" stroke-linecap="round"/>';
-  if(!small)s+='<text x="'+((x1+x2)/2+(e[0]==='oui'?6:-6))+'" y="'+((y1+y2)/2)+'" font-size="9" fill="#55806a" text-anchor="'+(e[0]==='oui'?'start':'end')+'">'+e[0]+'</text>';});});
+  if(!small&&W>=600)s+='<text x="'+((x1+x2)/2+(e[0]==='oui'?6:-6))+'" y="'+((y1+y2)/2)+'" font-size="9" fill="#55806a" text-anchor="'+(e[0]==='oui'?'start':'end')+'">'+e[0]+'</text>';});});
  Object.keys(T).forEach(function(id){const n=T[id];const x=X(id),y=Y(id);
   if(n.oui){s+='<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#a8e6b8"><title>'+esc(n.q||n.s)+'</title></circle>';
    if(!small&&W>=480)s+='<text x="'+(x+6)+'" y="'+(y+3)+'" font-size="9" fill="#7fb894">'+esc((n.s||'').slice(0,22))+'</text>';}
@@ -99,8 +99,8 @@ let view='over';
 function render(){const ov=$('over'),mn=document.querySelector('main');
  if(view==='over'){ov.style.display='grid';mn.style.display='none';$('back').style.display='none';
   ov.innerHTML=SUBJ.map(function(sj){const Qs=(F.questions&&F.questions[sj[0]])||[];const m=Qs.filter(function(q){return status(q.done)[0]==='m'}).length;
-   return '<div class="card" data-k="'+sj[0]+'"><h3>'+esc(sj[1])+'</h3><div class="tr" id="tr_'+sj[0]+'"></div><div class="st">'+(F.methodTrees[sj[0]]?(Qs.length?m+' / '+Qs.length+' questions maîtrisées':'arbre prêt, exercices à venir'):'matière à venir')+'</div></div>';}).join('');
-  SUBJ.forEach(function(sj){drawBig(sj[0],$('tr_'+sj[0]),true)});
+   return '<div class="card" data-k="'+sj[0]+'"><h3>'+esc(sj[2]||sj[1])+'</h3><div class="tr" id="tr_'+sj[0]+'"></div><div class="st">'+(F.methodTrees[sj[0]]?(Qs.length?m+' / '+Qs.length+' questions maîtrisées':'arbre prêt, exercices à venir'):'matière à venir')+'</div></div>';}).join('');
+  requestAnimationFrame(function(){SUBJ.forEach(function(sj){drawBig(sj[0],$('tr_'+sj[0]),true)});});
   ov.querySelectorAll('.card').forEach(function(c){c.onclick=function(){cur=c.dataset.k;view='det';try{localStorage.setItem('foret_cur',cur)}catch(e){}render();}});}
  else{ov.style.display='none';mn.style.display='grid';$('back').style.display='inline-block';
   $('bigLab').textContent='Arbre de méthode — '+SUBJ.filter(function(x){return x[0]===cur})[0][1];$('forLab').textContent='Exercices, question par question';drawBig();drawForest();}}
