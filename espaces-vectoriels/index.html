@@ -49,7 +49,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div id="hist" role="dialog" aria-label="Historique"><h2 style="margin:0 0 8px;font-size:16px">Historique</h2><ul id="hl" style="padding-left:18px;margin:0 0 10px"></ul><button id="hc">Fermer</button></div>
 <script>
 (function(){
-var VERSIONS=[{v:'v1',t:'Première version : 5 terrains pour jouer avec les vecteurs (sev, libre / liée, engendré et coordonnées, supplémentaires, plan de ℝ³), dans l’ordre de l’arbre de décision AL1.'}];
+var VERSIONS=[{v:'v2',t:'3 nouveaux terrains : ℂ et ℝ[X] (sev ou pas), lemme d’expansion (Vect ⊆ F), équation cartésienne ↔ Vect.'},{v:'v1',t:'Première version : 5 terrains pour jouer avec les vecteurs (sev, libre / liée, engendré et coordonnées, supplémentaires, plan de ℝ³), dans l’ordre de l’arbre de décision AL1.'}];
 var NS='ev_';
 function $(i){return document.getElementById(i)}
 $('hl').innerHTML=VERSIONS.map(function(x){return '<li><b>'+x.v+'</b> — '+x.t+'</li>'}).join('');
@@ -96,7 +96,7 @@ function ok(id){return DONE[id]?'✓':'☐'}
 
 /* ---------- terrains ---------- */
 var mod=0,MODS=[];
-try{mod=Math.min(4,Math.max(0,parseInt(localStorage.getItem(NS+'mod')||'0',10)||0))}catch(e){}
+try{mod=Math.min(7,Math.max(0,parseInt(localStorage.getItem(NS+'mod')||'0',10)||0))}catch(e){}
 
 /* 1 · sev ? */
 var SETS=[
@@ -108,7 +108,7 @@ var SETS=[
   inF:function(p){return eq(p.x+p.y,1)},
   proj:function(p){var x=cl(sn(p.x),-3,4);return {x:x,y:1-x}},
   draw:function(){longline(0,1,1,-1,G,2)},u:{x:1,y:0},v:{x:0,y:1}},
- {n:'xy = 0 (deux axes)',sev:0,g:'m1c',c:'Trouve u, v ∈ F avec u + λv ∉ F',
+ {n:'xy = 0 (deux axes)',sev:0,g:'m1c',c:'Trouve w = u + λv ∉ F',
   inF:function(p){return eq(p.x*p.y,0)},
   proj:function(p){return Math.abs(p.x)<Math.abs(p.y)?{x:0,y:cl(sn(p.y),-4,4)}:{x:cl(sn(p.x),-4,4),y:0}},
   draw:function(){longline(0,0,1,0,G,2);longline(0,0,0,1,G,2)},u:{x:2,y:0},v:{x:0,y:1}},
@@ -269,18 +269,115 @@ MODS[4]={name:'Un plan de ℝ³',tree:'Arbre : méthode 3 (F = Vect, base)',
   if(!p.d)L[3]='<span class="d">Défi '+ok(p.g)+' '+p.c2+' — M = '+pt3(x,m5.y,m5.z)+'</span>';
   return L}};
 
+/* 6 · ℂ et ℝ[X] */
+var CS=[
+ {n:'{z ; Re z = 0}',dom:'ℂ',sev:1,g:'m6a',cx:1,c:'Bouge u, v, λ : w reste dans F',
+  inF:function(p){return eq(p.x,0)},proj:function(p){return {x:0,y:cl(sn(p.y),-4,4)}},
+  draw:function(){longline(0,0,0,1,G,2)},u:{x:0,y:2},v:{x:0,y:1}},
+ {n:'{z ; |z| = 2}',dom:'ℂ',sev:0,g:'m6b',cx:1,c:'Trouve w = u + λv ∉ F',
+  inF:function(p){return Math.abs(Math.hypot(p.x,p.y)-2)<1e-6},
+  proj:function(p){var r=Math.hypot(p.x,p.y);return r<1e-9?{x:2,y:0}:{x:2*p.x/r,y:2*p.y/r}},
+  draw:function(){cx.beginPath();cx.arc(X(0),Y(0),2*S,0,7);cx.strokeStyle=G;cx.lineWidth=2;cx.stroke()},u:{x:2,y:0},v:{x:0,y:2}},
+ {n:'{P ; P(1) = 0}',dom:'ℝ₁[X]',sev:1,g:'m6c',cx:0,c:'Bouge u, v, λ : w reste dans F',
+  inF:function(p){return eq(p.x+p.y,0)},proj:function(p){var t=cl(sn((p.x-p.y)/2),-3,3);return {x:t,y:-t}},
+  draw:function(){longline(0,0,1,-1,G,2)},u:{x:1,y:-1},v:{x:.5,y:-.5}},
+ {n:'{P ; deg P = 1}',dom:'ℝ₁[X]',sev:0,g:'m6d',cx:0,c:'Trouve w = u + λv ∉ F',
+  inF:function(p){return Math.abs(p.y)>1e-9},
+  proj:function(p){var y=cl(sn(p.y),-4,4);return {x:cl(sn(p.x),-4,4),y:y===0?.5:y}},
+  draw:function(){longline(0,0,1,0,AM,1.4,[6,5])},u:{x:1,y:1},v:{x:1,y:-1}}
+];
+var m6={k:0,u:{x:0,y:2},v:{x:0,y:1},lam:1,cnt:0,last:''};
+function m6set(k){m6.k=k;var s=CS[k];m6.u={x:s.u.x,y:s.u.y};m6.v={x:s.v.x,y:s.v.y};m6.lam=1;m6.cnt=0;m6.last='';$('s1').value=1}
+function m6w(){return {x:m6.u.x+m6.lam*m6.v.x,y:m6.u.y+m6.lam*m6.v.y}}
+function m6check(inter){var s=CS[m6.k],w=m6w(),inw=s.inF(w),key=pt(w.x,w.y)+m6.lam;
+  if(inter&&key!==m6.last){m6.last=key;if(inw)m6.cnt++}
+  if(s.sev){if(m6.cnt>=6)goal(s.g)}else if(!inw)goal(s.g)}
+function m6lab(p,s){return s.cx?fmt(p.x)+(p.y<0?' − ':' + ')+fmt(Math.abs(p.y))+'i':fmt(p.x)+(p.y<0?' − ':' + ')+fmt(Math.abs(p.y))+'X'}
+MODS[5]={name:'ℂ et ℝ[X]',tree:'Arbre : q.2 → méthode 1 (ℂ, ℝ[X])',
+ hs:function(){return {u:m6.u,v:m6.v}},
+ set:function(k,p){var q=CS[m6.k].proj(p);m6[k].x=q.x;m6[k].y=q.y;m6check(1)},
+ ctl:function(){return {s1:{t:'λ',min:-2,max:2,step:.5,v:m6.lam},act:'Autre F'}},
+ onS1:function(v){m6.lam=v;m6check(1)},onAct:function(){m6set((m6.k+1)%CS.length)},
+ draw:function(){var s=CS[m6.k],w=m6w();s.draw();
+  txt(s.cx?'Re':'a (constante)',W-8,Y(0)-6,GD,'right');txt(s.cx?'Im':'b (coef. de X)',X(0)+8,16,GD);
+  arrow(0,0,m6.u.x,m6.u.y,G);arrow(0,0,m6.v.x,m6.v.y,GD);
+  var inw=s.inF(w);arrow(0,0,w.x,w.y,inw?HI:AM,[5,4]);handle(m6.u.x,m6.u.y,'u');handle(m6.v.x,m6.v.y,'v',GD);
+  cx.beginPath();cx.arc(X(w.x),Y(w.y),6,0,7);cx.strokeStyle=inw?HI:AM;cx.lineWidth=2;cx.stroke();txt('w',X(w.x)+9,Y(w.y)-8,inw?HI:AM)},
+ text:function(){var s=CS[m6.k],w=m6w(),inw=s.inF(w),L=[];
+  L.push('F = '+s.n+' dans '+s.dom+(s.cx?'':' (a + bX ↔ (a ; b))'));
+  L.push('u = '+m6lab(m6.u,s)+'   v = '+m6lab(m6.v,s));
+  L.push('w = u + λv = '+m6lab(w,s)+'  '+(inw?'∈ F':'<span class="k">∉ F</span>')+(s.sev?' ('+Math.min(m6.cnt,6)+'/6)':''));
+  L.push('<span class="d">Défi '+ok(s.g)+' '+s.c+'</span>');return L}};
+
+/* 7 · lemme d'expansion */
+var FL=[{a:2,b:-1,n:'y = 2x'},{a:1,b:1,n:'x + y = 0'}];
+var m7={k:0,u1:{x:1,y:2},u2:{x:2,y:-1},seen:{}};
+function m7in(p){var f=FL[m7.k];return eq(f.a*p.x+f.b*p.y,0)}
+function m7nz(p){return p.x||p.y}
+function m7chk(){var a=m7in(m7.u1)&&m7nz(m7.u1),b=m7in(m7.u2)&&m7nz(m7.u2);
+  if(a&&b){goal('m7a');m7.seen[m7.k]=1;if(m7.seen[0]&&m7.seen[1])goal('m7c')}
+  if((a&&!m7in(m7.u2)&&m7nz(m7.u2))||(b&&!m7in(m7.u1)&&m7nz(m7.u1)))goal('m7b')}
+MODS[6]={name:'Lemme d’expansion',tree:'Arbre : q.7 → méthode 6',
+ hs:function(){return {u1:m7.u1,u2:m7.u2}},
+ set:function(k,p){var f=FL[m7.k],q={x:cl(sn(p.x),-4,4),y:cl(sn(p.y),-4,4)},n=Math.hypot(f.a,f.b);
+  if(Math.abs(f.a*q.x+f.b*q.y)/n<.6){var d={x:-f.b,y:f.a},t=sn((q.x*d.x+q.y*d.y)/(d.x*d.x+d.y*d.y));q={x:t*d.x,y:t*d.y}}
+  m7[k]=q;m7chk()},
+ ctl:function(){return {act:'Autre F'}},
+ onAct:function(){m7.k=(m7.k+1)%2;m7.u1=m7.k?{x:-1,y:1}:{x:1,y:2};m7.u2=m7.k?{x:2,y:1}:{x:2,y:-1}},
+ draw:function(){var f=FL[m7.k],a=m7in(m7.u1),b=m7in(m7.u2),d=det(m7.u1,m7.u2);
+  if(!eq(d,0)){for(var i=-9;i<=9;i++)line(0,Y(i*.5),W,Y(i*.5),'rgba(255,194,51,.12)',1)}
+  longline(0,0,-f.b,f.a,G,2);
+  arrow(0,0,m7.u1.x,m7.u1.y,a?G:AM);arrow(0,0,m7.u2.x,m7.u2.y,b?GD:AM);
+  handle(m7.u1.x,m7.u1.y,'u₁',a?G:AM);handle(m7.u2.x,m7.u2.y,'u₂',b?GD:AM);
+  txt('F',X(-f.b*3)+6,Y(f.a*3)+14,G)},
+ text:function(){var f=FL[m7.k],a=m7in(m7.u1),b=m7in(m7.u2),L=[],d=det(m7.u1,m7.u2);
+  L.push('F : '+f.n+'   u₁ '+(a?'∈':'<span class="k">∉</span>')+' F   u₂ '+(b?'∈':'<span class="k">∉</span>')+' F');
+  if(a&&b)L.push('F sev et u₁, u₂ ∈ F ⇒ <b>Vect(u₁, u₂) ⊆ F</b> ✓');
+  else L.push('<span class="k">un vecteur hors de F</span> : Vect(u₁, u₂) ⊄ F');
+  L.push(a&&b&&m7nz(m7.u1)?'⊇ : u₁ engendre F, donc F = Vect (2 incl.)':!eq(d,0)?'non colinéaires : Vect = ℝ² (zone ambre)':'colinéaires : Vect = une droite');
+  var q=!DONE.m7a?'Mets u₁, u₂ sur F':!DONE.m7b?'Sors un seul des deux de F':!DONE.m7c?'Même chose avec l’autre F':'Tous les défis ✓';
+  L.push('<span class="d">Défi '+(DONE.m7a&&DONE.m7b&&DONE.m7c?'✓':'☐')+' '+q+'</span>');return L}};
+
+/* 8 · équation cartésienne ↔ Vect */
+var m8={mode:0,f:{x:1,y:2},P:{x:2,y:3},a:2,b:-1};
+function m8chk(){if(m8.mode===0){var p=m8.f,P=m8.P;if(eq(p.y*P.x-p.x*P.y,0)&&(P.x||P.y))goal('m8a')}
+  else{if(eq(m8.a+2*m8.b,0)&&(m8.a||m8.b))goal('m8b');if(m8.b===0&&m8.a!==0)goal('m8c')}}
+MODS[7]={name:'Équation cartésienne ↔ Vect',tree:'q.6 → méthode 5 · ℝ³ : 12x + 2y + 7z = 0 (TD 22)',
+ hs:function(){return m8.mode?{}:{f:m8.f,P:m8.P}},
+ set:function(k,p){var q={x:cl(sn(p.x),-4,4),y:cl(sn(p.y),-4,4)};if(k==='f'&&!q.x&&!q.y)return;m8[k]=q;m8chk()},
+ ctl:function(){return m8.mode?{s1:{t:'a',min:-3,max:3,step:1,v:m8.a},s2:{t:'b',min:-3,max:3,step:1,v:m8.b},act:'⇄ Vect'}:{act:'⇄ équation'}},
+ onS1:function(v){m8.a=v;m8chk()},onS2:function(v){m8.b=v;m8chk()},
+ onAct:function(){m8.mode=m8.mode?0:1;if(m8.mode){$('s1').value=m8.a;$('s2').value=m8.b}m8chk()},
+ draw:function(){
+  if(!m8.mode){var f=m8.f,P=m8.P,inF=eq(f.y*P.x-f.x*P.y,0);longline(0,0,f.x,f.y,G,2);arrow(0,0,f.x,f.y,G);handle(f.x,f.y,'f');
+   cx.beginPath();cx.arc(X(P.x),Y(P.y),8,0,7);cx.strokeStyle=inF?HI:AM;cx.lineWidth=2;cx.stroke();txt('P',X(P.x)+12,Y(P.y)-9,inF?HI:AM)}
+  else{var a=m8.a,b=m8.b;longline(0,0,2,1,AM,1.2,[6,5]);txt('cible : Vect(1 ; 2)',8,16,AM);
+   if(a||b){longline(0,0,-b,a,G,2);arrow(0,0,-b,a,G)}else{cx.fillStyle='rgba(57,255,122,.12)';cx.fillRect(0,0,W,H)}}},
+ text:function(){var L=[];
+  if(!m8.mode){var f=m8.f,P=m8.P,v=f.y*P.x-f.x*P.y;
+   L.push('F = Vect'+pt(f.x,f.y)+' : x = '+fmt(f.x)+'λ , y = '+fmt(f.y)+'λ');
+   L.push('élimine λ : <b>'+fmt(f.y)+'·x − '+fmt(f.x)+'·y = 0</b> (cartésienne)');
+   L.push('P = '+pt(P.x,P.y)+' : '+fmt(f.y)+'×'+fmt(P.x)+' − '+fmt(f.x)+'×'+fmt(P.y)+' = '+fmt(v)+(eq(v,0)?'  → P ∈ F':'  → <span class="k">P ∉ F</span>'));
+   L.push('<span class="d">Défi '+ok('m8a')+' Mets P sur F (P ≠ 0)</span>')}
+  else{var a=m8.a,b=m8.b;
+   L.push('F : '+fmt(a)+'·x + '+fmt(b)+'·y = 0');
+   L.push(a||b?'F = Vect'+pt(-b,a)+' : (x, y) = λ·'+pt(-b,a):'<span class="k">0 = 0 : F = ℝ² tout entier</span>');
+   L.push('<span class="d">Défi '+ok('m8b')+' a, b pour F = Vect(1 ; 2)</span>');
+   L.push('<span class="d">Défi '+ok('m8c')+' Mets b = 0 : quelle droite ?</span>')}
+  return L}};
+
 /* ---------- affichage ---------- */
 function draw(){cx.clearRect(0,0,W,H);cx.fillStyle='#000';cx.fillRect(0,0,W,H);
   if(!MODS[mod].rot)grid();MODS[mod].draw();
   var m=MODS[mod];txt(m.tree,8,H-8,GD)}
-function head(){var m=MODS[mod],ids={0:['m1a','m1b','m1c','m1d'],1:['m2a','m2b','m2c'],2:['m3a','m3b','m3c'],3:['m4a','m4b','m4c'],4:['m5a','m5b','m5c']}[mod],n=0;
+function head(){var m=MODS[mod],ids={0:['m1a','m1b','m1c','m1d'],1:['m2a','m2b','m2c'],2:['m3a','m3b','m3c'],3:['m4a','m4b','m4c'],4:['m5a','m5b','m5c'],5:['m6a','m6b','m6c','m6d'],6:['m7a','m7b','m7c'],7:['m8a','m8b','m8c']}[mod],n=0;
   ids.forEach(function(i){if(DONE[i])n++});
-  $('tn').innerHTML=(mod+1)+'/5 · '+m.name+'<small>défis '+n+'/'+ids.length+(n===ids.length?' ✓':'')+'</small>'}
+  $('tn').innerHTML=(mod+1)+'/8 · '+m.name+'<small>défis '+n+'/'+ids.length+(n===ids.length?' ✓':'')+'</small>'}
 function ui(){var m=MODS[mod],c=m.ctl(),t=m.text();
   $('st').innerHTML=t.map(function(l){return '<div>'+l+'</div>'}).join('');
   ['1','2'].forEach(function(i){var s=c['s'+i];$('l'+i).style.display=s?'flex':'none';if(s){$('t'+i).textContent=s.t+' = '+fmt(s.v);var r=$('s'+i);r.min=s.min;r.max=s.max;r.step=s.step;if(+r.value!==s.v)r.value=s.v}});
   $('act').style.display=c.act?'block':'none';$('act').textContent=c.act||'';head();draw()}
-function go(k){mod=(k+5)%5;try{localStorage.setItem(NS+'mod',mod)}catch(e){}ui()}
+function go(k){mod=(k+8)%8;try{localStorage.setItem(NS+'mod',mod)}catch(e){}ui()}
 $('pv').onclick=function(){go(mod-1)};$('nx').onclick=function(){go(mod+1)};
 $('s1').oninput=function(){var m=MODS[mod];if(m.onS1)m.onS1(+this.value);ui()};
 $('s2').oninput=function(){var m=MODS[mod];if(m.onS2)m.onS2(+this.value);ui()};
