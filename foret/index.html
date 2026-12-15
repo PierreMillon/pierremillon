@@ -31,7 +31,7 @@ main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:58% 42%;gap:1
 #hist div{background:#1a1f1b;border:1px solid #39ff6a;border-radius:10px;padding:14px 18px;max-width:520px;font-size:.85rem;line-height:1.6}
 @media (max-width:760px){main{grid-template-columns:1fr;grid-template-rows:52% 48%}}
 </style></head><body>
-<header><h1>🌳 Forêt des notions</h1><div id="tabs"></div><button id="ver">Version v1</button></header>
+<header><h1>🌳 Forêt des notions</h1><div id="tabs"></div><button id="ver">Version v2</button></header>
 <main>
  <section class="pan"><div class="lab" id="bigLab">Arbre de méthode</div><div id="big"></div><div id="binfo" class="leg" style="color:#e0e0e0;min-height:1.4em"></div>
   <div class="leg">Point du bas = l'énoncé. Chaque point = une question oui/non, chaque bout de branche = une méthode. Traits fins = jamais parcourus ; ils épaississent et passent au vert à chaque passage (orange = mauvais choix).</div></section>
@@ -40,7 +40,7 @@ main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:58% 42%;gap:1
   <div class="pan" style="flex:0 0 auto"><div class="lab">Répétition espacée</div><div id="srs"></div></div>
  </section>
 </main>
-<div id="hist"><div><b>Historique</b><br>v1 (15 déc 2026) : première forêt. Un arbre de méthode par matière (R&amp;E, Analyse, AL1, Python), la forêt des 15 questions du CC3 R&amp;E avec les chemins qui épaississent, et la répétition espacée (2 j, 1 sem, 2 sem, 1 mois, 3 mois, 6 mois, 1 an) pour ce qui est maîtrisé.<br><br><span style="color:#7fb894">Données : copie faite par Claude à chaque séance depuis les pages de quiz.</span></div></div>
+<div id="hist"><div><b>Historique</b><br>v2 (15 déc 2026) : arbres de questions en ligne droite, mauvaises réponses en impasses perpendiculaires de même longueur.<br>v1 (15 déc 2026) : première forêt. Un arbre de méthode par matière (R&amp;E, Analyse, AL1, Python), la forêt des 15 questions du CC3 R&amp;E avec les chemins qui épaississent, et la répétition espacée (2 j, 1 sem, 2 sem, 1 mois, 3 mois, 6 mois, 1 an) pour ce qui est maîtrisé.<br><br><span style="color:#7fb894">Données : copie faite par Claude à chaque séance depuis les pages de quiz.</span></div></div>
 <script src="data.js"></script>
 <script>
 const F=window.FORET||{methodTrees:{},questions:{},pages:{}};
@@ -70,9 +70,9 @@ function drawBig(){const T=F.methodTrees[cur];const el=$('big');if(!T){el.innerH
 // ---- mini-arbres (même dessin que la page de quiz) ----
 function mini(q){const T=q.tree||{},n=q.steps.length,W=120,H=Math.max(120,n*12+20),dy=(H-14)/n;let x=W/2,y=H-6,s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMax meet">';
  
- for(let i=0;i<n;i++){const st=q.steps[i],side=(i%2?1:-1),nx=W/2+side*5,ny=y-dy,ok=T[i+',0']||0;
-  for(let o=1;o<st.n;o++){const dir=(o===1?-side:side),c=T[i+','+o]||0;s+='<line x1="'+x+'" y1="'+y+'" x2="'+(x+dir*W*(o===1?0.36:0.28))+'" y2="'+(y-dy*(o===1?0.35:0.7))+'" stroke="'+(c?'#c9703a':'#33463a')+'" stroke-width="'+(c?wOf(c)*0.7:0.6)+'" stroke-linecap="round"/>';}
-  s+='<line x1="'+x+'" y1="'+y+'" x2="'+nx+'" y2="'+ny+'" stroke="'+(ok?'#39ff6a':'#2c4a36')+'" stroke-width="'+(ok?wOf(ok)*0.7:0.8)+'" stroke-linecap="round"/>';x=nx;y=ny;}
+ for(let i=0;i<n;i++){const st=q.steps[i],nx=W/2,ny=y-dy,ok=T[i+',0']||0;
+  for(let o=1;o<st.n;o++){const dir=(st.n>2?(o===1?-1:1):(i%2?1:-1)),c=T[i+','+o]||0;s+='<line x1="'+x+'" y1="'+y+'" x2="'+(x+dir*W*0.3)+'" y2="'+y+'" stroke="'+(c?'#c9703a':'#33463a')+'" stroke-width="'+(c?wOf(c)*0.7:0.6)+'" stroke-linecap="round"/>';}
+  s+='<line x1="'+x+'" y1="'+y+'" x2="'+nx+'" y2="'+ny+'" stroke="'+(ok?'#39ff6a':'#2c4a36')+'" stroke-width="'+(ok?wOf(ok)*0.7:0.8)+'" stroke-linecap="round"/><circle cx="'+x+'" cy="'+y+'" r="2.2" fill="'+(ok?'#39ff6a':'#5a7a66')+'"/>';x=nx;y=ny;}
  s+='<circle cx="'+x+'" cy="'+y+'" r="3" fill="#ffd86b"/>';return s+'</svg>';}
 function status(d){if(!d)return ['','à faire'];const nx=d.next?Date.parse(d.next):null;
  if(d.mastered&&nx&&nx>Date.now())return ['m','maîtrisé'];if(d.mastered)return ['r','à réviser'];
