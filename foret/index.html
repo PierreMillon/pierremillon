@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1,viewport-fit=cover">
+<title>Forêt des notions</title>
+<link rel="icon" href="../favicon.svg">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#121212;color:#a8e6b8;font-family:ui-monospace,Menlo,Consolas,monospace;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{position:fixed;inset:0;display:flex;flex-direction:column}
+header{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #24402e;flex-wrap:wrap}
+h1{font-size:1rem;margin:0 10px 0 0;color:#5dff8f;font-weight:600}
+.tab{font:inherit;font-size:.85rem;background:#1a1f1b;color:#a8e6b8;border:1px solid #2f6b44;border-radius:8px;padding:5px 10px;cursor:pointer}
+.tab.on{border-color:#39ff6a;color:#e0ffe8;background:#16301f}
+#ver{margin-left:auto;font:inherit;font-size:.75rem;background:none;border:1px solid #2f6b44;color:#7fb894;border-radius:6px;padding:3px 8px;cursor:pointer}
+main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:58% 42%;gap:10px;padding:10px}
+.pan{border:1px solid #24402e;border-radius:10px;padding:8px 10px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.lab{font-size:.7rem;color:#6fae80;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px}
+#big{flex:1;min-height:0}
+#big svg{width:100%;height:100%}
+#right{display:flex;flex-direction:column;gap:10px;min-height:0}
+#forest{flex:1 1 60%;min-height:0;display:grid;gap:6px;align-content:start}
+.mini{border:1px solid #24402e;border-radius:8px;padding:2px 2px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-height:0}
+.mini svg{width:100%;flex:1;min-height:0}
+.mini span{font-size:.62rem;color:#7fb894;padding:1px 0 2px}
+.mini.m{border-color:#39ff6a}.mini.r{border-color:#ffd86b}.mini.w{border-color:#c9703a}
+#srs{flex:0 0 auto;font-size:.78rem;line-height:1.5}
+#srs .it{display:flex;justify-content:space-between;border-bottom:1px dotted #24402e;padding:2px 0}
+.leg{font-size:.68rem;color:#7fb894;margin-top:4px;line-height:1.4}
+.empty{color:#7fb894;font-size:.8rem;line-height:1.5}
+#hist{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:9}
+#hist div{background:#1a1f1b;border:1px solid #39ff6a;border-radius:10px;padding:14px 18px;max-width:520px;font-size:.85rem;line-height:1.6}
+@media (max-width:760px){main{grid-template-columns:1fr;grid-template-rows:52% 48%}}
+</style></head><body>
+<header><h1>🌳 Forêt des notions</h1><div id="tabs"></div><button id="ver">Version v1</button></header>
+<main>
+ <section class="pan"><div class="lab" id="bigLab">Arbre de méthode</div><div id="big"></div><div id="binfo" class="leg" style="color:#e0e0e0;min-height:1.4em"></div>
+  <div class="leg">Point du bas = l'énoncé. Chaque point = une question oui/non, chaque bout de branche = une méthode. Traits fins = jamais parcourus ; ils épaississent et passent au vert à chaque passage (orange = mauvais choix).</div></section>
+ <section id="right">
+  <div class="pan" style="flex:1 1 62%"><div class="lab" id="forLab">Forêt des questions</div><div id="forest"></div></div>
+  <div class="pan" style="flex:0 0 auto"><div class="lab">Répétition espacée</div><div id="srs"></div></div>
+ </section>
+</main>
+<div id="hist"><div><b>Historique</b><br>v1 (15 déc 2026) : première forêt. Un arbre de méthode par matière (R&amp;E, Analyse, AL1, Python), la forêt des 15 questions du CC3 R&amp;E avec les chemins qui épaississent, et la répétition espacée (2 j, 1 sem, 2 sem, 1 mois, 3 mois, 6 mois, 1 an) pour ce qui est maîtrisé.<br><br><span style="color:#7fb894">Données : copie faite par Claude à chaque séance depuis les pages de quiz.</span></div></div>
+<script src="data.js"></script>
+<script>
+const F=window.FORET||{methodTrees:{},questions:{},pages:{}};
+const SUBJ=[['RE','R&E'],['AN','Analyse'],['AL','AL1'],['PY','Python']];
+let cur='RE';
+const $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function wOf(n){return n?Math.min(7,1.2+1.6*Math.log2(1+n)):0.8}
+// ---- grand arbre de méthode ----
+function drawBig(){const T=F.methodTrees[cur];const el=$('big');if(!T){el.innerHTML='<div class="empty">Pas encore d\'arbre.</div>';return;}
+ const cnt=(F.methodCounts&&F.methodCounts[cur])||{};
+ const W=el.clientWidth||600,H=el.clientHeight||400;let leaf=0;const pos={},depth={};let maxD=0;
+ (function lay(id,d){depth[id]=d;maxD=Math.max(maxD,d);const n=T[id];if(!n||!n.oui){pos[id]=leaf++;return pos[id];}
+  const a=lay(n.non,d+1),b=lay(n.oui,d+1);pos[id]=(a+b)/2;return pos[id];})('q1',0);
+ const mx=30,my=26,X=function(id){return mx+(pos[id]+0.5)*(W-2*mx)/leaf},Y=function(id){return H-my-depth[id]*(H-2*my-14)/maxD};
+ let s='<svg viewBox="0 0 '+W+' '+H+'">';
+ 
+ Object.keys(T).forEach(function(id){const n=T[id];if(!n.oui)return;[['non',n.non],['oui',n.oui]].forEach(function(e){
+  const c=(cnt[id+'>'+e[1]]||0)+(cnt[id+'>'+e[1]+'!']||0),bad=(cnt[id+'>'+e[1]+'!']||0)>(cnt[id+'>'+e[1]]||0),x1=X(id),y1=Y(id),x2=X(e[1]),y2=Y(e[1]);
+  s+='<path d="M'+x1+' '+y1+' Q'+x2+' '+(y1-(y1-y2)*0.25)+' '+x2+' '+y2+'" fill="none" stroke="'+(c?(bad?'#c9703a':'#39ff6a'):'#2f5a3e')+'" stroke-width="'+wOf(c)+'" stroke-linecap="round"/>';
+  s+='<text x="'+((x1+x2)/2+(e[0]==='oui'?6:-6))+'" y="'+((y1+y2)/2)+'" font-size="9" fill="#55806a" text-anchor="'+(e[0]==='oui'?'start':'end')+'">'+e[0]+'</text>';});});
+ Object.keys(T).forEach(function(id){const n=T[id];const x=X(id),y=Y(id);
+  if(n.oui){s+='<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#a8e6b8"><title>'+esc(n.q||n.s)+'</title></circle>';
+   if(W>=700)s+='<text x="'+(x+6)+'" y="'+(y+3)+'" font-size="9" fill="#7fb894">'+esc((n.s||'').slice(0,22))+'</text>';}
+  else{s+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ffd86b"><title>'+esc(n.t||'')+'</title></circle>'+(W<700?'':'<text x="'+x+'" y="'+(y-9)+'" font-size="9" fill="#e0e0e0" text-anchor="middle" transform="rotate(-35 '+x+' '+(y-9)+')">'+esc((n.t||'').slice(0,20))+'</text>');}});
+ el.innerHTML=s+'</svg>';el.querySelectorAll('circle').forEach(function(c){c.style.cursor='pointer';c.addEventListener('click',function(){const t=c.querySelector('title');$('binfo').textContent=t?t.textContent:''})});}
+// ---- mini-arbres (même dessin que la page de quiz) ----
+function mini(q){const T=q.tree||{},n=q.steps.length,W=120,H=Math.max(120,n*12+20),dy=(H-14)/n;let x=W/2,y=H-6,s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMax meet">';
+ 
+ for(let i=0;i<n;i++){const st=q.steps[i],side=(i%2?1:-1),nx=W/2+side*5,ny=y-dy,ok=T[i+',0']||0;
+  for(let o=1;o<st.n;o++){const dir=(o===1?-side:side),c=T[i+','+o]||0;s+='<line x1="'+x+'" y1="'+y+'" x2="'+(x+dir*W*(o===1?0.36:0.28))+'" y2="'+(y-dy*(o===1?0.35:0.7))+'" stroke="'+(c?'#c9703a':'#33463a')+'" stroke-width="'+(c?wOf(c)*0.7:0.6)+'" stroke-linecap="round"/>';}
+  s+='<line x1="'+x+'" y1="'+y+'" x2="'+nx+'" y2="'+ny+'" stroke="'+(ok?'#39ff6a':'#2c4a36')+'" stroke-width="'+(ok?wOf(ok)*0.7:0.8)+'" stroke-linecap="round"/>';x=nx;y=ny;}
+ s+='<circle cx="'+x+'" cy="'+y+'" r="3" fill="#ffd86b"/>';return s+'</svg>';}
+function status(d){if(!d)return ['','à faire'];const nx=d.next?Date.parse(d.next):null;
+ if(d.mastered&&nx&&nx>Date.now())return ['m','maîtrisé'];if(d.mastered)return ['r','à réviser'];
+ if(d.err===0&&((d.cert!=null?d.cert:d.est)>=70))return ['m','maîtrisé'];return ['w','à retravailler'];}
+function drawForest(){const Qs=(F.questions&&F.questions[cur])||[];const el=$('forest');
+ if(!Qs.length){el.style.gridTemplateColumns='1fr';el.innerHTML='<div class="empty">Pas encore de page d\'exercices pour cette matière : la forêt est encore à planter. Dès qu\'une page existe, chaque question y pousse comme un petit arbre.</div>';$('srs').innerHTML='<div class="empty">Rien à réviser ici pour l\'instant.</div>';return;}
+ const cols=Math.ceil(Math.sqrt(Qs.length*1.4));el.style.gridTemplateColumns='repeat('+cols+',1fr)';const rows=Math.ceil(Qs.length/cols);el.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';el.style.height='100%';
+ el.innerHTML=Qs.map(function(q,i){const st=status(q.done);return '<div class="mini '+st[0]+'" data-i="'+i+'" title="'+esc(q.id+' '+st[1])+'">'+mini(q)+'<span>'+esc(q.id)+'</span></div>';}).join('');
+ el.querySelectorAll('.mini').forEach(function(m){m.onclick=function(){const u=F.pages&&F.pages[cur];if(u)window.open(u,'_blank');}});
+ // répétition espacée
+ const items=Qs.map(function(q){return {id:q.id,d:q.done,st:status(q.done)}});
+ const due=items.filter(function(it){return it.st[1]==='à réviser'||it.st[1]==='à retravailler'});
+ const later=items.filter(function(it){return it.st[0]==='m'&&it.d&&it.d.next}).sort(function(a,b){return Date.parse(a.d.next)-Date.parse(b.d.next)});
+ const todo=items.filter(function(it){return !it.d}).length;
+ let h='<div class="it"><span>À faire (jamais vues)</span><b>'+todo+'</b></div><div class="it"><span>À retravailler ou à réviser maintenant</span><b>'+due.length+'</b></div>';
+ later.slice(0,3).forEach(function(it){h+='<div class="it"><span>'+esc(it.id)+' : prochaine révision</span><span>'+new Date(it.d.next).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</span></div>';});
+ h+='<div class="leg">Une question maîtrisée revient après 2 j, puis 1 sem, 2 sem, 1 mois, 3 mois, 6 mois, 1 an : un filet de sécurité pour ne rien oublier d\'ici la L3. Mise à jour : '+esc(F.updated||'')+'.</div>';
+ $('srs').innerHTML=h;}
+function render(){$('tabs').innerHTML=SUBJ.map(function(s){return '<button class="tab'+(s[0]===cur?' on':'')+'" data-k="'+s[0]+'">'+s[1]+'</button>'}).join(' ');
+ $('tabs').querySelectorAll('.tab').forEach(function(b){b.onclick=function(){cur=b.dataset.k;try{localStorage.setItem('foret_cur',cur)}catch(e){}render();}});
+ $('bigLab').textContent='Arbre de méthode — '+SUBJ.filter(function(s){return s[0]===cur})[0][1];drawBig();drawForest();}
+try{cur=localStorage.getItem('foret_cur')||'RE'}catch(e){}
+render();window.addEventListener('resize',function(){drawBig()});
+$('ver').onclick=function(){$('hist').style.display='flex'};$('hist').onclick=function(){$('hist').style.display='none'};
+document.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(function(g){document.addEventListener(g,function(e){e.preventDefault()})});
+</script>
+<script>
+// Mise à jour automatique (copiée de ../index.html, clés namespacées « foret_ »).
+let lastCheck=0;
+async function checkForUpdate(){const now0=Date.now();if(now0-lastCheck<1500)return;lastCheck=now0;
+ try{const res=await fetch((location.pathname||'index.html')+'?_cb='+now0,{cache:'no-store'});if(!res.ok)return;
+  const tag=res.headers.get('etag')||res.headers.get('last-modified');if(!tag)return;
+  const stored=localStorage.getItem('foret_pageVersion');if(stored===null){localStorage.setItem('foret_pageVersion',tag);return;}
+  if(tag!==stored){const now=Date.now();let lastReload=0;try{lastReload=Number(sessionStorage.getItem('foret_lastUpdateReload'))||0}catch(e){}
+   if(now-lastReload<10000)return;try{localStorage.setItem('foret_pageVersion',tag);sessionStorage.setItem('foret_lastUpdateReload',String(now))}catch(e){}
+   location.replace(location.pathname+'?_r='+now);}}catch(e){}}
+checkForUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkForUpdate()});document.addEventListener('pointerdown',checkForUpdate,{passive:true});
+</script>
+</body></html>
