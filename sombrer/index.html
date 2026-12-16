@@ -43,6 +43,12 @@ h1{font-weight:300;font-size:58px;line-height:1;letter-spacing:10px;margin-right
 .wh svg{width:13px;height:13px}
 #pub{min-height:54px;padding:12px 6px 4px;font-size:15px;font-style:italic;line-height:1.35;opacity:.75}
 #ok{background:none;border:1px solid #c9a86a90;border-radius:99px;color:#e3cb94;font-family:'Jost',sans-serif;font-weight:300;font-size:11px;letter-spacing:4px;text-transform:uppercase;padding:13px 32px}
+#hx{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid #c9a86a60;background:#070b16;color:#e3cb94;font:300 26px/1 'Jost',sans-serif}
+#ver{padding:6px 10px}
+#glisse{font-size:16px;font-style:italic;opacity:.6;margin-bottom:18px}
+.wh{border-block:0;background:linear-gradient(#0000 80px,#c9a86a70 80px,#c9a86a70 81px,#c9a86a12 81px,#c9a86a12 119px,#c9a86a70 119px,#c9a86a70 120px,#0000 120px);-webkit-mask-image:linear-gradient(#0000,#000 25%,#000 75%,#0000)}
+.wh b{opacity:.35;transition:opacity .2s,transform .2s}
+.wh b.on{opacity:1;transform:scale(1.15)}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="menu">
@@ -60,14 +66,15 @@ h1{font-weight:300;font-size:58px;line-height:1;letter-spacing:10px;margin-right
 <button data-m="a">Commencer</button>
 <button id="dur"></button>
 </div>
-<button id="ver">Version v12 · Historique</button>
+<button id="ver">Version v13 · Historique</button>
 </div>
 <div id="opts"><div id="sheet">
+<p id="glisse">Glisse pour choisir</p>
 <div id="wheels"><div><h3>Durée</h3><div class="wh" id="WHT"></div></div><div><h3>Lucioles</h3><div class="wh" id="WHN"></div></div></div>
 <p id="pub"></p>
 <button id="ok">Valider</button>
 </div></div>
-<div id="hist"><b>Historique</b><p>v12 · 16 déc 2026 : une tape ou un geste vif réveille les dormeuses, elles s’agitent si on va plus vite que la vague, elles se tournent vers le doigt, z couleur d’eau, reflet de la largeur du soleil en courbes effilées.</p><p>v11 · 16 déc 2026 : une luciole par vague : il faut la prendre en haut de la vague et l’accompagner jusqu’en bas, sinon elle remonte. Lucioles en points dorés. Toucher la durée pour choisir le temps et le nombre de lucioles.</p><p>v10 · 16 déc 2026 : style art déco bleu nuit et or, lucioles redessinées, z couleur soleil qui apparaissent et s’effacent en douceur.</p><p>v9 · 16 déc 2026 : accueil simplifié, mise à jour automatique même en pleine partie, la vague s’arrête bien avant les lucioles endormies, les reflets ne changent plus de taille.</p><p>v8 · 16 déc 2026 : le reflet disparaît avec le soleil, vraies constellations (Orion, Cassiopée, les Pléiades), un son grave s’installe quand toutes sont posées, les lucioles partent beaucoup plus loin vers l’horizon.</p><p>v7 · 16 déc 2026 : z fins qui s’écrivent, elles se posent avant de s’endormir, vagues de formes variées sans trait blanc, halo sans cercle, un geste vif les réveille ou les excite, un geste lent les calme, une tape les écarte.</p><p>v6 · 16 déc 2026 : un mot d’introduction sur la respiration et la lenteur.</p><p>v5 · 16 déc 2026 : z tracés à la main, perspective (plus petites au loin), halo du doigt plus visible, les lumières s’éteignent quand elles ronflent, parfois l’une va se rendormir contre une autre, messages sur l’eau seulement en cas d’erreur, étoiles quand toutes dorment.</p><p>v4 · 16 déc 2026 : une seule luciole à la fois. Posées, elles baissent d’intensité, se blottissent, bougent avec les vagues, s’endorment après 1 à 3 secondes, et parfois l’une se réveille. Le soleil part du haut de l’écran.</p><p>v3 · 16 déc 2026 : les lucioles jouent au-dessus de l’eau, se calment et suivent le doigt avec souplesse, restent visibles, s’endorment avec de petits z. Coucher de soleil : 3 min de soleil, 3 min de lueur, 3 min jusqu’au noir.</p><p>v2 · 16 déc 2026 : les deux idées réunies. Le doigt descend avec la vague et ramène les lucioles, qui se posent et s’éteignent.</p><p>v1 · 16 déc 2026 : première version, les lucioles et la marée.</p><p>Toucher pour fermer</p></div>
+<div id="hist"><button id="hx" aria-label="Fermer">×</button><b>Historique</b><p>v13 · 16 déc 2026 : roues plus lisibles avec un petit cran sonore, historique ouvert seulement depuis son lien et fermé par une croix.</p><p>v12 · 16 déc 2026 : une tape ou un geste vif réveille les dormeuses, elles s’agitent si on va plus vite que la vague, elles se tournent vers le doigt, z couleur d’eau, reflet de la largeur du soleil en courbes effilées.</p><p>v11 · 16 déc 2026 : une luciole par vague : il faut la prendre en haut de la vague et l’accompagner jusqu’en bas, sinon elle remonte. Lucioles en points dorés. Toucher la durée pour choisir le temps et le nombre de lucioles.</p><p>v10 · 16 déc 2026 : style art déco bleu nuit et or, lucioles redessinées, z couleur soleil qui apparaissent et s’effacent en douceur.</p><p>v9 · 16 déc 2026 : accueil simplifié, mise à jour automatique même en pleine partie, la vague s’arrête bien avant les lucioles endormies, les reflets ne changent plus de taille.</p><p>v8 · 16 déc 2026 : le reflet disparaît avec le soleil, vraies constellations (Orion, Cassiopée, les Pléiades), un son grave s’installe quand toutes sont posées, les lucioles partent beaucoup plus loin vers l’horizon.</p><p>v7 · 16 déc 2026 : z fins qui s’écrivent, elles se posent avant de s’endormir, vagues de formes variées sans trait blanc, halo sans cercle, un geste vif les réveille ou les excite, un geste lent les calme, une tape les écarte.</p><p>v6 · 16 déc 2026 : un mot d’introduction sur la respiration et la lenteur.</p><p>v5 · 16 déc 2026 : z tracés à la main, perspective (plus petites au loin), halo du doigt plus visible, les lumières s’éteignent quand elles ronflent, parfois l’une va se rendormir contre une autre, messages sur l’eau seulement en cas d’erreur, étoiles quand toutes dorment.</p><p>v4 · 16 déc 2026 : une seule luciole à la fois. Posées, elles baissent d’intensité, se blottissent, bougent avec les vagues, s’endorment après 1 à 3 secondes, et parfois l’une se réveille. Le soleil part du haut de l’écran.</p><p>v3 · 16 déc 2026 : les lucioles jouent au-dessus de l’eau, se calment et suivent le doigt avec souplesse, restent visibles, s’endorment avec de petits z. Coucher de soleil : 3 min de soleil, 3 min de lueur, 3 min jusqu’au noir.</p><p>v2 · 16 déc 2026 : les deux idées réunies. Le doigt descend avec la vague et ramène les lucioles, qui se posent et s’éteignent.</p><p>v1 · 16 déc 2026 : première version, les lucioles et la marée.</p></div>
 <div id="tip"></div>
 <button id="out" aria-label="Revenir">×</button>
 <script>
@@ -256,8 +263,8 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;
 requestAnimationFrame(frame);
 window._jump=s=>{t=s};
 const hist=document.getElementById('hist');
-document.getElementById('ver').onclick=()=>hist.style.display='flex';
-hist.onclick=()=>hist.style.display='none';
+document.getElementById('ver').onclick=e=>{if(opts.style.display=='flex'||mode)return;hist.scrollTop=0;hist.style.display='flex'};
+document.getElementById('hx').onclick=()=>hist.style.display='none';
 ['touchmove','gesturestart','gesturechange','gestureend'].forEach(k=>document.addEventListener(k,e=>{if(k=='touchmove'&&(hist.contains(e.target)||e.target.closest&&e.target.closest('.wh')))return;e.preventDefault()},{passive:false}));
 // réglages : durée et nombre de lucioles
 const opts=document.getElementById('opts'),dur=document.getElementById('dur'),pub=document.getElementById('pub'),WHT=document.getElementById('WHT'),WHN=document.getElementById('WHN');
@@ -268,17 +275,23 @@ const lockSvg='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke
 function ad(){pub.textContent='En attente de l’installation de la pub. En attendant, vous avez débloqué.'}
 function wheel(el,vals,txt,locked){vals.forEach((v,i)=>{const b=document.createElement('b');b.innerHTML=txt(v)+(v==locked?lockSvg:'');
   b.onclick=()=>{el.scrollTo({top:i*40,behavior:'smooth'});if(v==locked)ad()};el.appendChild(b)});
- el.onscroll=()=>{if(vals[Math.round(el.scrollTop/40)]==locked)ad()}}
+ let cur=-1;const mark=()=>{const i=Math.max(0,Math.min(vals.length-1,Math.round(el.scrollTop/40)));if(i==cur)return;
+  if(cur>=0){el.children[cur].classList.remove('on');if(opts.style.display=='flex')tick()}cur=i;el.children[i].classList.add('on');if(vals[i]==locked)ad()};
+ el.onscroll=mark;mark()}
+let tac=null,lastTick=0;
+function tick(){if(!tac||performance.now()-lastTick<35)return;lastTick=performance.now();
+ const n=tac.currentTime,o=tac.createOscillator(),a=tac.createGain();o.type='triangle';o.frequency.setValueAtTime(1500,n);o.frequency.exponentialRampToValueAtTime(700,n+.04);
+ a.gain.setValueAtTime(.05,n);a.gain.exponentialRampToValueAtTime(.0001,n+.06);o.connect(a);a.connect(tac.destination);o.start(n);o.stop(n+.07)}
 wheel(WHT,TS,lab,1800);wheel(WHN,NS,String,100);
 try{const r=JSON.parse(localStorage.getItem('sombrer_reglages'));if(r&&TS.includes(r.D)&&NS.includes(r.N)){D=r.D;N=r.N}}catch(e){}
 label();
-dur.onclick=()=>{opts.style.display='flex';WHT.scrollTop=TS.indexOf(D)*40;WHN.scrollTop=NS.indexOf(N)*40;pub.textContent=''};
+dur.onclick=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback';tac=tac||new (window.AudioContext||window.webkitAudioContext)();tac.resume()}catch(e){}opts.style.display='flex';WHT.scrollTop=TS.indexOf(D)*40;WHN.scrollTop=NS.indexOf(N)*40;pub.textContent=''};
 opts.onclick=e=>{if(e.target==opts)opts.style.display='none'};
 document.getElementById('ok').onclick=()=>{D=TS[Math.min(30,Math.round(WHT.scrollTop/40))];N=NS[Math.min(99,Math.round(WHN.scrollTop/40))];
  try{localStorage.setItem('sombrer_reglages',JSON.stringify({D,N}))}catch(e){}
  label();opts.style.display='none'};
 // mise à jour automatique, y compris en pleine partie : la partie est gardée puis reprise
-const V=12;let lastCheck=0;
+const V=13;let lastCheck=0;
 async function checkForUpdate(){const n0=Date.now();if(document.hidden||n0-lastCheck<1500)return;lastCheck=n0;
  try{const res=await fetch(location.pathname+'?_cb='+n0,{cache:'no-store'});if(!res.ok)return;
   const m=(await res.text()).match(/id="ver">Version v(\d+)/);if(!m||+m[1]<=V)return;
