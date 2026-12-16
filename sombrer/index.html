@@ -21,16 +21,16 @@ button b{display:block;font-weight:400;font-size:22px;margin-bottom:6px}
 button span{font-size:14px;opacity:.65;line-height:1.4;display:block}
 #menu p{text-align:center;font-size:12px;opacity:.45;margin-top:18px}
 #out{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:8px;z-index:3;border:0;background:none;padding:14px;font-size:20px;opacity:.18;display:none}
-#tip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 34px);text-align:center;font-size:15px;opacity:0;transition:opacity 3s;pointer-events:none;z-index:1}
+#tip{position:fixed;left:0;right:0;top:49%;text-align:center;font-size:16px;font-style:italic;color:#e8cdb0;opacity:0;transition:opacity 1.2s;pointer-events:none;z-index:1}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="menu">
 <h1>sombrer</h1>
 <button data-m="a"><b>Commencer</b><span>Quand la vague vient vers toi, descends le doigt avec elle, à sa vitesse. Quand elle repart, lâche.</span></button>
 <p>9 minutes, puis tout s’éteint seul.<br>Son faible.<br>Pour l’installer : Partager, puis « Sur l’écran d’accueil ».</p>
-<button id="ver">Version v4 · Historique</button>
+<button id="ver">Version v5 · Historique</button>
 </div>
-<div id="hist"><b>Historique</b><p>v4 · 16 déc 2026 : une seule luciole à la fois. Posées, elles baissent d’intensité, se blottissent, bougent avec les vagues, s’endorment après 1 à 3 secondes, et parfois l’une se réveille. Le soleil part du haut de l’écran.</p><p>v3 · 16 déc 2026 : les lucioles jouent au-dessus de l’eau, se calment et suivent le doigt avec souplesse, restent visibles, s’endorment avec de petits z. Coucher de soleil : 3 min de soleil, 3 min de lueur, 3 min jusqu’au noir.</p><p>v2 · 16 déc 2026 : les deux idées réunies. Le doigt descend avec la vague et ramène les lucioles, qui se posent et s’éteignent.</p><p>v1 · 16 déc 2026 : première version, les lucioles et la marée.</p><p>Toucher pour fermer</p></div>
+<div id="hist"><b>Historique</b><p>v5 · 16 déc 2026 : z tracés à la main, perspective (plus petites au loin), halo du doigt plus visible, la mer recule si on tire à contretemps, les lumières s’éteignent quand elles ronflent, parfois l’une va se rendormir contre une autre, messages sur l’eau seulement en cas d’erreur, étoiles quand toutes dorment.</p><p>v4 · 16 déc 2026 : une seule luciole à la fois. Posées, elles baissent d’intensité, se blottissent, bougent avec les vagues, s’endorment après 1 à 3 secondes, et parfois l’une se réveille. Le soleil part du haut de l’écran.</p><p>v3 · 16 déc 2026 : les lucioles jouent au-dessus de l’eau, se calment et suivent le doigt avec souplesse, restent visibles, s’endorment avec de petits z. Coucher de soleil : 3 min de soleil, 3 min de lueur, 3 min jusqu’au noir.</p><p>v2 · 16 déc 2026 : les deux idées réunies. Le doigt descend avec la vague et ramène les lucioles, qui se posent et s’éteignent.</p><p>v1 · 16 déc 2026 : première version, les lucioles et la marée.</p><p>Toucher pour fermer</p></div>
 <div id="tip"></div>
 <button id="out" aria-label="Revenir">×</button>
 <script>
@@ -50,9 +50,9 @@ function audio(){try{
 }catch(e){ac=null}}
 function note(f,vol){if(!ac)return;const n=ac.currentTime,o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;a.gain.setValueAtTime(0,n);a.gain.linearRampToValueAtTime(vol,n+.8);a.gain.exponentialRampToValueAtTime(.0001,n+7);o.connect(a);a.connect(lp);o.start(n);o.stop(n+7.2)}
 const scale=[261.63,293.66,329.63,392,440,523.25];
-function fly(){const x=W*(.1+Math.random()*.8),y=H*(.1+Math.random()*.34);return{x,y,hx:x,hy:y,y0:y,p:Math.random()*9,q:Math.random()*99,fa:.45+Math.random()*.4,fb:.6+Math.random()*.5,dn:0,calm:0,slot:-1,zd:0,zt:0,vx:0,vy:0,w:0,held:false,z:0,s:0,tx:0,ty:0}}
+function fly(){const x=W*(.1+Math.random()*.8),y=H*(.1+Math.random()*.34);return{x,y,hx:x,hy:y,y0:y,p:Math.random()*9,q:Math.random()*99,fa:.45+Math.random()*.4,fb:.6+Math.random()*.5,dn:0,calm:0,slot:-1,zd:0,zt:0,ox:0,oy:0,gx:0,gy:0,sn:1,quiet:0,nap:0,vx:0,vy:0,w:0,held:false,z:0,s:0,tx:0,ty:0}}
 let ph=0,fx=0,fy=0,dxA=0,dyA=0,vx=0,vy=0,mood='',landed=0,nextWake=50;
-async function start(m){mode=m;t=0;done=0;ph=0;vx=vy=0;landed=0;nextWake=50;flies=Array.from({length:14},fly);audio();
+async function start(m){mode=m;t=0;done=0;ph=0;vx=vy=0;landed=0;nextWake=50;rec=party=tipT=0;flies=Array.from({length:14},fly);audio();
  menu.style.opacity=0;menu.style.pointerEvents='none';out.style.display='block';
  try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
 function stop(){mode=null;if(ac){ac.close();ac=null}if(lock){lock.release().catch(()=>{});lock=null}
@@ -65,6 +65,22 @@ cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;dxA+=e.clientX
 ['pointerup','pointercancel'].forEach(k=>addEventListener(k,e=>{if(e.pointerId!==pid)return;pid=null;touch=false}));
 function glow(x,y,r,rgb,a){if(a<.003)return;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 function say(m,txt){if(mood==m)return;mood=m;tip.textContent=txt;tip.style.opacity=txt?.5:0}
+// dix z minuscules tracés à la plume plate (42°), dessinés une fois
+const Z=[
+ 'M.2 .28C.4 .18 .6 .32 .8 .22L.22 .78C.42 .68 .6 .84 .82 .72',
+ 'M.18 .3Q.5 .2 .78 .26L.24 .76Q.5 .7 .84 .76',
+ 'M.22 .34C.3 .16 .58 .26 .76 .22C.6 .42 .4 .58 .24 .76C.46 .66 .62 .86 .8 .7',
+ 'M.25 .24L.76 .28C.56 .44 .42 .6 .26 .74L.78 .72',
+ 'M.16 .32C.34 .2 .6 .34 .82 .2C.58 .44 .46 .58 .2 .8C.4 .74 .66 .8 .84 .76',
+ 'M.28 .3Q.54 .14 .74 .28Q.5 .52 .28 .72Q.54 .62 .76 .78',
+ 'M.2 .24Q.48 .32 .8 .2L.2 .8Q.52 .7 .8 .8',
+ 'M.24 .34C.22 .18 .48 .28 .78 .24L.3 .7C.2 .84 .5 .7 .78 .78',
+ 'M.2 .28C.42 .24 .6 .26 .8 .28C.62 .46 .44 .54 .22 .74C.44 .78 .62 .72 .86 .66',
+ 'M.26 .26Q.5 .3 .72 .22L.28 .76Q.48 .66 .66 .76T.88 .66'
+].map(d=>{const c=document.createElement('canvas');c.width=c.height=72;const x=c.getContext('2d'),P=new Path2D(d);
+ x.strokeStyle='#e2d4fa';x.lineWidth=.06;x.lineCap='round';x.lineJoin='round';
+ for(let i=-6;i<=6;i++){const o=i/6*.034;x.setTransform(72,0,0,72,Math.cos(.733)*o*72,-Math.sin(.733)*o*72);x.stroke(P)}return c});
+let rec=0,party=0,tipT=0;
 const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
 function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;
@@ -76,10 +92,19 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;
   const T=10+6*k,inh=T*.45;ph=(ph+dt/T)%1;const u=ph*T,rising=u<inh;
   const x=rising?u/inh:1-(u-inh)/(T-inh);lvl=.5-.5*Math.cos(Math.PI*x);
   if(sea&&ac)sea.gain.value=.04+.16*lvl;
-  const hz=H*.34,front=H*.58+H*.16*lvl,want=H*.32/inh;
+  const hz=H*.34,want=H*.32/inh;
   if(dt>0){const a_=1-Math.exp(-dt*6);vx+=(dxA/dt-vx)*a_;vy+=(dyA/dt-vy)*a_;dxA=dyA=0}
   const speed=Math.hypot(vx,vy),fast=touch&&speed>Math.max(300,want*2.6),pulling=touch&&rising&&!fast&&vy>12;
-  if(t<150){if(fast)say('f','plus doucement');else if(pulling)say('ok','');else if(rising&&!touch)say('r','descends avec la vague');else if(!rising)say('x',touch?'lâche':'')}else if(!done)say('q','');
+  const all=flies.every(f=>f.z),early=touch&&!rising&&!fast&&vy>35;
+  if(all)party=Math.min(1,party+dt/6);
+  if(party>0&&party<dt/6+1e-9)[0,2,3,5].forEach(i=>note(scale[i]/2,.05*L));
+  rec+=((early?1:0)-rec)*(1-Math.exp(-dt*1.6));
+  const front=H*.58+H*.16*lvl-rec*H*.07;
+  tipT-=dt;
+  if(all||party||t>360)say('q','');
+  else if(fast){say('f','plus doucement');tipT=2}
+  else if(early){say('x','attends la vague');tipT=2}
+  else if(tipT<0)say('q','');
   g.globalAlpha=L;
   // ciel
   let q=g.createLinearGradient(0,0,0,hz);
@@ -91,6 +116,9 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;
   glow(W/2,sy,R*4.5,'255,140,60',.55*(1-tw));
   if(sy-R<hz){q=g.createLinearGradient(0,sy-R,0,sy+R);q.addColorStop(0,'#ffb45e');q.addColorStop(1,'#f0672c');g.fillStyle=q;g.beginPath();g.arc(W/2,sy,R,0,7);g.fill()}
   g.restore();
+  // étoiles, quand toutes dorment
+  if(party>0)for(let i=0;i<70;i++){const a=sm(party*3-i/35)*(.35+.3*Math.sin(t*.6+i*1.7));if(a<=0)continue;
+   g.fillStyle=`rgba(255,240,215,${a})`;g.beginPath();g.arc((i*.618034%1)*W,8+(i*.754877%1)*(hz-24),.8+(i%3)*.5,0,7);g.fill()}
   // sable
   g.fillStyle=`rgb(${mix([58,39,27],[27,22,27],tw)})`;g.fillRect(0,hz,W,H-hz);
   // mer
@@ -100,8 +128,8 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;
   g.beginPath();for(let px=-8;px<=W+16;px+=8)g.lineTo(px,edge(px));g.strokeStyle=`rgba(215,215,225,${.12+.22*lvl})`;g.lineWidth=2;g.stroke();
   for(let j=0;j<9;j++){const yy=hz+6+j*j*(front-hz)/85,ww=(18+j*9)*(.8+.2*Math.sin(t*.5+j*2));
    g.strokeStyle=`rgba(255,${150+j*4},90,${(.4-j*.035)*(1-.85*tw)})`;g.lineWidth=1.5;g.beginPath();g.moveTo(W/2-ww+Math.sin(t*.3+j)*8,yy);g.lineTo(W/2+ww+Math.sin(t*.3+j)*8,yy);g.stroke()}
-  if(touch&&!done)glow(fx,fy,120,fast?'150,170,210':'255,205,150',pulling?.11:.05);
-  if(t>nextWake&&t<360){const zs=flies.filter(f=>f.z&&f.zt>15);
+  if(touch&&!done){glow(fx,fy,135,fast?'170,190,230':'255,220,170',pulling?.3:.22);g.strokeStyle=`rgba(255,230,190,${.28+.08*Math.sin(t*2)})`;g.lineWidth=1.2;g.beginPath();g.arc(fx,fy,46,0,7);g.stroke()}
+  if(t>nextWake&&t<360&&!all){const zs=flies.filter(f=>f.z&&f.zt>15);
    if(zs.length){const f=zs[Math.random()*zs.length|0];f.z=0;f.slot=-1;f.calm=1;f.w=0;f.q+=9;f.dn=Math.max(0,f.y-H*(.45+.13*Math.sin(f.q*f.fb+f.p*2)))}
    nextWake=t+25+Math.random()*40}
   // choix : une seule luciole sous l'attraction
@@ -123,19 +151,25 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;
     const v_=Math.hypot(f.vx,f.vy);if(v_>170){f.vx*=170/v_;f.vy*=170/v_}
     f.x+=f.vx*dt;f.y+=f.vy*dt;f.x=Math.max(14,Math.min(W-14,f.x));f.y=Math.max(24,Math.min(H-30,f.y));
     if(f.w>.3)f.dn=Math.max(0,f.y-by);else f.dn*=Math.exp(-dt*.07);
-    if(f.held&&f.y>H*.7){f.z=1;f.held=false;f.zt=0;f.zd=1+2*Math.random();landed++;
+    if(f.held&&f.y>H*.7){f.z=1;f.held=false;f.zt=0;f.zd=1+2*Math.random();f.ox=f.oy=f.gx=f.gy=f.quiet=0;f.sn=1;f.nap=Math.random()<.4?f.zd+2.5+Math.random()*3:0;landed++;
      const used=new Set(flies.map(o=>o.slot));let i=0;while(used.has(i))i++;f.slot=i;note(scale[landed%6]/2,.07*L)}
    }else{f.s=Math.min(1,f.s+dt/4);f.zt+=dt;
     const i=f.slot,rr=i?21*Math.sqrt(i):0,an=i*2.39996,sw=lvl-.5;
-    f.tx=W/2+Math.cos(an)*rr*1.45+Math.sin(t*.35+f.p)*2.5+sw*7;f.ty=H*.865+Math.sin(an)*rr*.8+sw*13+Math.cos(t*.3+f.p)*2;
+    const bx=W/2+Math.cos(an)*rr*1.45,by_=H*.865+Math.sin(an)*rr*.8;
+    if(f.nap&&f.zt>f.nap){f.nap=0;let o=null,od=1e9;for(const q of flies){if(q==f||!q.z)continue;const d=Math.hypot(q.x-f.x,q.y-f.y);if(d<od){od=d;o=q}}
+     if(o&&od>13){f.gx=(o.x-f.x)*(1-12/od);f.gy=(o.y-f.y)*(1-12/od);f.quiet=5}}
+    f.quiet=Math.max(0,f.quiet-dt);f.sn+=((f.quiet>0?0:1)-f.sn)*(1-Math.exp(-dt*2));
+    const mv=1-Math.exp(-dt*(f.quiet<4.2?.8:0));f.ox+=(f.gx-f.ox)*mv;f.oy+=(f.gy-f.oy)*mv;
+    f.tx=bx+f.ox+Math.sin(t*.35+f.p)*2.5+sw*7;f.ty=by_+f.oy+sw*13+Math.cos(t*.3+f.p)*2;
     f.vx+=((f.tx-f.x)*1.7-f.vx*2.6)*dt;f.vy+=((f.ty-f.y)*1.7-f.vy*2.6)*dt;f.x+=f.vx*dt;f.y+=f.vy*dt}
-   const e=sm(f.s),br=.5+.5*Math.sin(t*1.05+f.p*3),b=(.5+.14*br)*(1-e)+(.17+.17*br)*e;
-   glow(f.x,f.y,38,mix([255,176,84],[196,150,235],e).join(),b);
-   glow(f.x,f.y,6.5,mix([255,230,175],[232,205,255],e).join(),Math.min(1,b*1.7));
-   const za=f.z?sm((f.zt-f.zd)/1.5):0;
+   const e=sm(f.s),br=.5+.5*Math.sin(t*1.05+f.p*3),off=f.z?sm((f.zt-f.zd)/8):0,b=(.5+.14*br)*(1-e)+(.17+.17*br)*e*(1-.78*off);
+   const sc=.42+.58*sm((f.y-H*.31)/(H*.31));
+   glow(f.x,f.y,38*sc,mix([255,176,84],[196,150,235],e).join(),b);
+   glow(f.x,f.y,6.5*sc,mix([255,230,175],[232,205,255],e).join(),Math.min(1,b*1.7));
+   const za=f.z?sm((f.zt-f.zd)/1.5)*f.sn:0;
    if(za>0)for(let j=0;j<3;j++){const z=(t/6+j/3+f.p*.02)%1;
-    g.fillStyle=`rgba(222,205,250,${Math.sin(Math.PI*z)*.6*za})`;g.font=`italic ${9+z*7}px Georgia,serif`;
-    g.fillText('z',f.x+8+z*14+Math.sin(z*5)*4,f.y-12-z*44)}
+    const n=Math.floor(t/6+j/3+f.p*.02),h=Math.abs(Math.sin(n*127.1+j*311.7+f.q*74.7)*43758.5)%1,sz=16+z*10;
+    g.globalAlpha=L*Math.sin(Math.PI*z)*.75*za;g.drawImage(Z[h*10|0],f.x+4+z*14+Math.sin(z*5)*4,f.y-20-z*44,sz,sz);g.globalAlpha=L}
   }
   g.globalAlpha=1;
  }
