@@ -28,9 +28,9 @@ button span{font-size:14px;opacity:.65;line-height:1.4;display:block}
 <h1>sombrer</h1>
 <button data-m="a"><b>Commencer</b><span>Quand la vague vient vers toi, descends le doigt avec elle, à sa vitesse. Quand elle repart, lâche.</span></button>
 <p>9 minutes, puis tout s’éteint seul.<br>Son faible.<br>Pour l’installer : Partager, puis « Sur l’écran d’accueil ».</p>
-<button id="ver">Version v3 · Historique</button>
+<button id="ver">Version v4 · Historique</button>
 </div>
-<div id="hist"><b>Historique</b><p>v3 · 16 déc 2026 : les lucioles jouent au-dessus de l’eau, se calment et suivent le doigt avec souplesse, restent visibles, s’endorment avec de petits z. Coucher de soleil : 3 min de soleil, 3 min de lueur, 3 min jusqu’au noir.</p><p>v2 · 16 déc 2026 : les deux idées réunies. Le doigt descend avec la vague et ramène les lucioles, qui se posent et s’éteignent.</p><p>v1 · 16 déc 2026 : première version, les lucioles et la marée.</p><p>Toucher pour fermer</p></div>
+<div id="hist"><b>Historique</b><p>v4 · 16 déc 2026 : une seule luciole à la fois. Posées, elles baissent d’intensité, se blottissent, bougent avec les vagues, s’endorment après 1 à 3 secondes, et parfois l’une se réveille. Le soleil part du haut de l’écran.</p><p>v3 · 16 déc 2026 : les lucioles jouent au-dessus de l’eau, se calment et suivent le doigt avec souplesse, restent visibles, s’endorment avec de petits z. Coucher de soleil : 3 min de soleil, 3 min de lueur, 3 min jusqu’au noir.</p><p>v2 · 16 déc 2026 : les deux idées réunies. Le doigt descend avec la vague et ramène les lucioles, qui se posent et s’éteignent.</p><p>v1 · 16 déc 2026 : première version, les lucioles et la marée.</p><p>Toucher pour fermer</p></div>
 <div id="tip"></div>
 <button id="out" aria-label="Revenir">×</button>
 <script>
@@ -50,9 +50,9 @@ function audio(){try{
 }catch(e){ac=null}}
 function note(f,vol){if(!ac)return;const n=ac.currentTime,o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;a.gain.setValueAtTime(0,n);a.gain.linearRampToValueAtTime(vol,n+.8);a.gain.exponentialRampToValueAtTime(.0001,n+7);o.connect(a);a.connect(lp);o.start(n);o.stop(n+7.2)}
 const scale=[261.63,293.66,329.63,392,440,523.25];
-function fly(){const x=W*(.1+Math.random()*.8),y=H*(.1+Math.random()*.34);return{x,y,hx:x,hy:y,y0:y,p:Math.random()*9,q:Math.random()*99,fa:.45+Math.random()*.4,fb:.6+Math.random()*.5,dn:0,calm:0,vx:0,vy:0,w:0,held:false,z:0,s:0,tx:0,ty:0}}
-let ph=0,fx=0,fy=0,dxA=0,dyA=0,vx=0,vy=0,mood='',landed=0;
-async function start(m){mode=m;t=0;done=0;ph=0;vx=vy=0;landed=0;flies=Array.from({length:14},fly);audio();
+function fly(){const x=W*(.1+Math.random()*.8),y=H*(.1+Math.random()*.34);return{x,y,hx:x,hy:y,y0:y,p:Math.random()*9,q:Math.random()*99,fa:.45+Math.random()*.4,fb:.6+Math.random()*.5,dn:0,calm:0,slot:-1,zd:0,zt:0,vx:0,vy:0,w:0,held:false,z:0,s:0,tx:0,ty:0}}
+let ph=0,fx=0,fy=0,dxA=0,dyA=0,vx=0,vy=0,mood='',landed=0,nextWake=50;
+async function start(m){mode=m;t=0;done=0;ph=0;vx=vy=0;landed=0;nextWake=50;flies=Array.from({length:14},fly);audio();
  menu.style.opacity=0;menu.style.pointerEvents='none';out.style.display='block';
  try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
 function stop(){mode=null;if(ac){ac.close();ac=null}if(lock){lock.release().catch(()=>{});lock=null}
@@ -76,7 +76,7 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;
   const T=10+6*k,inh=T*.45;ph=(ph+dt/T)%1;const u=ph*T,rising=u<inh;
   const x=rising?u/inh:1-(u-inh)/(T-inh);lvl=.5-.5*Math.cos(Math.PI*x);
   if(sea&&ac)sea.gain.value=.04+.16*lvl;
-  const hz=H*.2,front=H*.5+H*.22*lvl,want=H*.32/inh;
+  const hz=H*.34,front=H*.58+H*.16*lvl,want=H*.32/inh;
   if(dt>0){const a_=1-Math.exp(-dt*6);vx+=(dxA/dt-vx)*a_;vy+=(dyA/dt-vy)*a_;dxA=dyA=0}
   const speed=Math.hypot(vx,vy),fast=touch&&speed>Math.max(300,want*2.6),pulling=touch&&rising&&!fast&&vy>12;
   if(t<150){if(fast)say('f','plus doucement');else if(pulling)say('ok','');else if(rising&&!touch)say('r','descends avec la vague');else if(!rising)say('x',touch?'lâche':'')}else if(!done)say('q','');
@@ -86,7 +86,7 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;
   q.addColorStop(0,`rgb(${mix([46,26,48],[10,11,28],tw)})`);q.addColorStop(1,`rgb(${mix([205,100,48],[66,48,86],tw)})`);
   g.fillStyle=q;g.fillRect(0,0,W,hz);
   // soleil
-  const R=Math.min(W*.13,54),sy=hz-R*1.5+sm(sp*.85+.15*sp*sp)*R*2.7,so=1-sp;
+  const R=Math.min(W*.13,54),sy=R+H*.035+sp*(hz+R*1.15-R-H*.035);
   g.save();g.beginPath();g.rect(0,0,W,hz);g.clip();
   glow(W/2,sy,R*4.5,'255,140,60',.55*(1-tw));
   if(sy-R<hz){q=g.createLinearGradient(0,sy-R,0,sy+R);q.addColorStop(0,'#ffb45e');q.addColorStop(1,'#f0672c');g.fillStyle=q;g.beginPath();g.arc(W/2,sy,R,0,7);g.fill()}
@@ -101,15 +101,19 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;
   for(let j=0;j<9;j++){const yy=hz+6+j*j*(front-hz)/85,ww=(18+j*9)*(.8+.2*Math.sin(t*.5+j*2));
    g.strokeStyle=`rgba(255,${150+j*4},90,${(.4-j*.035)*(1-.85*tw)})`;g.lineWidth=1.5;g.beginPath();g.moveTo(W/2-ww+Math.sin(t*.3+j)*8,yy);g.lineTo(W/2+ww+Math.sin(t*.3+j)*8,yy);g.stroke()}
   if(touch&&!done)glow(fx,fy,120,fast?'150,170,210':'255,205,150',pulling?.11:.05);
-  // choix : deux lucioles au plus sous l'attraction
+  if(t>nextWake&&t<360){const zs=flies.filter(f=>f.z&&f.zt>15);
+   if(zs.length){const f=zs[Math.random()*zs.length|0];f.z=0;f.slot=-1;f.calm=1;f.w=0;f.q+=9;f.dn=Math.max(0,f.y-H*(.45+.13*Math.sin(f.q*f.fb+f.p*2)))}
+   nextWake=t+25+Math.random()*40}
+  // choix : une seule luciole sous l'attraction
   let held=0;for(const f of flies){if(f.held&&(!touch||fast||Math.hypot(f.x-fx,f.y-fy)>300))f.held=false;if(f.held)held++}
-  if(pulling&&held<2){let best=null,bd=190;for(const f of flies){if(f.z||f.held)continue;const d=Math.hypot(f.x-fx,f.y-fy);if(d<bd){bd=d;best=f}}if(best)best.held=true}
+  if(pulling&&held<1){let best=null,bd=190;for(const f of flies){if(f.z||f.held)continue;const d=Math.hypot(f.x-fx,f.y-fy);if(d<bd){bd=d;best=f}}if(best)best.held=true}
   for(const f of flies){f.p+=dt*.3;
    if(!f.z){
     f.w+=((f.held&&touch&&!fast&&rising?1:0)-f.w)*(1-Math.exp(-dt*1.8));
     f.calm+=((f.w>.3?1:0)-f.calm)*(1-Math.exp(-dt*(f.w>.3?1.5:.12)));
     const ex=1-.85*f.calm;f.q+=dt*ex;
-    const by=H*(.31+.14*Math.sin(f.q*f.fb+f.p*2));
+    f.s=Math.max(0,f.s-dt/4);
+    const by=H*(.45+.13*Math.sin(f.q*f.fb+f.p*2));
     f.hx=W*(.5+.36*Math.sin(f.q*f.fa+f.p))+Math.sin(f.q*3.1+f.p)*16*ex;f.hy=by+f.dn+Math.cos(f.q*3.7+f.p)*14*ex;
     let ax=(f.hx-f.x)*1.3,ay=(f.hy-f.y)*1.3;
     ax=ax*(1-f.w)+(fx-f.x)*2.8*f.w;ay=ay*(1-f.w)+(fy+44-f.y)*2.8*f.w;
@@ -119,15 +123,18 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;
     const v_=Math.hypot(f.vx,f.vy);if(v_>170){f.vx*=170/v_;f.vy*=170/v_}
     f.x+=f.vx*dt;f.y+=f.vy*dt;f.x=Math.max(14,Math.min(W-14,f.x));f.y=Math.max(24,Math.min(H-30,f.y));
     if(f.w>.3)f.dn=Math.max(0,f.y-by);else f.dn*=Math.exp(-dt*.07);
-    if(f.held&&f.y>H*.64){f.z=1;f.held=false;const i=landed++;
-     const col=i%4,row=i/4|0;f.tx=W*(.14+col*.235+(row%2)*.05);f.ty=H*(.79+row*.048);note(scale[landed%6]/2,.07*L)}
-   }else{f.s=Math.min(1,f.s+dt/4);
+    if(f.held&&f.y>H*.7){f.z=1;f.held=false;f.zt=0;f.zd=1+2*Math.random();landed++;
+     const used=new Set(flies.map(o=>o.slot));let i=0;while(used.has(i))i++;f.slot=i;note(scale[landed%6]/2,.07*L)}
+   }else{f.s=Math.min(1,f.s+dt/4);f.zt+=dt;
+    const i=f.slot,rr=i?21*Math.sqrt(i):0,an=i*2.39996,sw=lvl-.5;
+    f.tx=W/2+Math.cos(an)*rr*1.45+Math.sin(t*.35+f.p)*2.5+sw*7;f.ty=H*.865+Math.sin(an)*rr*.8+sw*13+Math.cos(t*.3+f.p)*2;
     f.vx+=((f.tx-f.x)*1.7-f.vx*2.6)*dt;f.vy+=((f.ty-f.y)*1.7-f.vy*2.6)*dt;f.x+=f.vx*dt;f.y+=f.vy*dt}
-   const e=sm(f.s),br=.5+.5*Math.sin(t*1.05+f.p*3),b=(.5+.14*br)*(1-e)+(.3+.3*br)*e;
+   const e=sm(f.s),br=.5+.5*Math.sin(t*1.05+f.p*3),b=(.5+.14*br)*(1-e)+(.17+.17*br)*e;
    glow(f.x,f.y,38,mix([255,176,84],[196,150,235],e).join(),b);
    glow(f.x,f.y,6.5,mix([255,230,175],[232,205,255],e).join(),Math.min(1,b*1.7));
-   if(e>.3)for(let j=0;j<3;j++){const z=(t/6+j/3+f.p*.02)%1;
-    g.fillStyle=`rgba(222,205,250,${Math.sin(Math.PI*z)*.65*(e-.3)/.7})`;g.font=`italic ${9+z*7}px Georgia,serif`;
+   const za=f.z?sm((f.zt-f.zd)/1.5):0;
+   if(za>0)for(let j=0;j<3;j++){const z=(t/6+j/3+f.p*.02)%1;
+    g.fillStyle=`rgba(222,205,250,${Math.sin(Math.PI*z)*.6*za})`;g.font=`italic ${9+z*7}px Georgia,serif`;
     g.fillText('z',f.x+8+z*14+Math.sin(z*5)*4,f.y-12-z*44)}
   }
   g.globalAlpha=1;
