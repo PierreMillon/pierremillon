@@ -60,14 +60,14 @@ h1{font-weight:300;font-size:58px;line-height:1;letter-spacing:10px;margin-right
 <button data-m="a">Commencer</button>
 <button id="dur"></button>
 </div>
-<button id="ver">Version v11 · Historique</button>
+<button id="ver">Version v12 · Historique</button>
 </div>
 <div id="opts"><div id="sheet">
 <div id="wheels"><div><h3>Durée</h3><div class="wh" id="WHT"></div></div><div><h3>Lucioles</h3><div class="wh" id="WHN"></div></div></div>
 <p id="pub"></p>
 <button id="ok">Valider</button>
 </div></div>
-<div id="hist"><b>Historique</b><p>v11 · 16 déc 2026 : une luciole par vague : il faut la prendre en haut de la vague et l’accompagner jusqu’en bas, sinon elle remonte. Lucioles en points dorés. Toucher la durée pour choisir le temps et le nombre de lucioles.</p><p>v10 · 16 déc 2026 : style art déco bleu nuit et or, lucioles redessinées, z couleur soleil qui apparaissent et s’effacent en douceur.</p><p>v9 · 16 déc 2026 : accueil simplifié, mise à jour automatique même en pleine partie, la vague s’arrête bien avant les lucioles endormies, les reflets ne changent plus de taille.</p><p>v8 · 16 déc 2026 : le reflet disparaît avec le soleil, vraies constellations (Orion, Cassiopée, les Pléiades), un son grave s’installe quand toutes sont posées, les lucioles partent beaucoup plus loin vers l’horizon.</p><p>v7 · 16 déc 2026 : z fins qui s’écrivent, elles se posent avant de s’endormir, vagues de formes variées sans trait blanc, halo sans cercle, un geste vif les réveille ou les excite, un geste lent les calme, une tape les écarte.</p><p>v6 · 16 déc 2026 : un mot d’introduction sur la respiration et la lenteur.</p><p>v5 · 16 déc 2026 : z tracés à la main, perspective (plus petites au loin), halo du doigt plus visible, les lumières s’éteignent quand elles ronflent, parfois l’une va se rendormir contre une autre, messages sur l’eau seulement en cas d’erreur, étoiles quand toutes dorment.</p><p>v4 · 16 déc 2026 : une seule luciole à la fois. Posées, elles baissent d’intensité, se blottissent, bougent avec les vagues, s’endorment après 1 à 3 secondes, et parfois l’une se réveille. Le soleil part du haut de l’écran.</p><p>v3 · 16 déc 2026 : les lucioles jouent au-dessus de l’eau, se calment et suivent le doigt avec souplesse, restent visibles, s’endorment avec de petits z. Coucher de soleil : 3 min de soleil, 3 min de lueur, 3 min jusqu’au noir.</p><p>v2 · 16 déc 2026 : les deux idées réunies. Le doigt descend avec la vague et ramène les lucioles, qui se posent et s’éteignent.</p><p>v1 · 16 déc 2026 : première version, les lucioles et la marée.</p><p>Toucher pour fermer</p></div>
+<div id="hist"><b>Historique</b><p>v12 · 16 déc 2026 : une tape ou un geste vif réveille les dormeuses, elles s’agitent si on va plus vite que la vague, elles se tournent vers le doigt, z couleur d’eau, reflet de la largeur du soleil en courbes effilées.</p><p>v11 · 16 déc 2026 : une luciole par vague : il faut la prendre en haut de la vague et l’accompagner jusqu’en bas, sinon elle remonte. Lucioles en points dorés. Toucher la durée pour choisir le temps et le nombre de lucioles.</p><p>v10 · 16 déc 2026 : style art déco bleu nuit et or, lucioles redessinées, z couleur soleil qui apparaissent et s’effacent en douceur.</p><p>v9 · 16 déc 2026 : accueil simplifié, mise à jour automatique même en pleine partie, la vague s’arrête bien avant les lucioles endormies, les reflets ne changent plus de taille.</p><p>v8 · 16 déc 2026 : le reflet disparaît avec le soleil, vraies constellations (Orion, Cassiopée, les Pléiades), un son grave s’installe quand toutes sont posées, les lucioles partent beaucoup plus loin vers l’horizon.</p><p>v7 · 16 déc 2026 : z fins qui s’écrivent, elles se posent avant de s’endormir, vagues de formes variées sans trait blanc, halo sans cercle, un geste vif les réveille ou les excite, un geste lent les calme, une tape les écarte.</p><p>v6 · 16 déc 2026 : un mot d’introduction sur la respiration et la lenteur.</p><p>v5 · 16 déc 2026 : z tracés à la main, perspective (plus petites au loin), halo du doigt plus visible, les lumières s’éteignent quand elles ronflent, parfois l’une va se rendormir contre une autre, messages sur l’eau seulement en cas d’erreur, étoiles quand toutes dorment.</p><p>v4 · 16 déc 2026 : une seule luciole à la fois. Posées, elles baissent d’intensité, se blottissent, bougent avec les vagues, s’endorment après 1 à 3 secondes, et parfois l’une se réveille. Le soleil part du haut de l’écran.</p><p>v3 · 16 déc 2026 : les lucioles jouent au-dessus de l’eau, se calment et suivent le doigt avec souplesse, restent visibles, s’endorment avec de petits z. Coucher de soleil : 3 min de soleil, 3 min de lueur, 3 min jusqu’au noir.</p><p>v2 · 16 déc 2026 : les deux idées réunies. Le doigt descend avec la vague et ramène les lucioles, qui se posent et s’éteignent.</p><p>v1 · 16 déc 2026 : première version, les lucioles et la marée.</p><p>Toucher pour fermer</p></div>
 <div id="tip"></div>
 <button id="out" aria-label="Revenir">×</button>
 <script>
@@ -87,7 +87,7 @@ function audio(){try{
 }catch(e){ac=null}}
 function note(f,vol){if(!ac)return;const n=ac.currentTime,o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;a.gain.setValueAtTime(0,n);a.gain.linearRampToValueAtTime(vol,n+.8);a.gain.exponentialRampToValueAtTime(.0001,n+7);o.connect(a);a.connect(lp);o.start(n);o.stop(n+7.2)}
 const scale=[261.63,293.66,329.63,392,440,523.25];
-function fly(){const x=W*(.1+Math.random()*.8),y=H*(.1+Math.random()*.34);return{x,y,hx:x,hy:y,y0:y,p:Math.random()*9,q:Math.random()*99,fa:.45+Math.random()*.4,fb:.6+Math.random()*.5,dn:0,calm:0,slot:-1,zd:0,zt:0,posed:false,boost:0,zi:[-1,-1,-1],zn:[],ox:0,oy:0,gx:0,gy:0,sn:1,quiet:0,nap:0,vx:0,vy:0,w:0,held:false,z:0,s:0,tx:0,ty:0}}
+function fly(){const x=W*(.1+Math.random()*.8),y=H*(.1+Math.random()*.34);return{x,y,hx:x,hy:y,y0:y,p:Math.random()*9,q:Math.random()*99,fa:.45+Math.random()*.4,fb:.6+Math.random()*.5,dn:0,calm:0,slot:-1,zd:0,zt:0,hx_:0,hy_:-1,posed:false,boost:0,zi:[-1,-1,-1],zn:[],ox:0,oy:0,gx:0,gy:0,sn:1,quiet:0,nap:0,vx:0,vy:0,w:0,held:false,z:0,s:0,tx:0,ty:0}}
 let ph=0,fx=0,fy=0,dxA=0,dyA=0,vx=0,vy=0,mood='',landed=0,nextWake=50;
 async function start(m){mode=m;t=0;done=0;ph=0;vx=vy=0;landed=0;nextWake=50;party=tipT=0;deepOn=false;flies=Array.from({length:N},fly);audio();
  menu.style.opacity=0;menu.style.pointerEvents='none';out.style.display='block';
@@ -97,16 +97,22 @@ function stop(){mode=null;if(ac){ac.close();ac=null}if(lock){lock.release().catc
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m));
 out.onclick=stop;
 let pid=null,tap=null;
-function scatter(x,y){for(const f of flies){const dx=f.x-x,dy=f.y-y,d=Math.hypot(dx,dy)||1,R=f.z?80:160;if(d<R){const F=(f.z?110:250)*(1-d/R);f.vx+=dx/d*F;f.vy+=dy/d*F;f.held=false;f.w=0}}}
+function wakeUp(f,x){f.z=0;f.slot=-1;f.calm=0;f.w=0;f.zt=0;f.dn=Math.max(0,f.y-H*(.345+.175*(.5+.5*Math.sin(f.q*f.fb+f.p*2))));f.vx+=(f.x-x)*2;f.vy-=130;f.boost=1.5;nextWake=Math.max(nextWake,t+25)}
+function scatter(x,y){for(const f of flies){if(f.z&&Math.hypot(f.x-x,f.y-y)<55){wakeUp(f,x);continue}const dx=f.x-x,dy=f.y-y,d=Math.hypot(dx,dy)||1,R=f.z?80:160;if(d<R){const F=(f.z?110:250)*(1-d/R);f.vx+=dx/d*F;f.vy+=dy/d*F;f.held=false;f.w=0}}}
 cv.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(_){}touch=true;fy=e.clientY;fx=e.clientX;tap={x:fx,y:fy,at:t};if(mode&&!ac&&!done)audio();dxA=dyA=vx=vy=0;if(ac)ac.resume()});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;dxA+=e.clientX-fx;dyA+=e.clientY-fy;fy=e.clientY;fx=e.clientX});
 ['pointerup','pointercancel'].forEach(k=>addEventListener(k,e=>{if(e.pointerId!==pid)return;pid=null;touch=false;if(mode&&k=='pointerup'&&tap&&t-tap.at<.35&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<12)scatter(e.clientX,e.clientY);tap=null}));
 function glow(x,y,r,rgb,a){if(a<.003)return;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
-function firefly(f,sc,b,e,rgb){
+function firefly(f,sc,b,e,rgb,dt){
+ let ux=f.vx,uy=f.vy;if(f.held&&touch){ux=fx-f.x;uy=fy-f.y}
+ const n=Math.hypot(ux,uy);if(n>2){const k=1-Math.exp(-dt*5);f.hx_+=(ux/n-f.hx_)*k;f.hy_+=(uy/n-f.hy_)*k}
  glow(f.x,f.y,30*sc,rgb,b*.75);
  glow(f.x,f.y,8*sc,rgb,Math.min(1,b*1.3));
- g.fillStyle=`rgba(${e>.5?'226,206,246':'255,228,166'},${Math.min(1,b*1.9)})`;
- g.beginPath();g.arc(f.x,f.y,Math.max(.7,2.6*sc),0,7);g.fill()}
+ const c=e>.5?'226,206,246':'255,228,166',a=Math.min(1,b*1.9),r=Math.max(.7,2.6*sc),h=Math.hypot(f.hx_,f.hy_)||1,cx=f.hx_/h,cy=f.hy_/h;
+ const l=r*(2.6+2.4*f.w)*(1-e);
+ if(l>r){const tx=f.x-cx*l,ty=f.y-cy*l,q=g.createLinearGradient(f.x,f.y,tx,ty);q.addColorStop(0,`rgba(${c},${a*.85})`);q.addColorStop(1,`rgba(${c},0)`);
+  g.fillStyle=q;g.beginPath();g.moveTo(f.x-cy*r*.9,f.y+cx*r*.9);g.quadraticCurveTo(f.x-cx*l*.5-cy*r*.25,f.y-cy*l*.5+cx*r*.25,tx,ty);g.quadraticCurveTo(f.x-cx*l*.5+cy*r*.25,f.y-cy*l*.5-cx*r*.25,f.x+cy*r*.9,f.y-cx*r*.9);g.fill()}
+ g.fillStyle=`rgba(${c},${a})`;g.beginPath();g.arc(f.x,f.y,r,0,7);g.fill()}
 function say(m,txt){if(mood==m)return;mood=m;tip.textContent=txt;tip.style.opacity=txt?.5:0}
 // dix z minuscules tracés à la plume plate (42°), dessinés une fois
 const Z=[
@@ -123,7 +129,7 @@ const Z=[
 ].map(d=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',d);return{P:new Path2D(d),len:e.getTotalLength()+.05}});
 let zLast=[];
 function pickZ(f){let i;do i=Math.random()*10|0;while(zLast.includes(i)||f.zi.includes(i));zLast=[...zLast,i].slice(-3);return i}
-function drawZ(i,x,y,sz,a){const z=Z[i];g.save();g.globalAlpha=a;g.strokeStyle='#ffae68';g.lineWidth=.026;g.lineCap='round';g.lineJoin='round';
+function drawZ(i,x,y,sz,a){const z=Z[i];g.save();g.globalAlpha=a;g.strokeStyle='#8eabda';g.lineWidth=.026;g.lineCap='round';g.lineJoin='round';
  g.translate(x,y);g.scale(sz,sz);
  for(let k=-1;k<=1;k++){const o=k*.015;g.save();g.translate(Math.cos(.733)*o,-Math.sin(.733)*o);g.stroke(z.P);g.restore()}g.restore()}
 let party=0,tipT=0,took=false,wA=0,wB=1,wT=9,wPh=0;
@@ -188,8 +194,12 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;
   q=g.createLinearGradient(0,hz,0,front);q.addColorStop(0,`rgb(${mix([112,62,58],[28,30,56],tw)})`);q.addColorStop(1,`rgb(${mix([48,58,88],[22,34,58],tw)})`);
   g.beginPath();g.moveTo(-8,hz);g.lineTo(W+8,hz);for(let px=W+16;px>=-8;px-=8)g.lineTo(px,edge(px));g.closePath();g.fillStyle=q;g.fill();
   g.save();g.beginPath();g.moveTo(-8,hz);g.lineTo(W+8,hz);for(let px=W+16;px>=-8;px-=8)g.lineTo(px,edge(px));g.closePath();g.clip();
-  for(let j=0;j<9;j++){const yy=hz+6+j*j*(H*.67-hz)/70,ww=18+j*9;
-   g.strokeStyle=`rgba(255,${150+j*4},90,${(.4-j*.035)*(1-.85*tw)*sm((hz-sy+R)/(R*1.4))})`;g.lineWidth=1.5;g.beginPath();g.moveTo(W/2-ww+Math.sin(t*.3+j)*8,yy);g.lineTo(W/2+ww+Math.sin(t*.3+j)*8,yy);g.stroke()}
+  for(let j=0;j<9;j++){const yy=hz+6+j*j*(H*.67-hz)/70,ww=R*[1,.94,1.04,.9,1.02,.96,1.06,.92,1][j],cx=W/2+Math.sin(t*.3+j*1.7)*6,th=.7+j*.13;
+   g.fillStyle=`rgba(255,${150+j*4},90,${(.55-j*.045)*(1-.85*tw)*sm((hz-sy+R)/(R*1.4))})`;g.beginPath();
+   const Y=u=>yy+Math.sin(u*5.5+t*.7+j*2.1)*(1.6+j*.22);
+   for(let i=0;i<=24;i++){const u=i/24*2-1;g.lineTo(cx+u*ww,Y(u)-th*(1-u*u))}
+   for(let i=24;i>=0;i--){const u=i/24*2-1;g.lineTo(cx+u*ww,Y(u)+th*(1-u*u))}
+   g.closePath();g.fill()}
   g.restore();
   if(touch&&!done){glow(fx,fy,135,fast?'170,190,230':'255,220,170',pulling?.3:.22)}
   if(t>nextWake&&t<D*2/3&&!all){const zs=flies.filter(f=>f.z&&f.zt>15);
@@ -201,9 +211,10 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;
   if(pulling&&held<1&&!took&&lvl<.35){let best=null,bd=190;for(const f of flies){if(f.z||f.held)continue;const d=Math.hypot(f.x-fx,f.y-fy);if(d<bd){bd=d;best=f}}if(best)best.held=true}
   for(const f of flies){f.p+=dt*.3;
    const fd=touch?Math.hypot(f.x-fx,f.y-fy):1e9;
-   if(f.z&&fast&&fd<75){f.z=0;f.slot=-1;f.calm=0;f.w=0;f.zt=0;f.dn=Math.max(0,f.y-H*(.345+.175*(.5+.5*Math.sin(f.q*f.fb+f.p*2))));f.vx+=(f.x-fx)*2;f.vy-=130;f.boost=1.5;nextWake=Math.max(nextWake,t+25)}
+   if(f.z&&touch&&speed>150&&fd<75)wakeUp(f,fx);
    if(!f.z){
-    const bt=fd<230&&!f.held?(fast?2.2:speed>10&&speed<190?-.75:0):0;
+    const hot=speed>Math.max(120,want*2),bt=fd<230&&!f.held?(hot?3.2:speed>10?-.75:0):0;
+    if(hot&&fd<230&&!f.held){f.vx+=(Math.random()-.5)*1400*dt;f.vy+=(Math.random()-.5)*1400*dt}
     f.boost+=(bt-f.boost)*(1-Math.exp(-dt*(bt>f.boost?3:.7)));if(f.boost>.3)f.dn*=Math.exp(-dt*.5*f.boost);
     f.w+=((f.held&&touch&&!fast&&rising?1:0)-f.w)*(1-Math.exp(-dt*1.8));
     f.calm+=((f.w>.3?1:0)-f.calm)*(1-Math.exp(-dt*(f.w>.3?1.5:.12)));
@@ -233,7 +244,7 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;
     f.vx+=((f.tx-f.x)*1.7-f.vx*2.6)*dt;f.vy+=((f.ty-f.y)*1.7-f.vy*2.6)*dt;f.x+=f.vx*dt;f.y+=f.vy*dt}
    const e=sm(f.s),br=.5+.5*Math.sin(t*1.05+f.p*3),off=f.z?sm((f.zt-f.zd)/8):0,b=(.5+.14*br)*(1-e)+(.17+.17*br)*e*(1-.78*off);
    const sc=.12+.88*Math.pow(Math.max(0,Math.min(1,(f.y-H*.33)/(H*.29))),.85);
-   firefly(f,sc,b,e,mix([255,186,96],[196,150,235],e).join());
+   firefly(f,sc,b,e,mix([255,186,96],[196,150,235],e).join(),dt);
    const za=f.z&&f.slot%Math.ceil(N/14)==0?sm((f.zt-f.zd)/1.5)*f.sn:0;
    if(za>0)for(let j=0;j<3;j++){const z=(t/6+j/3+f.p*.02)%1;
     const n=Math.floor(t/6+j/3+f.p*.02);if(f.zn[j]!==n){f.zn[j]=n;f.zi[j]=-1;f.zi[j]=pickZ(f)}
@@ -267,7 +278,7 @@ document.getElementById('ok').onclick=()=>{D=TS[Math.min(30,Math.round(WHT.scrol
  try{localStorage.setItem('sombrer_reglages',JSON.stringify({D,N}))}catch(e){}
  label();opts.style.display='none'};
 // mise à jour automatique, y compris en pleine partie : la partie est gardée puis reprise
-const V=11;let lastCheck=0;
+const V=12;let lastCheck=0;
 async function checkForUpdate(){const n0=Date.now();if(document.hidden||n0-lastCheck<1500)return;lastCheck=n0;
  try{const res=await fetch(location.pathname+'?_cb='+n0,{cache:'no-store'});if(!res.ok)return;
   const m=(await res.text()).match(/id="ver">Version v(\d+)/);if(!m||+m[1]<=V)return;
