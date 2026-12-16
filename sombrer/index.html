@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#030308">
+<title>Sombrer</title>
+<meta name="claude:search" content="Un jeu très calme en français pour s'endormir sur téléphone. Deux modes : toucher des lucioles qui deviennent des étoiles, ou respirer au rythme d'une marée qui ralentit. Écran sombre, sons doux, extinction seule après 15 minutes.">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overscroll-behavior:none;touch-action:none;background:#030308;overflow:hidden;color:#b99a76;font-family:ui-serif,Georgia,serif}
+body{position:fixed;inset:0}
+#ver{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);margin:auto;width:max-content;z-index:3;border:0;background:none;padding:12px;font-size:11px;opacity:.4}
+#hist{position:fixed;inset:0;z-index:4;background:#030308;display:none;flex-direction:column;justify-content:center;gap:20px;padding:32px;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:32px;z-index:2;transition:opacity 2s}
+h1{font-weight:400;font-size:34px;text-align:center;letter-spacing:4px;margin-bottom:26px}
+button{background:#0c0a0c;border:1px solid #3a2d20;border-radius:22px;color:inherit;font:inherit;padding:24px 20px;text-align:left}
+button b{display:block;font-weight:400;font-size:22px;margin-bottom:6px}
+button span{font-size:14px;opacity:.65;line-height:1.4;display:block}
+#menu p{text-align:center;font-size:12px;opacity:.45;margin-top:18px}
+#out{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:8px;z-index:3;border:0;background:none;padding:14px;font-size:20px;opacity:.18;display:none}
+#tip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 34px);text-align:center;font-size:15px;opacity:0;transition:opacity 3s;pointer-events:none;z-index:1}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="menu">
+<h1>sombrer</h1>
+<button data-m="a"><b>Les lucioles</b><span>Touche-les doucement. Chacune s’endort et devient une étoile.</span></button>
+<button data-m="b"><b>La marée</b><span>Pose le doigt quand la mer monte, lève-le quand elle descend. Ta respiration ralentit avec elle.</span></button>
+<p>15 minutes, puis tout s’éteint seul.<br>Son faible, téléphone posé.<br>Pour l’installer : Partager, puis « Sur l’écran d’accueil ».</p>
+<button id="ver">Version v1 · Historique</button>
+</div>
+<div id="hist"><b>Historique</b><p>v1 · 16 déc 2026 : première version, les lucioles et la marée.</p><p>Toucher pour fermer</p></div>
+<div id="tip"></div>
+<button id="out" aria-label="Revenir">×</button>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),menu=document.getElementById('menu'),out=document.getElementById('out'),tip=document.getElementById('tip');
+let W,H,mode=null,t=0,last=0,D=900,flies=[],stars=[],touch=false,lvl=0,done=0,ac,master,lp,sea,nextNote=0,lock=null;
+function size(){const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0)}
+addEventListener('resize',size);size();
+function audio(){try{
+ if(navigator.audioSession)navigator.audioSession.type='playback';
+ ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+ master=ac.createGain();master.gain.value=0;lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;
+ lp.connect(master);master.connect(ac.destination);
+ [65.41,98,130.81].forEach((f,i)=>{const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;a.gain.value=[.07,.04,.025][i];o.connect(a);a.connect(lp);o.start()});
+ const b=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),d=b.getChannelData(0);let v=0;
+ for(let i=0;i<d.length;i++){v=(v+.02*(Math.random()*2-1))/1.02;d[i]=v*3}
+ const s=ac.createBufferSource();s.buffer=b;s.loop=true;sea=ac.createGain();sea.gain.value=.05;s.connect(sea);sea.connect(lp);s.start();
+}catch(e){ac=null}}
+function note(f,vol){if(!ac)return;const n=ac.currentTime,o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;a.gain.setValueAtTime(0,n);a.gain.linearRampToValueAtTime(vol,n+.8);a.gain.exponentialRampToValueAtTime(.0001,n+7);o.connect(a);a.connect(lp);o.start(n);o.stop(n+7.2)}
+const scale=[261.63,293.66,329.63,392,440,523.25];
+function fly(){return{x:Math.random()*W,y:H*(.35+Math.random()*.6),p:Math.random()*9,s:0}}
+async function start(m){mode=m;t=0;done=0;lvl=0;stars=[];touch=false;flies=Array.from({length:7},fly);audio();
+ menu.style.opacity=0;menu.style.pointerEvents='none';out.style.display='block';
+ tip.textContent=m=='a'?'touche une luciole':'pose le doigt quand elle monte';tip.style.opacity=.55;setTimeout(()=>tip.style.opacity=0,9000);
+ try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function stop(){mode=null;if(ac){ac.close();ac=null}if(lock){lock.release().catch(()=>{});lock=null}
+ menu.style.opacity=1;menu.style.pointerEvents='auto';out.style.display='none';tip.style.opacity=0}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m));
+out.onclick=stop;
+cv.addEventListener('pointerdown',e=>{touch=true;if(ac)ac.resume();if(mode=='a'&&!done){let best=null,bd=70;
+ for(const f of flies){if(f.s)continue;const d=Math.hypot(f.fx-e.clientX,f.fy-e.clientY);if(d<bd){bd=d;best=f}}
+ if(best){best.s=.001;note(scale[Math.random()*6|0]*(1-.5*t/D),.09)}}});
+['pointerup','pointercancel'].forEach(k=>addEventListener(k,()=>touch=false));
+function glow(x,y,r,rgb,a){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+let ph=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
+ g.fillStyle='#030308';g.fillRect(0,0,W,H);
+ if(mode){t+=dt;const k=Math.min(1,t/D),dim=Math.pow(1-k,1.3);
+  if(k>=1&&!done){done=1;if(lock){lock.release().catch(()=>{});lock=null}if(ac)ac.suspend()}
+  if(ac&&!done){master.gain.value=.55*Math.min(1,t/6)*dim;lp.frequency.value=180+1420*dim;
+   if(t>nextNote||nextNote>t+40){note(scale[Math.random()*6|0]/(k>.5?2:1),.035);nextNote=t+5+18*k}}
+  if(mode=='a'){
+   for(const s of stars)glow(s.x,s.y,7,'210,190,160',(.35+.15*Math.sin(t*.4+s.p))*dim);
+   for(let i=flies.length-1;i>=0;i--){const f=flies[i],sp=.22*(1-.75*k);f.p+=dt*sp;
+    f.fx=f.x+Math.sin(f.p)*38;f.fy=f.y+Math.cos(f.p*.7)*30;
+    if(f.s){f.s+=dt/6;const e=f.s*f.s*(3-2*f.s);f.fy-=e*(f.y-H*(.06+(f.p%1)*.24));
+     if(f.s>=1){stars.push({x:f.fx,y:H*(.06+(f.p%1)*.24),p:f.p});if(stars.length>160)stars.shift();flies[i]=fly();continue}}
+    glow(f.fx,f.fy,44,'255,176,84',(.5+.2*Math.sin(t*.9+f.p*3))*dim*(1-.5*f.s));
+    glow(f.fx,f.fy,7,'255,225,170',.8*dim);}
+  }else{
+   const T=9+7*k,inh=T*.4;ph=(ph+dt/T)%1;const u=ph*T;
+   const rising=u<inh,x=rising?u/inh:1-(u-inh)/(T-inh);lvl=x*x*(3-2*x);
+   if(sea&&ac)sea.gain.value=.04+.16*lvl;
+   const ok=touch==rising;
+   glow(W/2,H*.2,150,'255,214,170',(.1+(ok?.08:0))*dim);
+   for(let j=0;j<5;j++){const base=H*(.78-.34*lvl)+j*H*.055;g.beginPath();g.moveTo(0,H);
+    for(let px=0;px<=W+8;px+=8)g.lineTo(px,base+Math.sin(px*.011+t*.25+j*1.7)*(14-j*1.5));
+    g.lineTo(W,H);g.fillStyle=`rgba(${38-j*6},${58-j*9},${92-j*14},${.62*dim})`;g.fill()}
+   g.strokeStyle=`rgba(255,200,140,${(touch?.4:.16)*dim})`;g.lineWidth=1.5;g.beginPath();g.arc(W/2,H*.2,34+38*lvl,0,7);g.stroke();
+   if(k<.2){g.fillStyle=`rgba(185,154,118,${.5*(1-k*5)})`;g.font='16px Georgia';g.textAlign='center';g.fillText(rising?'inspire':'souffle',W/2,H*.2+106)}
+  }
+ }
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+window._jump=s=>{t=s};
+const hist=document.getElementById('hist');
+document.getElementById('ver').onclick=()=>hist.style.display='flex';
+hist.onclick=()=>hist.style.display='none';
+['touchmove','gesturestart','gesturechange','gestureend'].forEach(k=>document.addEventListener(k,e=>e.preventDefault(),{passive:false}));
+let lastCheck=0;
+async function checkForUpdate(){const n0=Date.now();if(mode||n0-lastCheck<1500)return;lastCheck=n0;
+ try{const res=await fetch(location.pathname+'?_cb='+n0,{cache:'no-store'});if(!res.ok)return;
+  const tag=res.headers.get('etag')||res.headers.get('last-modified');if(!tag)return;
+  const st=localStorage.getItem('sombrer_pageVersion');
+  if(st===null){localStorage.setItem('sombrer_pageVersion',tag);return}
+  if(tag!==st&&!mode){if(n0-(Number(sessionStorage.getItem('sombrer_lastReload'))||0)<10000)return;
+   localStorage.setItem('sombrer_pageVersion',tag);sessionStorage.setItem('sombrer_lastReload',String(n0));
+   location.replace(location.pathname+'?_r='+n0)}
+ }catch(e){}}
+checkForUpdate();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkForUpdate()});
+</script></body></html>
