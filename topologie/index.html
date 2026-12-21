@@ -44,7 +44,11 @@
   #row { display: flex; gap: 8px; align-items: center; }
   #row { justify-content: flex-end; }
   .btn.main { border-color: var(--ink); padding: 8px 16px; font-size: 15px; }
-  .btn[hidden] { display: none; }
+  .btn[hidden], #steps[hidden] { display: none; }
+  #row { flex-wrap: wrap; justify-content: flex-end; }
+  #steps { display: flex; gap: 6px; flex: 1 1 100%; justify-content: space-around; }
+  #steps .g { display: flex; align-items: center; gap: 3px; font-size: 13px; }
+  #steps button { width: 38px; height: 38px; padding: 0; font-size: 20px; line-height: 1; }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; padding: 20px; overflow: auto; z-index: 9; font-size: 13px; line-height: 1.5; }
   .modal.on { display: block; } .modal h2 { font-size: 15px; font-weight: normal; margin-top: 0; }
   .modal p { margin: 0 0 8px; color: var(--soft); } .modal p b { color: var(--ink); font-weight: normal; }
@@ -54,7 +58,7 @@
 <header>
   <a href="../" id="home">← Accueil</a>
   <h1>TOPOLOGIE</h1>
-  <button id="ver" type="button">v2</button>
+  <button id="ver" type="button">v3</button>
 </header>
 <div id="lvls"></div>
 <div id="stage"><canvas id="cv"></canvas></div>
@@ -63,12 +67,13 @@
   <div id="hud"></div>
   <div id="msg"></div>
   <div id="row">
-    <button class="btn" id="mode" type="button" hidden>Sol</button>
+    <div id="steps" hidden></div>
     <button class="btn main" id="go" type="button">Valider</button>
     <button class="btn main" id="next" type="button" hidden>Suite</button>
   </div>
 </div>
 <div class="modal" id="hist"><h2>Historique</h2>
+  <p><b>v3 (22 déc 2026)</b> : boule ouverte en vrais pointillés bien espacés ; niveau 3D simplifié : boutons − et + pour chaque coordonnée (plus de bouton Sol / Hauteur, plus de glissé en 3D).</p>
   <p><b>v2 (22 déc 2026)</b> : slider retiré (on glisse sur le dessin) ; valeurs tirées au hasard à chaque partie (centres, rayons, points) ; boule en dimension 1 dessinée comme un cercle de R² (pointillé = ouverte, continu = fermée) ; deuxième solution à trouver (ex. d(0, x) = 3 donne 3 ET −3) ; niveau 8 en 3D avec bouton Sol / Hauteur.</p>
   <p><b>v1 (21 déc 2026)</b> : 7 niveaux d’après le cours de Rennes (Nier–Iftimie) : distance, boule ouverte, boule fermée, bord du disque (3-4-5), « presque au bord », normes 1, 2, ∞, inégalité triangulaire. Glisser le point, magnétisme au bord, distance en direct.</p>
   <p><button class="btn" id="hx" type="button">Fermer</button></p>
@@ -181,7 +186,7 @@
     function () { // sphère de rayon 3, coordonnées entières non nulles, condition de signe aléatoire
       var q = roll("sphere", function () { return { i: ri(0, 2), s: pick([1, -1]) }; }), i = q.i, s = q.s, nm = ["x₁", "x₂", "x₃"][i], cond = nm + (s > 0 ? " > 0" : " < 0");
       return { id: "sphere", need: 2, dim: 3, R: 4, start: [0, 0, 0], balls: [], pts: [{ p: [0, 0, 0], l: "O" }],
-        goal: "En 3D : place x sur la sphère d(O, x) = 3, avec les trois coordonnées entières NON nulles et " + cond + ". Le bouton change les axes que le doigt déplace.",
+        goal: "En 3D : place x sur la sphère d(O, x) = 3, avec les trois coordonnées entières NON nulles et " + cond + ". Appuie sur − et + : chaque appui change une coordonnée de 1.",
         snap: function (p) { return p.map(function (v) { var r = Math.round(v); return Math.abs(v - r) < 0.15 ? r : v; }); },
         hud: function (p) { var d = Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]); return ["x = (" + f2(p[0]) + " ; " + f2(p[1]) + " ; " + f2(p[2]) + ")", "d(O, x) = √(x₁² + x₂² + x₃²) = <b>" + f2(d) + "</b>"]; },
         ok: function (p) { return p.every(function (v) { return Number.isInteger(v) && v !== 0; }) && p[0] * p[0] + p[1] * p[1] + p[2] * p[2] === 9 && s * p[i] > 0; },
@@ -224,7 +229,7 @@
     // boules
     L.balls.forEach(function (b) {
       ctx.strokeStyle = b.dash ? "#d8c25a" : "#5ef0a0"; ctx.lineWidth = 1.5;
-      ctx.setLineDash(b.open || b.dash ? [6, 5] : []);
+      ctx.lineWidth = 2; ctx.setLineDash(b.open || b.dash ? [4, 9] : []); ctx.lineCap = "round";
       if (L.dim === 1) {
         // cercle dans R² (centre sur la droite) : pointillé = ouverte, continu = fermée
         ctx.beginPath(); ctx.arc(X(b.c[0]), OY, b.r * S, 0, 7); ctx.stroke();
@@ -238,7 +243,7 @@
         ctx.stroke();
         if (b.l) { ctx.fillStyle = b.dash ? "#d8c25a" : "#5ef0a0"; ctx.textAlign = "left"; ctx.fillText(b.l, cx + (b.n === "i" ? r + 4 : 4), cy - r - 4 + (b.n === "i" ? r : 0)); ctx.textAlign = "center"; }
       }
-      ctx.setLineDash([]); ctx.lineWidth = 1;
+      ctx.setLineDash([]); ctx.lineWidth = 1; ctx.lineCap = "butt";
     });
     if (L.seg) { var sa = L.sa, sc = L.sc; ctx.strokeStyle = "#1c4a33"; ctx.setLineDash([3, 5]); line(X(sa[0]), Y(sa[1]), X(sc[0]), Y(sc[1])); ctx.setLineDash([]);
       ctx.strokeStyle = "#3a8f62"; line(X(sa[0]), Y(sa[1]), X(P[0]), Y(P[1])); line(X(P[0]), Y(P[1]), X(sc[0]), Y(sc[1])); }
@@ -303,7 +308,7 @@
   }
   function updateHud() { $("hud").innerHTML = LV[cur].hud(P).join("<br>"); }
   var drag = null;
-  cv.addEventListener("pointerdown", function (e) { if (solved) return; cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, p: P.slice(), raw: P.slice() }; beep(300, 0.03); });
+  cv.addEventListener("pointerdown", function (e) { if (solved || LV[cur].dim === 3) return; cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, p: P.slice(), raw: P.slice() }; beep(300, 0.03); });
   cv.addEventListener("pointermove", function (e) {
     if (!drag) return;
     var dx = (e.clientX - drag.x) / S, dy = (e.clientY - drag.y) / S;
@@ -313,7 +318,15 @@
     } else drag.raw = [drag.p[0] + dx, drag.p[1] - (LV[cur].dim === 1 ? 0 : dy)];
     setP(drag.raw);
   });
-  $("mode").addEventListener("click", function () { mode3 = 1 - mode3; this.textContent = mode3 ? "Hauteur (x₁, x₃)" : "Sol (x₁, x₂)"; beep(440, 0.04); });
+  (function () {
+    var h = ""; ["x₁", "x₂", "x₃"].forEach(function (n, i) {
+      h += '<span class="g">' + n + ' <button class="btn" type="button" data-i="' + i + '" data-d="-1">−</button><button class="btn" type="button" data-i="' + i + '" data-d="1">+</button></span>'; });
+    $("steps").innerHTML = h;
+    $("steps").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b || solved) return;
+      var q = P.slice(); q[+b.getAttribute("data-i")] += +b.getAttribute("data-d"); beep(300, 0.03); setP(q);
+    });
+  })();
   function endDrag() { drag = null; }
   cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
   ["touchmove", "gesturestart", "gesturechange", "gestureend"].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -347,7 +360,7 @@
     cur = i; solved = false; LV[i] = BUILD[i](); var L = LV[i];
     $("goal").textContent = L.goal; msg("");
     $("go").hidden = false; $("next").hidden = true;
-    found = []; mode3 = 0; var mb = $("mode"); mb.hidden = L.dim !== 3; mb.textContent = "Sol (x₁, x₂)";
+    found = []; mode3 = 0; $("steps").hidden = L.dim !== 3;
     layout(); renderLvls(); P = L.start.slice(); setP(P, true);
     try { history.replaceState(null, "", "#" + L.id); } catch (e) {}
   }
