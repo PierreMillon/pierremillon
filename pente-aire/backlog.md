@@ -27,6 +27,8 @@ Tri : priorité décroissante.
   le menu
 - [x] v1 — Tests iPhone 16e (390 × 763) : pas de défilement, aucune erreur
 
+- [x] v2 — Dérivées : point de tangence glissable au doigt, pente affichée en direct sous le graphique ; après la réponse, la formule est évaluée au point choisi
+
 ## À faire
 
 - [ ] P1 — Niveau 2 : dérivées de produits/quotients/composées (u′v + uv′,
