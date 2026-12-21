@@ -42,7 +42,7 @@
   #msg { font-size: 13px; line-height: 1.4; margin: 4px 0; min-height: 36px; }
   #msg.ok { color: var(--ink); } #msg.ko { color: var(--bad); }
   #row { display: flex; gap: 8px; align-items: center; }
-  #sl { flex: 1; accent-color: #5ef0a0; height: 28px; display: none; }
+  #row { justify-content: flex-end; }
   .btn.main { border-color: var(--ink); padding: 8px 16px; font-size: 15px; }
   .btn[hidden] { display: none; }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; padding: 20px; overflow: auto; z-index: 9; font-size: 13px; line-height: 1.5; }
@@ -54,7 +54,7 @@
 <header>
   <a href="../" id="home">← Accueil</a>
   <h1>TOPOLOGIE</h1>
-  <button id="ver" type="button">v1</button>
+  <button id="ver" type="button">v2</button>
 </header>
 <div id="lvls"></div>
 <div id="stage"><canvas id="cv"></canvas></div>
@@ -63,12 +63,13 @@
   <div id="hud"></div>
   <div id="msg"></div>
   <div id="row">
-    <input id="sl" type="range" min="-6" max="6" step="0.01" value="0" aria-label="Position de x">
+    <button class="btn" id="mode" type="button" hidden>Sol</button>
     <button class="btn main" id="go" type="button">Valider</button>
     <button class="btn main" id="next" type="button" hidden>Suite</button>
   </div>
 </div>
 <div class="modal" id="hist"><h2>Historique</h2>
+  <p><b>v2 (22 déc 2026)</b> : slider retiré (on glisse sur le dessin) ; boule en dimension 1 dessinée comme un cercle de R² (pointillé = ouverte, continu = fermée) ; deuxième solution à trouver (ex. d(0, x) = 3 donne 3 ET −3) ; niveau 8 en 3D avec bouton Sol / Hauteur.</p>
   <p><b>v1 (21 déc 2026)</b> : 7 niveaux d’après le cours de Rennes (Nier–Iftimie) : distance, boule ouverte, boule fermée, bord du disque (3-4-5), « presque au bord », normes 1, 2, ∞, inégalité triangulaire. Glisser le point, magnétisme au bord, distance en direct.</p>
   <p><button class="btn" id="hx" type="button">Fermer</button></p>
 </div>
@@ -95,7 +96,7 @@
 
   // ---- niveaux ----
   var LV = [
-    { id: "axiomes", dim: 1, R: 6, start: [1, 0], balls: [], pts: [{ p: [0, 0], l: "a" }],
+    { id: "axiomes", need: 2, dim: 1, R: 6, start: [1, 0], balls: [], pts: [{ p: [0, 0], l: "a" }],
       goal: "Sur la droite, place x tel que d(a, x) = 3, avec a = 0 et d(a, x) = |x − a|.",
       snap: function (p) { var s = Math.round(p[0]); return Math.abs(p[0] - s) < 0.12 ? [s, 0] : p; },
       hud: function (p) { return ["d(a, x) = |" + f2(p[0]) + " − 0| = <b>" + f2(Math.abs(p[0])) + "</b>"]; },
@@ -109,14 +110,14 @@
       ok: function (p) { return Math.abs(p[0]) < 2 - EPS; },
       why: "x ∈ B(0, 2) ⇔ |x| < 2, donc x ∈ ]−2, 2[. Les bouts ±2 sont exclus (cercle vide).",
       ko: function (p) { var d = Math.abs(p[0]); return d >= 2 - EPS && d <= 2 + EPS ? "d(0, x) = 2 n’est pas < 2 : le bord n’est PAS dans la boule ouverte." : "d(0, x) = " + f2(d) + " n’est pas < 2."; } },
-    { id: "fermee", dim: 1, R: 6, start: [0, 0], balls: [{ c: [1, 0], r: 2, n: "2", open: false }], pts: [{ p: [1, 0], l: "a" }],
+    { id: "fermee", need: 2, dim: 1, R: 6, start: [0, 0], balls: [{ c: [1, 0], r: 2, n: "2", open: false }], pts: [{ p: [1, 0], l: "a" }],
       goal: "Boule FERMÉE de centre a = 1 et de rayon 2 : place x SUR LE BORD (d(a, x) = 2) tout en restant dans la boule.",
       snap: function (p) { return Math.abs(Math.abs(p[0] - 1) - 2) < 0.2 ? [1 + 2 * Math.sign(p[0] - 1), 0] : p; },
       hud: function (p) { var d = Math.abs(p[0] - 1); return ["d(a, x) = <b>" + f2(d) + "</b> ; d ≤ 2 ? <b>" + (d <= 2 + EPS ? "oui" : "non") + "</b>"]; },
       ok: function (p) { return Math.abs(Math.abs(p[0] - 1) - 2) < EPS; },
       why: "Boule fermée : d(a, x) ≤ 2, donc [−1, 3]. Le bord compte : −1 et 3 sont dedans. C’est la seule différence avec la boule ouverte.",
       ko: function (p) { return "d(a, x) = " + f2(Math.abs(p[0] - 1)) + " : pas sur le bord (il faut exactement 2)."; } },
-    { id: "norme", dim: 2, R: 6, start: [1, 1], balls: [{ c: [0, 0], r: 5, n: "2", open: false }], pts: [{ p: [0, 0], l: "O" }],
+    { id: "norme", need: 2, dim: 2, R: 6, start: [1, 1], balls: [{ c: [0, 0], r: 5, n: "2", open: false }], pts: [{ p: [0, 0], l: "O" }],
       goal: "Plan, norme ‖v‖ = √(v₁² + v₂²). Place x sur le bord de la boule fermée de centre O et de rayon 5, avec des coordonnées ENTIÈRES.",
       snap: function (p) { var a = Math.round(p[0]), b = Math.round(p[1]); return Math.hypot(p[0] - a, p[1] - b) < 0.3 ? [a, b] : p; },
       hud: function (p) { return ["x = " + fp(p, 2), "d(O, x) = √(" + f2(p[0]) + "² + " + f2(p[1]) + "²) = <b>" + f2(dist(p, [0, 0], "2")) + "</b>"]; },
@@ -145,20 +146,29 @@
       hud: function (p) { var a = [-4, -2], c = [4, 2], s = dist(a, p, "2") + dist(p, c, "2"); return ["d(a, c) = <b>" + f2(dist(a, c, "2")) + "</b>", "d(a, x) + d(x, c) = <b>" + f2(s) + "</b>"]; },
       ok: function (p) { var a = [-4, -2], c = [4, 2]; return Math.abs(dist(a, p, "2") + dist(p, c, "2") - dist(a, c, "2")) < 1e-3; },
       why: "Égalité ⇔ x est sur le segment [a, c] : faire un détour coûte plus cher que le chemin direct.",
-      ko: function (p) { var a = [-4, -2], c = [4, 2]; return "La somme dépasse d(a, c) de " + f2(dist(a, p, "2") + dist(p, c, "2") - dist(a, c, "2")) + " : x n’est pas sur le segment."; } }
+      ko: function (p) { var a = [-4, -2], c = [4, 2]; return "La somme dépasse d(a, c) de " + f2(dist(a, p, "2") + dist(p, c, "2") - dist(a, c, "2")) + " : x n’est pas sur le segment."; } },
+    { id: "sphere", need: 2, dim: 3, R: 4, start: [0, 0, 0], balls: [], pts: [{ p: [0, 0, 0], l: "O" }],
+      goal: "En 3D : place x sur la sphère d(O, x) = 3, avec les trois coordonnées NON nulles. Le bouton change les axes que le doigt déplace.",
+      snap: function (p) { return p.map(function (v) { var s = Math.round(v); return Math.abs(v - s) < 0.15 ? s : v; }); },
+      hud: function (p) { var d = Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]); return ["x = (" + f2(p[0]) + " ; " + f2(p[1]) + " ; " + f2(p[2]) + ")", "d(O, x) = √(x₁² + x₂² + x₃²) = <b>" + f2(d) + "</b>"]; },
+      ok: function (p) { return p.every(function (v) { return Number.isInteger(v) && v !== 0; }) && p[0] * p[0] + p[1] * p[1] + p[2] * p[2] === 9; },
+      why: "1² + 2² + 2² = 9 = 3² : les points (±1, ±2, ±2) et leurs permutations. Même idée que 3-4-5 dans le plan, avec une coordonnée de plus.",
+      ko: function (p) { if (!p.every(Number.isInteger)) return "Les coordonnées ne sont pas entières : cale-toi sur les repères."; if (p.indexOf(0) >= 0) return "Une coordonnée est nulle : x est dans un plan de coordonnées."; return "d(O, x) = √" + (p[0] * p[0] + p[1] * p[1] + p[2] * p[2]) + ", pas 3."; } }
   ];
 
   var cv = $("cv"), ctx = cv.getContext("2d");
-  var cur = 0, P = [0, 0], solved = false, W = 0, H = 0, S = 1, OX = 0, OY = 0, rings = [];
+  var found = [], mode3 = 0, cur = 0, P = [0, 0], solved = false, W = 0, H = 0, S = 1, OX = 0, OY = 0, rings = [];
 
   function layout() {
     var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var L = LV[cur];
-    S = L.dim === 1 ? (W - 24) / (2 * L.R) : (Math.min(W, H) - 24) / (2 * L.R);
+    S = L.dim === 1 ? (W - 24) / (2 * L.R) : L.dim === 3 ? (Math.min(W, H) - 24) / (2 * L.R * 1.5) : (Math.min(W, H) - 24) / (2 * L.R);
     OX = W / 2; OY = H / 2;
   }
+  function sx(p) { return LV[cur].dim === 3 ? p[0] + 0.4 * p[1] : p[0]; }
+  function sy(p) { return LV[cur].dim === 3 ? p[2] + 0.5 * p[1] : p[1]; }
   function X(x) { return OX + x * S; }
   function Y(y) { return OY - y * S; }
 
@@ -169,21 +179,22 @@
     ctx.lineWidth = 1; ctx.font = "11px ui-monospace, Menlo, monospace"; ctx.textAlign = "center";
     // grille
     ctx.strokeStyle = "#0e2a1d"; ctx.fillStyle = "#2a6a4a";
-    for (var g = -L.R; g <= L.R; g++) {
+    for (var g = -L.R; g <= L.R && L.dim !== 3; g++) {
       if (L.dim === 2) { line(X(g), Y(-L.R), X(g), Y(L.R)); line(X(-L.R), Y(g), X(L.R), Y(g)); }
       else { ctx.strokeStyle = "#1c4a33"; line(X(g), OY - 5, X(g), OY + 5); ctx.strokeStyle = "#0e2a1d"; }
     }
     ctx.strokeStyle = "#1c4a33";
-    line(X(-L.R), OY, X(L.R), OY); if (L.dim === 2) line(OX, Y(-L.R), OX, Y(L.R));
+    if (L.dim === 3) draw3D(L); else { line(X(-L.R), OY, X(L.R), OY); if (L.dim === 2) line(OX, Y(-L.R), OX, Y(L.R)); }
     if (L.dim === 1) for (g = -L.R; g <= L.R; g += 1) ctx.fillText(g, X(g), OY + 20);
     // boules
     L.balls.forEach(function (b) {
       ctx.strokeStyle = b.dash ? "#d8c25a" : "#5ef0a0"; ctx.lineWidth = 1.5;
       ctx.setLineDash(b.open || b.dash ? [6, 5] : []);
       if (L.dim === 1) {
-        var y0 = OY - 22; line(X(b.c[0] - b.r), y0, X(b.c[0] + b.r), y0);
+        // cercle dans R² (centre sur la droite) : pointillé = ouverte, continu = fermée
+        ctx.beginPath(); ctx.arc(X(b.c[0]), OY, b.r * S, 0, 7); ctx.stroke();
         ctx.setLineDash([]); [-1, 1].forEach(function (s) {
-          var ex = X(b.c[0] + s * b.r); ctx.beginPath(); ctx.arc(ex, y0, 5, 0, 7); ctx.fillStyle = b.open ? "#000" : "#5ef0a0"; ctx.fill(); ctx.stroke(); });
+          var ex = X(b.c[0] + s * b.r); ctx.beginPath(); ctx.arc(ex, OY, 5, 0, 7); ctx.fillStyle = b.open ? "#000" : "#5ef0a0"; ctx.fill(); ctx.stroke(); });
       } else {
         var cx = X(b.c[0]), cy = Y(b.c[1]), r = b.r * S; ctx.beginPath();
         if (b.n === "2") ctx.arc(cx, cy, r, 0, 7);
@@ -198,14 +209,17 @@
       ctx.strokeStyle = "#3a8f62"; line(X(-4), Y(-2), X(P[0]), Y(P[1])); line(X(P[0]), Y(P[1]), X(4), Y(2)); }
     // points fixes
     L.pts.forEach(function (q) {
-      ctx.fillStyle = "#5ef0a0"; ctx.beginPath(); ctx.arc(X(q.p[0]), Y(q.p[1]), 3, 0, 7); ctx.fill();
-      ctx.fillText(q.l, X(q.p[0]) + 10, Y(q.p[1]) + (L.dim === 1 ? 18 : -8)); });
+      ctx.fillStyle = "#5ef0a0"; ctx.beginPath(); ctx.arc(X(sx(q.p)), Y(sy(q.p)), 3, 0, 7); ctx.fill();
+      ctx.fillText(q.l, X(sx(q.p)) + 10, Y(sy(q.p)) + (L.dim === 1 ? 18 : -8)); });
+    // solutions déjà trouvées
+    found.forEach(function (f) { var fx = X(sx(f)), fy = Y(sy(f)); ctx.strokeStyle = "#5ef0a0"; ctx.fillStyle = "#5ef0a0";
+      ctx.beginPath(); ctx.arc(fx, fy, 6, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(fx, fy, 2.5, 0, 7); ctx.fill(); });
     // segment distance (centre → x)
     if (L.balls.length && !L.seg) {
       var c = L.balls[0].c; ctx.strokeStyle = "#3a8f62"; ctx.setLineDash([2, 4]);
       line(X(c[0]), Y(c[1]), X(P[0]), Y(P[1])); ctx.setLineDash([]); }
     // point x
-    var px = X(P[0]), py = Y(P[1]);
+    var px = X(sx(P)), py = Y(sy(P));
     ctx.strokeStyle = solved ? "#5ef0a0" : "#d8c25a"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(px, py, 9, 0, 7); ctx.stroke(); ctx.lineWidth = 1;
     line(px - 14, py, px + 14, py); line(px, py - 14, px, py + 14);
@@ -214,6 +228,26 @@
     rings = rings.filter(function (r) { return r.t < 1; });
     rings.forEach(function (r) { r.t += 0.03; ctx.strokeStyle = "rgba(94,240,160," + (1 - r.t) + ")"; ctx.beginPath(); ctx.arc(r.x, r.y, 12 + r.t * 70, 0, 7); ctx.stroke(); });
     if (rings.length) requestAnimationFrame(draw);
+  }
+
+  function ell(f, col, dash) {
+    ctx.strokeStyle = col; ctx.setLineDash(dash || []); ctx.beginPath();
+    for (var i = 0; i <= 64; i++) { var t = i / 64 * 6.2832, q = f(t); (i ? ctx.lineTo : ctx.moveTo).call(ctx, X(sx(q)), Y(sy(q))); }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  function draw3D(L) {
+    var R = L.R, ax = [[[-R, 0, 0], [R, 0, 0], "x₁"], [[0, -R, 0], [0, R, 0], "x₂"], [[0, 0, -R], [0, 0, R], "x₃"]];
+    ctx.strokeStyle = "#1c4a33"; ctx.fillStyle = "#2a6a4a"; ctx.textAlign = "center";
+    ax.forEach(function (a) { line(X(sx(a[0])), Y(sy(a[0])), X(sx(a[1])), Y(sy(a[1]))); ctx.fillText(a[2], X(sx(a[1])) + 12, Y(sy(a[1])) - 4); });
+    ell(function (t) { return [3 * Math.cos(t), 3 * Math.sin(t), 0]; }, "#3a8f62");
+    ell(function (t) { return [0, 3 * Math.cos(t), 3 * Math.sin(t)]; }, "#1c4a33");
+    ell(function (t) { return [3 * Math.cos(t), 0, 3 * Math.sin(t)]; }, "#1c4a33");
+    for (var g = -R; g <= R; g++) if (g) ax.forEach(function (a, i) { var q = [0, 0, 0]; q[i] = g; ctx.fillStyle = "#1c4a33"; ctx.beginPath(); ctx.arc(X(sx(q)), Y(sy(q)), 1.6, 0, 7); ctx.fill(); });
+    // ombre au sol, verticale, rayon
+    var g0 = [P[0], P[1], 0];
+    ctx.strokeStyle = "#3a8f62"; ctx.setLineDash([2, 4]);
+    line(X(sx(g0)), Y(sy(g0)), X(sx(P)), Y(sy(P))); line(X(0), Y(0), X(sx(P)), Y(sy(P))); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(X(sx(g0)), Y(sy(g0)), 3, 0, 7); ctx.stroke();
   }
 
   // ---- son ----
@@ -227,31 +261,41 @@
   // ---- interaction ----
   function setP(p, quiet) {
     var L = LV[cur], q = L.snap(p), R = L.R;
-    q = [Math.max(-R, Math.min(R, q[0])), L.dim === 1 ? 0 : Math.max(-R, Math.min(R, q[1]))];
-    var snapped = (q[0] !== p[0] || q[1] !== p[1]);
-    if (snapped && !quiet && (!P || P[0] !== q[0] || P[1] !== q[1])) beep(660, 0.05, "square");
-    P = q; $("sl").value = P[0]; updateHud(); draw();
+    q = q.map(function (v, i) { return L.dim === 1 && i === 1 ? 0 : Math.max(-R, Math.min(R, v)); });
+    var snapped = q.some(function (v, i) { return v !== p[i]; });
+    if (snapped && !quiet && (!P || q.some(function (v, i) { return v !== P[i]; }))) beep(660, 0.05, "square");
+    P = q; updateHud(); draw();
   }
   function updateHud() { $("hud").innerHTML = LV[cur].hud(P).join("<br>"); }
   var drag = null;
   cv.addEventListener("pointerdown", function (e) { if (solved) return; cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, p: P.slice(), raw: P.slice() }; beep(300, 0.03); });
   cv.addEventListener("pointermove", function (e) {
     if (!drag) return;
-    drag.raw = [drag.p[0] + (e.clientX - drag.x) / S, drag.p[1] - (LV[cur].dim === 1 ? 0 : (e.clientY - drag.y) / S)];
+    var dx = (e.clientX - drag.x) / S, dy = (e.clientY - drag.y) / S;
+    if (LV[cur].dim === 3) {
+      if (mode3 === 0) { var d2 = -2 * dy; drag.raw = [drag.p[0] + dx - 0.4 * d2, drag.p[1] + d2, drag.p[2]]; }
+      else drag.raw = [drag.p[0] + dx, drag.p[1], drag.p[2] - dy];
+    } else drag.raw = [drag.p[0] + dx, drag.p[1] - (LV[cur].dim === 1 ? 0 : dy)];
     setP(drag.raw);
   });
+  $("mode").addEventListener("click", function () { mode3 = 1 - mode3; this.textContent = mode3 ? "Hauteur (x₁, x₃)" : "Sol (x₁, x₂)"; beep(440, 0.04); });
   function endDrag() { drag = null; }
   cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
-  $("sl").addEventListener("input", function () { if (!solved) setP([parseFloat(this.value), 0]); });
   ["touchmove", "gesturestart", "gesturechange", "gestureend"].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
 
   function msg(t, c) { var m = $("msg"); m.className = c || ""; m.innerHTML = t; }
   $("go").addEventListener("click", function () {
     var L = LV[cur];
+    var key = P.join(","), need = L.need || 1;
+    if (L.ok(P) && found.some(function (f) { return f.join(",") === key; })) { beep(160, 0.2, "sawtooth"); msg("Cette solution est déjà trouvée : cherche l’AUTRE.", "ko"); return; }
+    if (L.ok(P) && found.length + 1 < need) {
+      found.push(P.slice()); beep(660, 0.12); rings.push({ x: X(sx(P)), y: Y(sy(P)), t: 0 });
+      msg("Première solution validée. Il y en a une autre : cherche-la.", "ok"); draw(); return;
+    }
     if (L.ok(P)) {
       solved = true; done[L.id] = 1; save(); renderLvls();
-      rings.push({ x: X(P[0]), y: Y(P[1]), t: 0 }); beep(660, 0.12); setTimeout(function () { beep(880, 0.2); }, 110);
-      msg("Juste. " + L.why, "ok"); $("go").hidden = true; $("next").hidden = false;
+      rings.push({ x: X(sx(P)), y: Y(sy(P)), t: 0 }); beep(660, 0.12); setTimeout(function () { beep(880, 0.2); }, 110);
+      msg((need > 1 ? "Deuxième solution trouvée. " : "Juste. ") + L.why, "ok"); $("go").hidden = true; $("next").hidden = false;
       $("next").textContent = cur < LV.length - 1 ? "Suite" : "Rejouer";
       draw();
     } else { beep(160, 0.2, "sawtooth"); msg(L.ko(P), "ko"); }
@@ -268,7 +312,7 @@
     cur = i; solved = false; var L = LV[i];
     $("goal").textContent = L.goal; msg("");
     $("go").hidden = false; $("next").hidden = true;
-    var sl = $("sl"); sl.style.display = L.dim === 1 ? "block" : "none"; sl.min = -L.R; sl.max = L.R;
+    found = []; mode3 = 0; var mb = $("mode"); mb.hidden = L.dim !== 3; mb.textContent = "Sol (x₁, x₂)";
     layout(); renderLvls(); P = L.start.slice(); setP(P, true);
     try { history.replaceState(null, "", "#" + L.id); } catch (e) {}
   }
