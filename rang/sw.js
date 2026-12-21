@@ -2,7 +2,7 @@
 // Soroban et Pas à Pas) : toujours la version en ligne quand c'est possible
 // (la mise à jour automatique reste maître), la dernière copie connue hors
 // ligne sinon. Aucune police réseau : la page n'en charge pas.
-var CACHE = "rang-v1";
+var CACHE = "rang-v2";
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
