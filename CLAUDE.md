@@ -45,6 +45,12 @@ Un nouveau projet (jeu ou page d'essai) :
   charte (../REGLES-JEUX.md) » qui liste honnêtement ce qui est fait et
   les écarts restants — ne pas recopier la charte, y renvoyer
 - n'est pas ajouté au menu de `index.html` tant qu'il n'est pas prêt
+- **est ajouté tout en haut du menu** quand il est prêt : dans `index.html`,
+  les entrées sont classées du plus récent au plus ancien (Pierre ne veut
+  pas avoir à faire défiler). Le nouveau projet va en première position de
+  la première liste de projets (juste sous « Contrôle continu »), avec le
+  numéro romain suivant ; les épinglés du haut (compteur d'attention,
+  contrôle continu) ne bougent pas
 - si ce n'est pas vraiment un jeu (pas d'échec possible, pas de session
   rejouable — ex. un outil pédagogique comme `pas-a-pas/`), le dire
   explicitement dans le backlog : seule la partie technique de la charte
