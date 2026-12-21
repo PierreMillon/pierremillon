@@ -133,8 +133,6 @@ main {
 
 /* Chapitre « Contrôle continu décembre » : menu déroulant en haut de page */
 .cc {
-  border-top: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
 }
 
 .cc summary {
@@ -193,11 +191,10 @@ main {
 }
 
 .cc-body {
-  padding: 0 0 0.6rem 2.5rem;
+  padding: 0 0 0.6rem 1rem;
 }
 
 .cc-sub {
-  border-top: 1px solid var(--hairline);
 }
 
 .cc-sub > summary {
@@ -230,7 +227,6 @@ main {
 .cc-links a {
   display: block;
   padding: 0.7rem 0;
-  border-top: 1px dotted var(--hairline);
   font-size: 0.92rem;
   line-height: 1.4;
   color: var(--ink);
@@ -257,7 +253,6 @@ main {
 .cc-links .focus {
   margin-top: 0.6rem;
   padding-top: 0.6rem;
-  border-top: 1px dotted var(--hairline);
   line-height: 1.5;
 }
 .cc-links .focus b { font-style: normal; font-weight: 500; color: var(--ink); }
