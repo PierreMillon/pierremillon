@@ -65,7 +65,7 @@
     .gwrap { flex: 1; min-height: 120px; margin-top: .35rem; border: 1px solid var(--hairline); position: relative; display: flex; }
     .gwrap { overflow: hidden; }
     .gwrap { touch-action: none; }
-    .live { font-size: 15px; margin-bottom: 4px; color: var(--ink-soft); }
+    .live { font-size: 14px; margin-bottom: 4px; color: var(--ink-soft); }
     .live b { color: var(--accent); font-weight: 400; }
     .gwrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .gwrap.flash { animation: flash .45s ease-out; }
@@ -191,12 +191,12 @@
     ];
     // changement de variable : un graphique « avant / après » avec la même aire
     var VG = {
-      g1: { f: function (x) { return 2 * x * Math.exp(x * x); }, g: Math.exp, a: 0, b: 1, ta: 0, tb: 1, xr: [-0.2, 1.3], yr: [-0.5, 6], tr: [-0.2, 1.3], tyr: [-0.3, 3], fx: "2x·e^(x²)", gt: "eᵗ" },
-      g2: { f: function (x) { return 2 * x / (1 + x * x); }, g: function (t) { return 1 / t; }, a: 0, b: 1, ta: 1, tb: 2, xr: [-0.2, 1.3], yr: [-0.2, 1.4], tr: [0.5, 2.5], tyr: [-0.2, 2.2], fx: "2x/(x²+1)", gt: "1/t" },
-      g3: { f: function (x) { return Math.cos(2 * x); }, g: function (t) { return Math.cos(t) / 2; }, a: 0, b: PI / 4, ta: 0, tb: PI / 2, xr: [-0.2, 1.8], yr: [-1.2, 1.2], tr: [-0.2, 1.8], tyr: [-0.7, 0.7], fx: "cos 2x", gt: "cos t / 2" },
-      g4: { f: function (x) { return Math.cos(x) * Math.exp(Math.sin(x)); }, g: Math.exp, a: 0, b: PI / 2, ta: 0, tb: 1, xr: [-0.2, 1.8], yr: [-0.3, 2], tr: [-0.2, 1.3], tyr: [-0.3, 3], fx: "cos x·e^(sin x)", gt: "eᵗ" },
-      g5: { f: function (x) { return Math.pow(3 * x + 1, 2); }, g: function (t) { return t * t / 3; }, a: 0, b: 1, ta: 1, tb: 4, xr: [-0.2, 1.3], yr: [-1, 17], tr: [-0.4, 4.4], tyr: [-1, 7], fx: "(3x+1)²", gt: "t²/3" },
-      g6: { f: function (x) { return Math.log(x) / x; }, g: function (t) { return t; }, a: 1, b: Math.E, ta: 0, tb: 1, xr: [0.2, 3.2], yr: [-0.15, 0.5], tr: [-0.2, 1.3], tyr: [-0.2, 1.3], fx: "ln x / x", gt: "t" }
+      g1: { t: function (x) { return x * x; }, f: function (x) { return 2 * x * Math.exp(x * x); }, g: Math.exp, a: 0, b: 1, ta: 0, tb: 1, xr: [-0.2, 1.3], yr: [-0.5, 6], tr: [-0.2, 1.3], tyr: [-0.3, 3], fx: "2x·e^(x²)", gt: "eᵗ" },
+      g2: { t: function (x) { return x * x + 1; }, f: function (x) { return 2 * x / (1 + x * x); }, g: function (t) { return 1 / t; }, a: 0, b: 1, ta: 1, tb: 2, xr: [-0.2, 1.3], yr: [-0.2, 1.4], tr: [0.5, 2.5], tyr: [-0.2, 2.2], fx: "2x/(x²+1)", gt: "1/t" },
+      g3: { t: function (x) { return 2 * x; }, f: function (x) { return Math.cos(2 * x); }, g: function (t) { return Math.cos(t) / 2; }, a: 0, b: PI / 4, ta: 0, tb: PI / 2, xr: [-0.2, 1.8], yr: [-1.2, 1.2], tr: [-0.2, 1.8], tyr: [-0.7, 0.7], fx: "cos 2x", gt: "cos t / 2" },
+      g4: { t: Math.sin, f: function (x) { return Math.cos(x) * Math.exp(Math.sin(x)); }, g: Math.exp, a: 0, b: PI / 2, ta: 0, tb: 1, xr: [-0.2, 1.8], yr: [-0.3, 2], tr: [-0.2, 1.3], tyr: [-0.3, 3], fx: "cos x·e^(sin x)", gt: "eᵗ" },
+      g5: { t: function (x) { return 3 * x + 1; }, f: function (x) { return Math.pow(3 * x + 1, 2); }, g: function (t) { return t * t / 3; }, a: 0, b: 1, ta: 1, tb: 4, xr: [-0.2, 1.3], yr: [-1, 17], tr: [-0.4, 4.4], tyr: [-1, 7], fx: "(3x+1)²", gt: "t²/3" },
+      g6: { t: Math.log, f: function (x) { return Math.log(x) / x; }, g: function (t) { return t; }, a: 1, b: Math.E, ta: 0, tb: 1, xr: [0.2, 3.2], yr: [-0.15, 0.5], tr: [-0.2, 1.3], tyr: [-0.2, 1.3], fx: "ln x / x", gt: "t" }
     };
     var V = [
       { id: "v1", k: "g1", lab: "Quel changement ?", q: "∫ 2x·e<sup>x²</sup> dx", ok: "t = x²", bad: ["t = 2x", "t = eˣ", "t = x"], expl: "On pose <b>t = x²</b> : la dérivée 2x est déjà là, dt = 2x dx. Il reste ∫ eᵗ dt." },
@@ -274,13 +274,14 @@
 
     function zerosOf(it) {
       if (it._z) return it._z;
-      var n = 400, z = [], a = it.xr[0], b = it.xr[1], flat = 0, prev = it.df(a), px = a;
-      for (var i = 1; i <= n; i++) { var x = a + i * (b - a) / n, d = it.df(x); if (Math.abs(d) < 1e-9) flat++;
-        if (isFinite(prev) && isFinite(d) && prev * d < 0) { var lo = px, hi = x; for (var k = 0; k < 40; k++) { var mid = (lo + hi) / 2; if (it.df(lo) * it.df(mid) <= 0) hi = mid; else lo = mid; } z.push((lo + hi) / 2); }
+      var si = sweepInfo(it), fn = si.zf; if (!fn) return (it._z = []);
+      var n = 400, z = [], a = si.lo, b = si.hi, flat = 0, prev = fn(a), px = a;
+      for (var i = 1; i <= n; i++) { var x = a + i * (b - a) / n, d = fn(x); if (Math.abs(d) < 1e-9) flat++;
+        if (isFinite(prev) && isFinite(d) && prev * d < 0) { var lo = px, hi = x; for (var k = 0; k < 40; k++) { var mid = (lo + hi) / 2; if (fn(lo) * fn(mid) <= 0) hi = mid; else lo = mid; } z.push((lo + hi) / 2); }
         else if (Math.abs(d) < 1e-9 && isFinite(d) && flat < n / 2) z.push(x);
         prev = d; px = x; }
       if (flat >= n / 2) z = [];
-      if (Math.abs(it.df(0)) < 1e-9 && 0 > a && 0 < b && !z.some(function (q) { return Math.abs(q) < (b - a) / 400; })) z.push(0);
+      if (Math.abs(fn(0)) < 1e-9 && 0 > a && 0 < b && !z.some(function (q) { return Math.abs(q) < (b - a) / 400; })) z.push(0);
       return (it._z = z);
     }
     var scoping = false;
@@ -295,8 +296,8 @@
       })();
     }
     function dyr(it) {
-      var lo = it.yr[0], hi = it.yr[1], n = 60;
-      for (var i = 0; i <= n; i++) { var d = it.df(it.xr[0] + i * (it.xr[1] - it.xr[0]) / n); if (isFinite(d)) { lo = Math.min(lo, d); hi = Math.max(hi, d); } }
+      var si = sweepInfo(it), vf = si.val, lo = it.yr[0], hi = it.yr[1], n = 60;
+      for (var i = 0; i <= n; i++) { var d = vf(si.lo + i * (si.hi - si.lo) / n); if (isFinite(d)) { lo = Math.min(lo, d); hi = Math.max(hi, d); } }
       lo = Math.max(lo, it.yr[0] - 3 * (it.yr[1] - it.yr[0])); hi = Math.min(hi, it.yr[1] + 3 * (it.yr[1] - it.yr[0]));
       var pad = (hi - lo) * 0.04; return [lo - pad, hi + pad];
     }
@@ -339,81 +340,175 @@
       }
       return svgWrap(s);
     }
+    // ---------- balayage : un point qu'on glisse sur chaque graphique ----------
+    function accTable(it) {
+      if (it._A) return it._A;
+      var n = 240, a = it.a, hi = it.xr[1], h = (hi - a) / n, t = [0], s = 0;
+      for (var i = 0; i < n; i++) { s += it.f(a + (i + .5) * h) * h; t.push(s); }
+      return (it._A = { a: a, h: h, t: t, n: n });
+    }
+    function accum(it, x) {
+      var T = accTable(it), u = (x - T.a) / T.h, i = Math.max(0, Math.min(T.n - 1, Math.floor(u)));
+      return T.t[i] + (T.t[i + 1] - T.t[i]) * (u - i);
+    }
+    function sweepInfo(it) {
+      var g;
+      if (it.f && it.df) return { kind: "d", lo: it.xr[0], hi: it.xr[1], x0: it.x0, val: it.df, zf: it.df };
+      if (it.F) return { kind: "p", lo: it.a, hi: it.xr[1], x0: it.b, val: function (x) { return accum(it, x); }, zf: it.f };
+      if ((g = VG[it.k])) return { kind: "v", lo: g.a, hi: g.b, x0: g.b };
+      g = IG[it.k]; return { kind: "i", lo: g.a, hi: g.b, x0: g.b };
+    }
+    function curX(it) { var si = sweepInfo(it); return G.x0 != null ? G.x0 : si.x0; }
+    function scopeSVG(P_) {
+      var now = Date.now(), tr = G.trail || [], seg = [], s = "";
+      var flush = function () {
+        for (var i = 1; i < seg.length; i++) {
+          var op = Math.max(0, 1 - (now - seg[i].t) / 2000); if (op <= 0.02) continue;
+          var d = "M" + seg[i - 1].px + "," + seg[i - 1].py + "L" + seg[i].px + "," + seg[i].py;
+          s += '<path d="' + d + '" fill="none" stroke="#3be08a" stroke-opacity="' + (op * 0.25).toFixed(2) + '" stroke-width="4" stroke-linecap="round"/>';
+          s += '<path d="' + d + '" fill="none" stroke="#a8ffd0" stroke-opacity="' + op.toFixed(2) + '" stroke-width="1.3" stroke-linecap="round"/>';
+        }
+        seg = [];
+      };
+      tr.forEach(function (q) {
+        var yy = P_.Y(q[1]);
+        if (yy < P_.box.y || yy > P_.box.y + P_.box.h) { flush(); return; }
+        seg.push({ px: P_.X(q[0]).toFixed(1), py: yy.toFixed(1), t: q[2] });
+      });
+      flush(); return s;
+    }
     function graphPrim(it, rev) {
-      var P_ = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, it.xr, it.yr);
-      var s = P_.axes + hatchV(P_, it.f, it.a, it.b, "#2a8f5c") + curve(P_, it.f, C1);
-      var A = integ(it.f, it.a, it.b);
+      var P_ = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, it.xr, dyr(it)), xs = curX(it), A = accum(it, xs);
+      var s = P_.axes + hatchV(P_, it.f, it.a, xs, "#2a8f5c") + curve(P_, it.f, C1);
+      var clampY = function (v) { return Math.min(P_.box.y + P_.box.h, Math.max(P_.box.y, P_.Y(v))); };
+      s += '<line x1="' + P_.X(xs) + '" y1="' + P_.Y(0) + '" x2="' + P_.X(xs) + '" y2="' + P_.Y(it.f(xs)) + '" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.2"/>';
+      s += '<circle cx="' + P_.X(xs) + '" cy="' + P_.Y(it.f(xs)) + '" r="3.2" fill="none" stroke="#6dffb0" stroke-width="1.3"/>';
       s += T(12, 12, "f(x) : aire hachurée", "hi");
-      s += T(348, 12, "aire ≈ " + fmt(A), "hi", "end");
       if (rev) {
-        s += curve(P_, it.F, C2);
-        s += T(348, 24, "F(x) en pointillés : F′ = f", "", "end");
+        var Cc = G.C || 0, sp = (P_.yr[1] - P_.yr[0]) / 8;
+        [-2, -1, 1, 2].forEach(function (kk) { s += curve(P_, function (x) { return it.F(x) + Cc + kk * sp; }, 'stroke="#2a8f5c" stroke-width=".7" stroke-dasharray="2 4" stroke-opacity=".7"'); });
+        s += curve(P_, function (x) { return it.F(x) + Cc; }, C2);
+        var Fy = it.F(xs) + Cc, dxT = (it.xr[1] - it.xr[0]) * 0.1, fm = it.f(xs);
+        s += '<line x1="' + P_.X(xs - dxT) + '" y1="' + P_.Y(Fy - fm * dxT) + '" x2="' + P_.X(xs + dxT) + '" y2="' + P_.Y(Fy + fm * dxT) + '" stroke="' + (Math.abs(fm) < 0.02 ? "#ffffff" : fm > 0 ? "#6dffb0" : "#ffb347") + '" stroke-width="1.4"/>';
+        s += '<circle cx="' + P_.X(xs) + '" cy="' + clampY(Fy) + '" r="3" fill="#3be08a"/>';
+        s += T(348, 12, "F(x) + C : glisse ↕ pour changer C", "", "end");
       } else {
-        s += T(348, 24, "de " + fmt(it.a).replace(",00", "") + " à " + fmt(it.b).replace(",00", ""), "", "end");
+        s += scopeSVG(P_);
+        s += '<circle cx="' + P_.X(xs) + '" cy="' + clampY(A) + '" r="3" fill="#a8ffd0"/>';
+        s += T(348, 12, "glisse ↔ : point plein = l'aire", "", "end");
       }
       return svgWrap(s);
     }
     function graphVar(it, rev) {
-      var g = VG[it.k];
+      var g = VG[it.k], xs = curX(it), tt = g.t(xs);
       if (!rev) {
         var Q = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, g.xr, g.yr);
-        return svgWrap(Q.axes + hatchV(Q, g.f, g.a, g.b, "#2a8f5c") + curve(Q, g.f, C1) + T(12, 12, "en x : f(x), aire hachurée", "hi") + T(348, 12, "aire ≈ " + fmt(integ(g.f, g.a, g.b)), "hi", "end"));
+        return svgWrap(Q.axes + hatchV(Q, g.f, g.a, xs, "#2a8f5c") + curve(Q, g.f, C1)
+          + '<line x1="' + Q.X(xs) + '" y1="' + Q.Y(0) + '" x2="' + Q.X(xs) + '" y2="' + Q.Y(g.f(xs)) + '" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.2"/>'
+          + '<circle cx="' + Q.X(xs) + '" cy="' + Q.Y(g.f(xs)) + '" r="3.2" fill="none" stroke="#6dffb0" stroke-width="1.3"/>'
+          + T(12, 12, "en x : f(x), aire hachurée", "hi") + T(348, 12, "glisse ↔", "", "end"));
       }
       var L = mk({ x: 8, y: 30, w: 158, h: GH - 56 }, g.xr, g.yr), R = mk({ x: 196, y: 30, w: 158, h: GH - 56 }, g.tr, g.tyr);
-      var A = integ(g.f, g.a, g.b);
-      var s = L.axes + hatchV(L, g.f, g.a, g.b, "#2a8f5c") + curve(L, g.f, C1);
-      s += R.axes + hatchV(R, g.g, g.ta, g.tb, "#2a8f5c") + curve(R, g.g, C1);
-      s += T(12, 12, "en x : f(x)", "hi") + T(200, 12, "en t : g(t), après changement", "hi");
+      var s = L.axes + hatchV(L, g.f, g.a, xs, "#2a8f5c") + curve(L, g.f, C1);
+      s += R.axes + hatchV(R, g.g, g.ta, tt, "#2a8f5c") + curve(R, g.g, C1);
+      s += '<line x1="' + L.X(xs) + '" y1="' + L.Y(0) + '" x2="' + L.X(xs) + '" y2="' + L.Y(g.f(xs)) + '" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.1"/>';
+      s += '<line x1="' + R.X(tt) + '" y1="' + R.Y(0) + '" x2="' + R.X(tt) + '" y2="' + R.Y(g.g(tt)) + '" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.1"/>';
+      s += T(12, 12, "en x : f(x)", "hi") + T(200, 12, "en t : g(t)", "hi");
       s += T(181, GH / 2, "→", "hi", "middle");
-      s += T(181, GH - 8, "même aire ≈ " + fmt(A), "hi", "middle");
+      s += T(181, GH - 8, "même aire ≈ " + fmt(integ(g.f, g.a, xs)), "hi", "middle");
       return svgWrap(s);
     }
+    function ippPts(g) { var N = 120, pts = [], i; for (i = 0; i <= N; i++) { var x = g.a + i * (g.b - g.a) / N; pts.push([g.u(x), g.v(x)]); } return pts; }
+    function ippAreas(pts, k) {
+      var A = 0, B = 0, j;
+      for (j = 1; j <= k; j++) { A += (pts[j][0] - pts[j - 1][0]) * (pts[j][1] + pts[j - 1][1]) / 2; B += (pts[j][1] - pts[j - 1][1]) * (pts[j][0] + pts[j - 1][0]) / 2; }
+      return { A: A, B: B, uv: pts[k][0] * pts[k][1] };
+    }
+    function ippIndex(g, xs) { return Math.max(0, Math.min(120, Math.round((xs - g.a) / (g.b - g.a) * 120))); }
     function graphIpp(it) {
-      var g = IG[it.k], N = 120, pts = [], i;
-      for (i = 0; i <= N; i++) { var x = g.a + i * (g.b - g.a) / N; pts.push([g.u(x), g.v(x)]); }
-      var uMax = pts[N][0], vMax = pts[N][1];
+      var g = IG[it.k], N = 120, pts = ippPts(g), i, k = ippIndex(g, curX(it));
+      var uMax = pts[N][0], vMax = pts[N][1], uk = pts[k][0], vk = pts[k][1];
       var P_ = mk({ x: 14, y: 30, w: 330, h: GH - 56 }, [0, uMax * 1.12], [0, vMax * 1.2]);
       var s = P_.axes;
-      // rectangle uv
-      s += '<rect x="' + P_.X(0) + '" y="' + P_.Y(vMax) + '" width="' + (P_.X(uMax) - P_.X(0)) + '" height="' + (P_.Y(0) - P_.Y(vMax)) + '" fill="none" stroke="#2a8f5c" stroke-width=".9" stroke-dasharray="3 3"/>';
-      // vertical hatch : sous la courbe  (∫ v du = ∫ u′v dx)
-      var vAtU = function (u) { for (var j = 1; j < pts.length; j++) if (pts[j][0] >= u) { var t = (u - pts[j - 1][0]) / ((pts[j][0] - pts[j - 1][0]) || 1); return pts[j - 1][1] + t * (pts[j][1] - pts[j - 1][1]); } return vMax; };
-      var uAtV = function (v) { for (var j = 1; j < pts.length; j++) if (pts[j][1] >= v) { var t = (v - pts[j - 1][1]) / ((pts[j][1] - pts[j - 1][1]) || 1); return pts[j - 1][0] + t * (pts[j][0] - pts[j - 1][0]); } return uMax; };
-      for (var px = P_.X(pts[0][0]) + 1.5; px < P_.X(uMax); px += 4) s += '<line x1="' + px.toFixed(1) + '" y1="' + P_.Y(0) + '" x2="' + px.toFixed(1) + '" y2="' + P_.Y(vAtU(P_.inv(px))).toFixed(1) + '" stroke="#2a8f5c" stroke-width=".8"/>';
-      // horizontal hatch : à gauche de la courbe (∫ u dv = ∫ u v′ dx)
-      for (var py = P_.Y(0) - 1.5; py > P_.Y(vMax); py -= 4) { var vv = P_.yr[0] + (P_.box.y + P_.box.h - py) / P_.box.h * (P_.yr[1] - P_.yr[0]); s += '<line x1="' + P_.X(0) + '" y1="' + py.toFixed(1) + '" x2="' + P_.X(uAtV(vv)).toFixed(1) + '" y2="' + py.toFixed(1) + '" stroke="#6dffb0" stroke-opacity=".75" stroke-width=".7"/>'; }
+      s += '<rect x="' + P_.X(0) + '" y="' + P_.Y(vk) + '" width="' + (P_.X(uk) - P_.X(0)) + '" height="' + (P_.Y(0) - P_.Y(vk)) + '" fill="none" stroke="#2a8f5c" stroke-width=".9" stroke-dasharray="3 3"/>';
+      var vAtU = function (u) { for (var j = 1; j <= k; j++) if (pts[j][0] >= u) { var t = (u - pts[j - 1][0]) / ((pts[j][0] - pts[j - 1][0]) || 1); return pts[j - 1][1] + t * (pts[j][1] - pts[j - 1][1]); } return vk; };
+      var uAtV = function (v) { for (var j = 1; j <= k; j++) if (pts[j][1] >= v) { var t = (v - pts[j - 1][1]) / ((pts[j][1] - pts[j - 1][1]) || 1); return pts[j - 1][0] + t * (pts[j][0] - pts[j - 1][0]); } return uk; };
+      for (var px = P_.X(pts[0][0]) + 1.5; px < P_.X(uk); px += 4) s += '<line x1="' + px.toFixed(1) + '" y1="' + P_.Y(0) + '" x2="' + px.toFixed(1) + '" y2="' + P_.Y(vAtU(P_.inv(px))).toFixed(1) + '" stroke="#2a8f5c" stroke-width=".8"/>';
+      for (var py = P_.Y(0) - 1.5; py > P_.Y(vk); py -= 4) { var vv = P_.yr[0] + (P_.box.y + P_.box.h - py) / P_.box.h * (P_.yr[1] - P_.yr[0]); s += '<line x1="' + P_.X(0) + '" y1="' + py.toFixed(1) + '" x2="' + P_.X(uAtV(vv)).toFixed(1) + '" y2="' + py.toFixed(1) + '" stroke="#6dffb0" stroke-opacity=".75" stroke-width=".7"/>'; }
       var d = ""; pts.forEach(function (p, j) { d += (j ? "L" : "M") + P_.X(p[0]).toFixed(1) + " " + P_.Y(p[1]).toFixed(1); });
       s += '<path d="' + d + '" fill="none" ' + C1 + '/>';
+      s += '<circle cx="' + P_.X(uk) + '" cy="' + P_.Y(vk) + '" r="3.4" fill="#a8ffd0"/>';
       s += T(14, 12, "u = " + g.un + " (→) · v = " + g.vn + " (↑)", "hi");
       s += T(348, 24, "vertical : ∫u′v · horizontal : ∫uv′", "", "end");
-      s += T(348, GH - 8, "rectangle = uv : les deux aires le remplissent", "", "end");
+      s += T(348, GH - 8, "glisse ↔ : les deux aires remplissent le rectangle uv", "", "end");
       return svgWrap(s);
     }
     var nf = function (v) { return fmt(v).replace(/,00$/, "").replace(/(,\d)0$/, "$1").replace("-", "−"); };
     function liveDer() {
-      var it = G.cur; if (!it || !(it.f && it.df)) return;
-      var x = G.x0 != null ? G.x0 : it.x0, xs = (G.x0 == null && it.x0n) ? it.x0n : nf(x), m = it.df(x);
-      var l = '<div class="live">pente en x = <b>' + xs + '</b> : <b>' + nf(m) + '</b> ' + (Math.abs(m) < 0.02 ? "· à plat" : m > 0 ? "· ça monte" : "· ça descend") + '</div>';
-      if (G.answered) l += '<div class="live">(' + it.q.replace(/^\(\s*|\s*\)′ = \?$/g, "") + ')′ = ' + it.ok + ' → en x = ' + xs + ' : <b>' + nf(m) + '</b></div>' + it.expl;
+      var it = G.cur; if (!it) return;
+      var si = sweepInfo(it), x = curX(it), l = "", xs = (G.x0 == null && it.x0n) ? it.x0n : nf(x);
+      if (si.kind === "d") {
+        var m = it.df(x);
+        l = '<div class="live">pente en x = <b>' + xs + '</b> : <b>' + nf(m) + '</b> ' + (Math.abs(m) < 0.02 ? "· à plat" : m > 0 ? "· ça monte" : "· ça descend") + '</div>';
+        if (G.answered) l += '<div class="live">(' + it.q.replace(/^\(\s*|\s*\)′ = \?$/g, "") + ')′ = ' + it.ok + ' → en x = ' + xs + ' : <b>' + nf(m) + '</b></div>';
+      } else if (si.kind === "p") {
+        var A = accum(it, x), fx = it.f(x);
+        l = '<div class="live">aire de ' + nf(it.a) + ' à <b>' + xs + '</b> : <b>' + nf(A) + '</b> ' + (Math.abs(fx) < 0.02 ? "· f = 0 : plus rien ne bouge" : fx > 0 ? "· ça grandit" : "· ça diminue") + '</div>';
+        if (G.answered) { var C0 = G.C || 0; l += '<div class="live">F(x) = ' + it.ok + (Math.abs(C0) < 0.005 ? "" : (C0 < 0 ? " − " : " + ") + "<b>" + nf(Math.abs(C0)) + "</b>") + ' · même pente</div>'; }
+      } else if (si.kind === "v") {
+        var g = VG[it.k], a1 = integ(g.f, g.a, x), tt = g.t(x);
+        l = '<div class="live">aire en x, de ' + nf(g.a) + ' à <b>' + nf(x) + '</b> : <b>' + nf(a1) + '</b></div>';
+        if (G.answered) l += '<div class="live">en t, de ' + nf(g.ta) + ' à <b>' + nf(tt) + '</b> : <b>' + nf(integ(g.g, g.ta, tt)) + '</b> · même aire</div>';
+      } else {
+        var gi = IG[it.k], r = ippAreas(ippPts(gi), ippIndex(gi, x));
+        l = '<div class="live">vertical <b>' + nf(r.A) + '</b> + horizontal <b>' + nf(r.B) + '</b> = u·v = <b>' + nf(r.uv) + '</b></div>';
+      }
+      if (G.answered) l += it.expl;
       $("expl").innerHTML = l;
+    }
+    function invMono(fn, a, b, y) {
+      var lo = a, hi = b, inc = fn(b) >= fn(a);
+      for (var k = 0; k < 40; k++) { var mid = (lo + hi) / 2; if ((fn(mid) < y) === inc) lo = mid; else hi = mid; }
+      return (lo + hi) / 2;
+    }
+    function fingerToX(it, vx) {
+      var si = sweepInfo(it), x, g;
+      if (si.kind === "d" || si.kind === "p") x = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, it.xr, it.yr).inv(vx);
+      else if (si.kind === "v") {
+        g = VG[it.k];
+        if (G.answered && vx > 181) x = invMono(g.t, g.a, g.b, mk({ x: 196, y: 30, w: 158, h: GH - 56 }, g.tr, g.tyr).inv(vx));
+        else if (G.answered) x = mk({ x: 8, y: 30, w: 158, h: GH - 56 }, g.xr, g.yr).inv(vx);
+        else x = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, g.xr, g.yr).inv(vx);
+      } else { g = IG[it.k]; var uMax = g.u(g.b); x = invMono(g.u, g.a, g.b, (vx - 14) / 330 * uMax * 1.12); }
+      var m = si.kind === "d" ? 0.02 * (si.hi - si.lo) : 0;
+      return Math.max(si.lo + m, Math.min(si.hi - m, x));
     }
     (function () {
       var gw = $("gwrap"), on = false;
       function move(e) {
-        var it = G.cur; if (!it || !(it.f && it.df)) return;
-        var r = gw.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * 360;
-        var P_ = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, it.xr, it.yr);
-        var x = Math.max(it.xr[0] + 0.02 * (it.xr[1] - it.xr[0]), Math.min(it.xr[1] - 0.02 * (it.xr[1] - it.xr[0]), P_.inv(vx)));
-        if (!isFinite(it.f(x)) || !isFinite(it.df(x))) return;
+        var it = G.cur; if (!it) return;
+        var si = sweepInfo(it), r = gw.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * 360;
+        var x = fingerToX(it, vx);
+        if (si.val && !isFinite(si.val(x))) return;
         var snapped = null;
-        zerosOf(it).forEach(function (z) { if (Math.abs(P_.X(x) - P_.X(z)) < 9) snapped = z; });
+        if (si.zf) { var Pm = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, it.xr, it.yr); zerosOf(it).forEach(function (z) { if (Math.abs(Pm.X(x) - Pm.X(z)) < 9 && z >= si.lo && z <= si.hi) snapped = z; }); }
         if (snapped !== null) { x = snapped; if (G.mag !== snapped) { G.mag = snapped; tone(880, 0, .06, "sine", .05); try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} } } else G.mag = null;
-        var tn = Date.now(), tr = (G.trail = G.trail || []), xp = G.lastX != null ? G.lastX : x, stp = (it.xr[1] - it.xr[0]) / 344;
-        var cnt = Math.min(200, Math.max(1, Math.ceil(Math.abs(x - xp) / stp)));
-        for (var si = 1; si <= cnt; si++) { var xs2 = xp + (x - xp) * si / cnt; tr.push([xs2, it.df(xs2), tn]); }
-        G.lastX = x; G.x0 = x; drawGraph(it, G.answered); liveDer(); scopeLoop();
+        if (si.val) {
+          var tn = Date.now(), tr = (G.trail = G.trail || []), xp = G.lastX != null ? G.lastX : x, stp = (si.hi - si.lo) / 344;
+          var cnt = Math.min(200, Math.max(1, Math.ceil(Math.abs(x - xp) / stp)));
+          for (var si2 = 1; si2 <= cnt; si2++) { var xs2 = xp + (x - xp) * si2 / cnt; tr.push([xs2, si.val(xs2), tn]); }
+        }
+        if (si.kind === "p" && G.answered) {
+          var Pv = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, it.xr, dyr(it)), vy = (e.clientY - r.top) / r.width * 360;
+          var val = Pv.yr[0] + (Pv.box.y + Pv.box.h - vy) / Pv.box.h * (Pv.yr[1] - Pv.yr[0]), Cn = val - it.F(x), Fa = -it.F(it.a);
+          var Yp = function (c) { return Pv.Y(it.F(x) + c); }, ref = [0, Fa], hit = null;
+          ref.forEach(function (c) { if (Math.abs(Yp(Cn) - Yp(c)) < 7) hit = c; });
+          if (hit !== null) { Cn = hit; if (G.magC !== hit) { G.magC = hit; tone(660, 0, .06, "sine", .05); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e2) {} } } else G.magC = null;
+          G.C = Cn;
+        }
+        G.lastX = x; G.x0 = x; drawGraph(it, G.answered); liveDer(); if (si.val) scopeLoop();
       }
-      gw.addEventListener("pointerdown", function (e) { G.lastX = null; if (!G.cur || !(G.cur.f && G.cur.df)) return; on = true; try { gw.setPointerCapture(e.pointerId); } catch (x) {} unlock(); move(e); });
+      gw.addEventListener("pointerdown", function (e) { G.lastX = null; if (!G.cur) return; on = true; try { gw.setPointerCapture(e.pointerId); } catch (x) {} unlock(); move(e); });
       gw.addEventListener("pointermove", function (e) { if (on) move(e); });
       ["pointerup", "pointercancel"].forEach(function (n) { gw.addEventListener(n, function () { on = false; }); });
     })();
@@ -510,7 +605,7 @@
     }
     function nextQ() {
       if (G.i >= G.queue.length) return endRound();
-      var it = G.queue[G.i]; G.cur = it; G.answered = false; G.x0 = null; G.trail = []; G.mag = null; G.lastX = null;
+      var it = G.queue[G.i]; G.cur = it; G.answered = false; G.x0 = null; G.trail = []; G.mag = null; G.lastX = null; G.C = null; G.magC = null;
       $("gwrap").classList.remove("flash", "shake");
       var lab = it.lab || (it.f && it.df ? "Dérivée" : it.F ? "Une primitive de" : "");
       $("ql").textContent = lab;
@@ -530,7 +625,7 @@
         if (b.getAttribute("data-ok") === "1") b.classList.add("good"); else if (b === btn) b.classList.add("wrong"); else b.classList.add("dim");
       });
       $("answers").classList.add("done");
-      if (it.f && it.df) { drawGraph(it, true); liveDer(); } else { $("expl").innerHTML = it.expl; drawGraph(it, true); }
+      drawGraph(it, true); liveDer();
       var gw = $("gwrap"); void gw.offsetWidth; gw.classList.add(ok ? "flash" : "shake");
       if (first) {
         G.res.push(ok ? 1 : 0);
@@ -558,6 +653,7 @@
 
     // ---------- Menu, historique ----------
     var VERSIONS = [
+      { v: "v7", text: "Tous les chapitres sont interactifs : primitives (glisse la borne, l\u2019aire s\u2019accumule en trace scope ; après la réponse F(x) + C avec C qui se règle en glissant vers le haut ou le bas, toutes les primitives parallèles), changement de variable (les deux aires restent égales pendant que tu glisses), intégration par parties (les deux aires remplissent peu à peu le rectangle uv)." },
       { v: "v6", text: "Dérivées : la courbe de la pente se trace en continu comme sur un oscilloscope et s\u2019efface en 2 secondes." },
       { v: "v5", text: "Dérivées : le point s\u2019aimante là où la pente vaut 0 (petit clic) ; la zone sous le graphique garde une hauteur fixe, plus de saut d\u2019écran en glissant." },
       { v: "v4", text: "Les nombres varient à chaque série (5x devient 3x, −4x… ; (7)′ devient (−3)′, (9)′… ; f(x) = 5 devient 3, 6…)." },
