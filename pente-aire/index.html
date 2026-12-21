@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1, viewport-fit=cover">
+  <title>Pente &amp; Aire</title>
+  <meta name="theme-color" content="#05100a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pente et Aire">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Oscilloscope / vieux moniteur : fond quasi noir, tracé fin vert
+       phosphore, pas de forme pleine — les aires sont hachurées. */
+    :root {
+      --bg: #05100a; --ink: #3be08a; --ink-soft: #2a8f5c; --hairline: #123322;
+      --accent: #6dffb0; --accent-soft: rgba(61,224,138,.16); --bad: #ff9d8a;
+    }
+    * { box-sizing: border-box; touch-action: manipulation; }
+    html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+    body {
+      position: fixed; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center;
+      background: var(--bg); color: var(--ink);
+      font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      -webkit-font-smoothing: antialiased;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+    }
+    body > .col { width: min(100%, 520px); padding-left: 14px; padding-right: 14px; }
+    button { font-family: inherit; color: inherit; cursor: pointer; }
+
+    header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-top: .5rem; }
+    header h1 { margin: 0; font-weight: 400; font-size: .95rem; letter-spacing: .22em; text-transform: uppercase; }
+    header .back, header .menu-icon { background: none; border: none; color: var(--ink-soft); font-size: 1.35rem; padding: .2rem .4rem; text-decoration: none; }
+    header .back { justify-self: start; padding-left: 0; }
+    header .menu-icon { justify-self: end; padding-right: 0; }
+
+    .chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: .55rem; }
+    .chip { background: none; border: 1px solid var(--hairline); color: var(--ink-soft); padding: .35rem 0 .3rem; font-size: 1.05rem; line-height: 1.1; }
+    .chip small { display: block; font-size: .56rem; letter-spacing: .06em; margin-top: .12rem; color: var(--ink-soft); }
+    .chip.on { border-color: var(--ink); color: var(--accent); box-shadow: 0 0 10px rgba(61,224,138,.28) inset; }
+
+    .bar { display: flex; align-items: center; gap: 10px; margin-top: .55rem; font-size: .8rem; }
+    .pips { flex: 1; display: flex; gap: 3px; }
+    .pip { flex: 1; height: 6px; border: 1px solid var(--hairline); }
+    .pip.ok { background: var(--ink); border-color: var(--ink); }
+    .pip.ko { border-color: var(--bad); background: repeating-linear-gradient(45deg, var(--bad) 0 2px, transparent 2px 4px); }
+    .pip.cur { border-color: var(--accent); }
+    .streak { min-width: 3.2rem; text-align: right; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .streak.pop { animation: pop .3s ease-out; }
+    @keyframes pop { 0% { transform: scale(1.6); } 100% { transform: scale(1); } }
+
+    .qbox { margin-top: .6rem; text-align: center; }
+    .ql { font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+    .qe { font-size: 1.7rem; line-height: 1.35; margin-top: .15rem; color: var(--accent); min-height: 2.3rem; }
+    .qe.long { font-size: 1.35rem; }
+
+    .gwrap { flex: 1; min-height: 120px; margin-top: .35rem; border: 1px solid var(--hairline); position: relative; display: flex; }
+    .gwrap { overflow: hidden; }
+    .gwrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .gwrap.flash { animation: flash .45s ease-out; }
+    @keyframes flash { 0% { box-shadow: 0 0 22px rgba(109,255,176,.6) inset; } 100% { box-shadow: 0 0 0 transparent inset; } }
+    .gwrap.shake { animation: shake .35s; }
+    @keyframes shake { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+
+    .expl { min-height: 2.5em; margin-top: .35rem; font-size: .76rem; line-height: 1.4; color: var(--ink-soft); text-align: center; }
+    .expl b { color: var(--accent); font-weight: 500; }
+
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: .3rem 0 .7rem; position: relative; }
+    .ans { background: none; border: 1px solid var(--ink-soft); min-height: 3.55rem; padding: .3rem .4rem; font-size: 1.15rem; line-height: 1.25; color: var(--ink); display: flex; align-items: center; justify-content: center; text-align: center; }
+    .ans:active { background: var(--accent-soft); }
+    .ans.good { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 12px rgba(109,255,176,.45) inset, 0 0 8px rgba(109,255,176,.35); }
+    .ans.wrong { border-color: var(--bad); color: var(--bad); border-style: dashed; }
+    .ans.dim { opacity: .38; }
+    .answers.done .ans { pointer-events: none; }
+    .next { position: absolute; inset: 0; background: var(--bg); border: 1px solid var(--accent); color: var(--accent); font-size: 1.2rem; letter-spacing: .2em; display: none; align-items: center; justify-content: center; box-shadow: 0 0 12px rgba(109,255,176,.3) inset; }
+    .answers.done .next { display: flex; }
+    .next:active { background: var(--accent-soft); }
+
+    .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 .1em; }
+    .fr i { font-style: normal; padding: 0 .18em; }
+    .fr i:first-child { border-bottom: 1px solid currentColor; }
+    sup { font-size: .65em; line-height: 0; }
+
+    .overlay { position: fixed; inset: 0; z-index: 10; background: rgba(5,16,10,.97); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem; padding: 1.5rem; text-align: center; }
+    .overlay[hidden] { display: none; }
+    .overlay .big { font-size: 1.5rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+    .overlay p { margin: 0; color: var(--ink-soft); font-size: .9rem; line-height: 1.5; }
+    .btn { background: none; border: 1px solid var(--ink); color: var(--ink); padding: .65rem 1.4rem; font-size: .9rem; letter-spacing: .14em; text-transform: uppercase; }
+    .btn:active { background: var(--accent-soft); }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .menu-list { width: 100%; max-width: 22rem; }
+    .menu-item { display: block; width: 100%; background: none; border: none; border-top: 1px solid var(--hairline); color: var(--ink); padding: .9rem 0; font-size: .9rem; letter-spacing: .1em; text-align: center; }
+    .menu-item:last-child { border-bottom: 1px solid var(--hairline); }
+    .menu-item:active { background: var(--accent-soft); }
+    .menu-item.danger { color: var(--ink-soft); }
+    .menu-item.armed { color: var(--accent); }
+    .overlay .version { margin-top: -.6rem; font-size: .75rem; letter-spacing: .18em; color: var(--accent); background: none; border: none; padding: .3rem .6rem; text-decoration: underline; text-underline-offset: .3em; }
+    .hist-list { width: 100%; max-width: 22rem; margin: 0; padding: 0; list-style: none; text-align: left; max-height: 55vh; overflow-y: auto; touch-action: pan-y; }
+    .hist-list li { padding: .7rem 0; border-top: 1px solid var(--hairline); font-size: .82rem; line-height: 1.5; color: var(--ink-soft); }
+    .hist-list li:last-child { border-bottom: 1px solid var(--hairline); }
+    .hist-list b { display: block; font-style: italic; color: var(--accent); margin-bottom: .1rem; }
+    .sc { font-size: 2.4rem; color: var(--accent); }
+    svg text { font-family: inherit; fill: var(--ink-soft); }
+    svg text.hi { fill: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="col">
+    <a class="back" href="../" aria-label="Portfolio">←</a>
+    <h1>Pente &amp; Aire</h1>
+    <button class="menu-icon" id="menuBtn" aria-label="Menu">☰</button>
+  </header>
+  <div class="chips col" id="chips"></div>
+  <div class="bar col"><div class="pips" id="pips"></div><div class="streak" id="streak">×0</div></div>
+  <div class="qbox col"><div class="ql" id="ql"></div><div class="qe" id="qe"></div></div>
+  <div class="gwrap col" id="gwrap"></div>
+  <div class="expl col" id="expl"></div>
+  <div class="answers col" id="answers"></div>
+
+  <div class="overlay" id="endOverlay" hidden>
+    <div class="big">Série finie</div>
+    <div class="sc" id="endScore"></div>
+    <p id="endText"></p>
+    <div class="btns"><button class="btn" id="againBtn">Rejouer</button><button class="btn" id="nextChBtn">Chapitre suivant</button></div>
+  </div>
+  <div class="overlay" id="menuOverlay" hidden>
+    <div class="big">Menu</div>
+    <button class="version" id="mVersion"></button>
+    <div class="menu-list">
+      <button class="menu-item" id="mSound"></button>
+      <button class="menu-item" id="mHist">Historique</button>
+      <button class="menu-item danger" id="mErase">Réinitialiser la progression</button>
+    </div>
+    <button class="btn" id="menuClose">Fermer</button>
+  </div>
+  <div class="overlay" id="histOverlay" hidden>
+    <div class="big">Historique</div>
+    <p>Pour garder le jeu sur l'écran d'accueil : Partager, puis « Sur l'écran d'accueil ».</p>
+    <ul class="hist-list" id="histList"></ul>
+    <button class="btn" id="histClose">Fermer</button>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    var $ = function (id) { return document.getElementById(id); };
+    var fr = function (n, d) { return '<span class="fr"><i>' + n + '</i><i>' + d + '</i></span>'; };
+    var E = "e", PI = Math.PI;
+    var fmt = function (n) { return (Math.round(n * 100) / 100).toFixed(2).replace(".", ","); };
+
+    // ---------- Sauvegarde locale ----------
+    var KEY = "pentaire_save";
+    var save = { streak: {}, best: 0, sound: true, ch: "d" };
+    try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object") { save.streak = s.streak || {}; save.best = +s.best || 0; save.sound = s.sound !== false; save.ch = s.ch || "d"; } } catch (e) {}
+    function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+
+    // ---------- Questions (niveau 1 : les bases) ----------
+    var D = [
+      { id: "d1", q: "( x )′ = ?", ok: "1", bad: ["x", "0", "2"], f: function (x) { return x; }, df: function () { return 1; }, xr: [-2, 2], yr: [-2.2, 2.2], x0: 1, expl: "La droite <b>y = x</b> monte de 1 quand x monte de 1 : pente 1." },
+      { id: "d2", q: "( x² )′ = ?", ok: "2x", bad: ["x", "2", "x²"], f: function (x) { return x * x; }, df: function (x) { return 2 * x; }, xr: [-2, 2], yr: [-1, 4.5], x0: 1, expl: "En x = 1 la pente vaut <b>2</b> ; en x = 2 elle vaut 4. Elle grandit comme 2x." },
+      { id: "d3", q: "( x³ )′ = ?", ok: "3x²", bad: ["x²", "3x", fr("x⁴", "4")], f: function (x) { return x * x * x; }, df: function (x) { return 3 * x * x; }, xr: [-1.6, 1.6], yr: [-4, 4.5], x0: 1, expl: "On descend l'exposant : <b>3</b>x<sup>3−1</sup>. En x = 1 la pente est 3." },
+      { id: "d4", q: "( 5x )′ = ?", ok: "5", bad: ["5x", "x", "0"], f: function (x) { return 5 * x; }, df: function () { return 5; }, xr: [-2, 2], yr: [-10, 10], x0: 1, expl: "Une droite a une pente constante : <b>5</b>, partout." },
+      { id: "d5", q: "( 7 )′ = ?", ok: "0", bad: ["7", "1", "7x"], f: function () { return 7; }, df: function () { return 0; }, xr: [-2, 2], yr: [-2, 9], x0: 1, expl: "Une courbe plate ne monte pas : pente <b>0</b>." },
+      { id: "d6", q: "( eˣ )′ = ?", ok: "eˣ", bad: ["x·e<sup>x−1</sup>", "e", "e<sup>x+1</sup>"], f: function (x) { return Math.exp(x); }, df: function (x) { return Math.exp(x); }, xr: [-2, 2], yr: [-0.5, 7.6], x0: 1, expl: "eˣ est sa propre dérivée : la pente en x vaut la hauteur <b>eˣ</b>." },
+      { id: "d7", q: "( sin x )′ = ?", ok: "cos x", bad: ["−cos x", "sin x", "−sin x"], f: Math.sin, df: Math.cos, xr: [-PI, PI], yr: [-1.4, 1.4], x0: 0, expl: "En 0, sin monte à 45° : pente 1 = <b>cos 0</b>." },
+      { id: "d8", q: "( cos x )′ = ?", ok: "−sin x", bad: ["sin x", "cos x", "−cos x"], f: Math.cos, df: function (x) { return -Math.sin(x); }, xr: [-PI, PI], yr: [-1.4, 1.4], x0: PI / 2, x0n: "π/2", expl: "En π/2, cos descend : pente −1 = <b>−sin</b>(π/2)." },
+      { id: "d9", q: "( ln x )′ = ?", ok: fr("1", "x"), bad: ["ln x", "x", fr("−1", "x²")], f: Math.log, df: function (x) { return 1 / x; }, xr: [0.15, 4], yr: [-2, 1.8], x0: 1, expl: "ln monte de plus en plus doucement : la pente <b>1/x</b> diminue." },
+      { id: "d10", q: "( " + fr("1", "x") + " )′ = ?", ok: fr("−1", "x²"), bad: [fr("1", "x²"), "ln x", fr("−1", "x")], f: function (x) { return 1 / x; }, df: function (x) { return -1 / (x * x); }, xr: [0.3, 4], yr: [-3.2, 3.4], x0: 1, expl: "La courbe descend : pente négative, <b>−1/x²</b>." }
+    ];
+    var P = [
+      { id: "p1", q: "f(x) = 1", ok: "x", bad: ["1", "x²", "0"], f: function () { return 1; }, F: function (x) { return x; }, a: 0, b: 2, xr: [-0.4, 3], yr: [-0.6, 3.2], expl: "Aire de 0 à 2 = <b>F(2) − F(0)</b> = 2 − 0." },
+      { id: "p2", q: "f(x) = 2x", ok: "x²", bad: ["2x²", "x", "2"], f: function (x) { return 2 * x; }, F: function (x) { return x * x; }, a: 0, b: 2, xr: [-0.4, 2.6], yr: [-0.8, 6.8], expl: "On cherche F tel que F′ = 2x. (x²)′ = 2x : <b>x²</b>." },
+      { id: "p3", q: "f(x) = x", ok: fr("x²", "2"), bad: ["x²", "2x", "1"], f: function (x) { return x; }, F: function (x) { return x * x / 2; }, a: 0, b: 3, xr: [-0.4, 3.4], yr: [-0.8, 6], expl: "x² dérive en 2x : il faut <b>x²/2</b> pour tomber sur x." },
+      { id: "p4", q: "f(x) = x²", ok: fr("x³", "3"), bad: ["x³", "2x", fr("x³", "2")], f: function (x) { return x * x; }, F: function (x) { return x * x * x / 3; }, a: 0, b: 2, xr: [-0.4, 2.6], yr: [-0.8, 6], expl: "(x³)′ = 3x² : on divise par 3 pour obtenir <b>x³/3</b>." },
+      { id: "p5", q: "f(x) = eˣ", ok: "eˣ", bad: ["e<sup>x+1</sup>", "x·eˣ", fr("eˣ", "x")], f: Math.exp, F: Math.exp, a: 0, b: 1, xr: [-1, 2], yr: [-0.5, 7.6], expl: "eˣ ne change pas en dérivant : sa primitive est <b>eˣ</b>." },
+      { id: "p6", q: "f(x) = cos x", ok: "sin x", bad: ["−sin x", "cos x", "−cos x"], f: Math.cos, F: Math.sin, a: 0, b: PI / 2, xr: [-0.4, 3.4], yr: [-1.4, 1.4], expl: "(sin x)′ = cos x : aire de 0 à π/2 = sin(π/2) − sin 0 = <b>1</b>." },
+      { id: "p7", q: "f(x) = sin x", ok: "−cos x", bad: ["cos x", "sin x", "−sin x"], f: Math.sin, F: function (x) { return -Math.cos(x); }, a: 0, b: PI, xr: [-0.4, 3.6], yr: [-1.4, 1.4], expl: "(−cos x)′ = sin x. Aire de 0 à π = 1 − (−1) = <b>2</b>." },
+      { id: "p8", q: "f(x) = " + fr("1", "x"), ok: "ln|x|", bad: [fr("−1", "x²"), fr("1", "x²"), "x"], f: function (x) { return 1 / x; }, F: Math.log, a: 1, b: 3, xr: [0.3, 3.5], yr: [-1.2, 3.2], expl: "(ln x)′ = 1/x : l'aire de 1 à 3 vaut <b>ln 3</b>." },
+      { id: "p9", q: "f(x) = 5", ok: "5x", bad: ["5", "x⁵", "0"], f: function () { return 5; }, F: function (x) { return 5 * x; }, a: 0, b: 2, xr: [-0.3, 2.4], yr: [-1, 12.4], expl: "Un rectangle de hauteur 5 sur 2 de large : aire <b>10</b> = F(2) − F(0)." }
+    ];
+    // changement de variable : un graphique « avant / après » avec la même aire
+    var VG = {
+      g1: { f: function (x) { return 2 * x * Math.exp(x * x); }, g: Math.exp, a: 0, b: 1, ta: 0, tb: 1, xr: [-0.2, 1.3], yr: [-0.5, 6], tr: [-0.2, 1.3], tyr: [-0.3, 3], fx: "2x·e^(x²)", gt: "eᵗ" },
+      g2: { f: function (x) { return 2 * x / (1 + x * x); }, g: function (t) { return 1 / t; }, a: 0, b: 1, ta: 1, tb: 2, xr: [-0.2, 1.3], yr: [-0.2, 1.4], tr: [0.5, 2.5], tyr: [-0.2, 2.2], fx: "2x/(x²+1)", gt: "1/t" },
+      g3: { f: function (x) { return Math.cos(2 * x); }, g: function (t) { return Math.cos(t) / 2; }, a: 0, b: PI / 4, ta: 0, tb: PI / 2, xr: [-0.2, 1.8], yr: [-1.2, 1.2], tr: [-0.2, 1.8], tyr: [-0.7, 0.7], fx: "cos 2x", gt: "cos t / 2" },
+      g4: { f: function (x) { return Math.cos(x) * Math.exp(Math.sin(x)); }, g: Math.exp, a: 0, b: PI / 2, ta: 0, tb: 1, xr: [-0.2, 1.8], yr: [-0.3, 2], tr: [-0.2, 1.3], tyr: [-0.3, 3], fx: "cos x·e^(sin x)", gt: "eᵗ" },
+      g5: { f: function (x) { return Math.pow(3 * x + 1, 2); }, g: function (t) { return t * t / 3; }, a: 0, b: 1, ta: 1, tb: 4, xr: [-0.2, 1.3], yr: [-1, 17], tr: [-0.4, 4.4], tyr: [-1, 7], fx: "(3x+1)²", gt: "t²/3" },
+      g6: { f: function (x) { return Math.log(x) / x; }, g: function (t) { return t; }, a: 1, b: Math.E, ta: 0, tb: 1, xr: [0.2, 3.2], yr: [-0.15, 0.5], tr: [-0.2, 1.3], tyr: [-0.2, 1.3], fx: "ln x / x", gt: "t" }
+    };
+    var V = [
+      { id: "v1", k: "g1", lab: "Quel changement ?", q: "∫ 2x·e<sup>x²</sup> dx", ok: "t = x²", bad: ["t = 2x", "t = eˣ", "t = x"], expl: "On pose <b>t = x²</b> : la dérivée 2x est déjà là, dt = 2x dx. Il reste ∫ eᵗ dt." },
+      { id: "v2", k: "g2", lab: "Quel changement ?", q: "∫ " + fr("2x", "x²+1") + " dx", ok: "t = x²+1", bad: ["t = 2x", "t = x²", "t = x+1"], expl: "Le haut est la dérivée du bas : <b>t = x²+1</b>, il reste ∫ dt/t." },
+      { id: "v3", k: "g3", lab: "Quel changement ?", q: "∫ cos(2x) dx", ok: "t = 2x", bad: ["t = cos x", "t = x", "t = cos 2x"], expl: "On remplace ce qui gêne dans cos(…) : <b>t = 2x</b>, dx = dt/2." },
+      { id: "v4", k: "g4", lab: "Quel changement ?", q: "∫ cos x·e<sup>sin x</sup> dx", ok: "t = sin x", bad: ["t = cos x", "t = eˣ", "t = x"], expl: "dt = cos x dx est présent : <b>t = sin x</b>. Il reste ∫ eᵗ dt." },
+      { id: "v5", k: "g5", lab: "Quel changement ?", q: "∫ (3x+1)² dx", ok: "t = 3x+1", bad: ["t = x²", "t = 3x", "t = (3x+1)²"], expl: "On pose l'intérieur : <b>t = 3x+1</b>, dx = dt/3." },
+      { id: "v6", k: "g6", lab: "Quel changement ?", q: "∫ " + fr("ln x", "x") + " dx", ok: "t = ln x", bad: ["t = x", "t = 1/x", "t = ln x / x"], expl: "dt = dx/x est présent : <b>t = ln x</b>. Il reste ∫ t dt." },
+      { id: "w1", k: "g1", lab: "Différentielle", q: "t = x²  ⇒  dt = ?", ok: "2x dx", bad: ["x dx", "2 dx", "2x"], expl: "dt = t′ dx = <b>2x dx</b>. Sans « dx », ce n'est pas une différentielle." },
+      { id: "w2", k: "g5", lab: "Différentielle", q: "t = 3x+1  ⇒  dx = ?", ok: fr("dt", "3"), bad: ["3 dt", "dt", fr("dt", "3x")], expl: "dt = 3 dx, donc <b>dx = dt/3</b>. L'aire reste la même : on a changé de règle." },
+      { id: "w3", k: "g6", lab: "Différentielle", q: "t = ln x  ⇒  dt = ?", ok: fr("dx", "x"), bad: ["x dx", "dx", fr("dx", "x²")], expl: "(ln x)′ = 1/x donc <b>dt = dx/x</b>." },
+      { id: "w4", k: "g3", lab: "Différentielle", q: "t = 2x  ⇒  dx = ?", ok: fr("dt", "2"), bad: ["2 dt", "dt", fr("dt", "2x")], expl: "dt = 2 dx donc <b>dx = dt/2</b>." }
+    ];
+    var IG = {
+      i1: { u: Math.exp, v: function (x) { return x; }, a: 0, b: 1, un: "eˣ", vn: "x" },
+      i2: { u: Math.sin, v: function (x) { return x; }, a: 0, b: PI / 2, un: "sin x", vn: "x" },
+      i3: { u: function (x) { return x; }, v: Math.log, a: 1, b: Math.E, un: "x", vn: "ln x" },
+      i4: { u: function (x) { return Math.exp(2 * x) / 2; }, v: function (x) { return x; }, a: 0, b: 1, un: "e²ˣ/2", vn: "x" },
+      i5: { u: function (x) { return 1 - Math.cos(x); }, v: function (x) { return x; }, a: 0, b: PI / 2, un: "−cos x", vn: "x" }
+    };
+    var pair = function (u, v) { return "u′ = " + u + "<br>v = " + v; };
+    var I = [
+      { id: "i1", k: "i1", lab: "Intégration par parties : on pose", q: "∫ x·eˣ dx", ok: pair("eˣ", "x"), bad: [pair("x", "eˣ"), pair("x·eˣ", "1"), pair("1", "x·eˣ")], expl: "<b>v = x</b> (on dérive : x devient 1), u′ = eˣ (on intègre). ∫u′v = uv − ∫uv′." },
+      { id: "i2", k: "i2", lab: "Intégration par parties : on pose", q: "∫ x·cos x dx", ok: pair("cos x", "x"), bad: [pair("x", "cos x"), pair("x·cos x", "1"), pair("1", "x·cos x")], expl: "On dérive <b>x</b> (→ 1) et on intègre cos x (→ sin x)." },
+      { id: "i3", k: "i3", lab: "Intégration par parties : on pose", q: "∫ ln x dx", ok: pair("1", "ln x"), bad: [pair("ln x", "1"), pair("x", "ln x"), pair("1/x", "x")], expl: "On ne sait pas intégrer ln, mais on sait le dériver : <b>v = ln x</b>, u′ = 1." },
+      { id: "i4", k: "i4", lab: "Intégration par parties : on pose", q: "∫ x·e<sup>2x</sup> dx", ok: pair("e<sup>2x</sup>", "x"), bad: [pair("x", "e<sup>2x</sup>"), pair("x·e<sup>2x</sup>", "1"), pair("2x", "e<sup>2x</sup>")], expl: "Même idée : <b>v = x</b> disparaît en dérivant, u′ = e²ˣ s'intègre." },
+      { id: "i5", k: "i5", lab: "Intégration par parties : on pose", q: "∫ x·sin x dx", ok: pair("sin x", "x"), bad: [pair("x", "sin x"), pair("x·sin x", "1"), pair("cos x", "x")], expl: "<b>v = x</b> (→ 1), u′ = sin x (→ u = −cos x)." }
+    ];
+    var CH = {
+      d: { sym: "f′", name: "dérivées", items: D },
+      p: { sym: "∫", name: "primitives", items: P },
+      v: { sym: "t", name: "variable", items: V },
+      i: { sym: "IPP", name: "parties", items: I }
+    };
+    var ALL = D.concat(P, V, I);
+    var order = ["d", "p", "v", "i", "m"];
+
+    // ---------- Graphiques (tracés fins, aires hachurées) ----------
+    function mk(box, xr, yr) {
+      var X = function (x) { return box.x + (x - xr[0]) / (xr[1] - xr[0]) * box.w; };
+      var Y = function (y) { return box.y + box.h - (y - yr[0]) / (yr[1] - yr[0]) * box.h; };
+      var inv = function (px) { return xr[0] + (px - box.x) / box.w * (xr[1] - xr[0]); };
+      var s = "";
+      for (var gx = Math.ceil(xr[0]); gx <= xr[1]; gx++) s += '<line x1="' + X(gx) + '" y1="' + box.y + '" x2="' + X(gx) + '" y2="' + (box.y + box.h) + '" stroke="#0c2418" stroke-width=".6"/>';
+      for (var gy = Math.ceil(yr[0]); gy <= yr[1]; gy++) s += '<line x1="' + box.x + '" y1="' + Y(gy) + '" x2="' + (box.x + box.w) + '" y2="' + Y(gy) + '" stroke="#0c2418" stroke-width=".6"/>';
+      var ax = (yr[0] <= 0 && yr[1] >= 0) ? Y(0) : box.y + box.h;
+      var ay = (xr[0] <= 0 && xr[1] >= 0) ? X(0) : box.x;
+      s += '<line x1="' + box.x + '" y1="' + ax + '" x2="' + (box.x + box.w) + '" y2="' + ax + '" stroke="#2a8f5c" stroke-width=".9"/>';
+      s += '<line x1="' + ay + '" y1="' + box.y + '" x2="' + ay + '" y2="' + (box.y + box.h) + '" stroke="#2a8f5c" stroke-width=".9"/>';
+      return { X: X, Y: Y, inv: inv, axes: s, box: box, xr: xr, yr: yr };
+    }
+    function curve(P_, f, cls) {
+      var d = "", pen = false, N = 180, span = P_.yr[1] - P_.yr[0];
+      for (var i = 0; i <= N; i++) {
+        var x = P_.xr[0] + i * (P_.xr[1] - P_.xr[0]) / N, y = f(x);
+        if (!isFinite(y) || y < P_.yr[0] - span * 0.02 || y > P_.yr[1] + span * 0.02) { pen = false; continue; }
+        d += (pen ? "L" : "M") + P_.X(x).toFixed(1) + " " + P_.Y(y).toFixed(1); pen = true;
+      }
+      return '<path d="' + d + '" fill="none" ' + cls + '/>';
+    }
+    var C1 = 'stroke="#6dffb0" stroke-width="1.6" stroke-linejoin="round"';
+    var C2 = 'stroke="#3be08a" stroke-width="1.1" stroke-dasharray="5 3"';
+    function hatchV(P_, f, a, b, stroke) {
+      var s = "", y0 = P_.Y(0);
+      for (var px = P_.X(a) + 1.5; px < P_.X(b); px += 4) {
+        var y = f(P_.inv(px)); if (!isFinite(y)) continue;
+        s += '<line x1="' + px.toFixed(1) + '" y1="' + y0 + '" x2="' + px.toFixed(1) + '" y2="' + P_.Y(y).toFixed(1) + '" stroke="' + stroke + '" stroke-width=".8"/>';
+      }
+      return s;
+    }
+    function T(x, y, txt, cls, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="9.5" ' + (cls ? 'class="' + cls + '"' : "") + (anchor ? ' text-anchor="' + anchor + '"' : "") + '>' + txt + '</text>'; }
+    function integ(f, a, b) { var n = 400, h = (b - a) / n, s = 0; for (var i = 0; i < n; i++) s += f(a + (i + .5) * h) * h; return s; }
+    var GH = 210;
+    function svgWrap(inner) { return '<svg viewBox="0 0 360 ' + GH + '" preserveAspectRatio="xMidYMid meet">' + inner + '</svg>'; }
+
+    function graphDer(it, rev) {
+      var P_ = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, it.xr, it.yr), x0 = it.x0, y0 = it.f(x0), m = it.df(x0);
+      var s = P_.axes + curve(P_, it.f, C1);
+      var dx = (it.xr[1] - it.xr[0]) * 0.16;
+      s += '<line x1="' + P_.X(x0 - dx).toFixed(1) + '" y1="' + P_.Y(y0 - m * dx).toFixed(1) + '" x2="' + P_.X(x0 + dx).toFixed(1) + '" y2="' + P_.Y(y0 + m * dx).toFixed(1) + '" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.1" stroke-dasharray="4 3"/>';
+      s += '<circle cx="' + P_.X(x0) + '" cy="' + P_.Y(y0) + '" r="3.2" fill="none" stroke="#6dffb0" stroke-width="1.3"/>';
+      s += T(12, 12, "f(x)", "hi");
+      if (rev) {
+        s += curve(P_, it.df, C2);
+        s += '<line x1="' + P_.X(x0) + '" y1="' + P_.Y(0) + '" x2="' + P_.X(x0) + '" y2="' + P_.Y(m) + '" stroke="#3be08a" stroke-width=".9" stroke-dasharray="2 2"/>';
+        s += '<circle cx="' + P_.X(x0) + '" cy="' + P_.Y(m) + '" r="2.6" fill="#3be08a"/>';
+        s += T(348, 12, "f′(x) en pointillés", "", "end");
+        s += T(348, 24, "pente en x = " + (it.x0n || fmt(x0).replace(",00", "")) + " : " + fmt(m).replace(",00", "").replace("-", "−"), "hi", "end");
+      } else {
+        s += T(348, 12, "tangente = pente en un point", "", "end");
+      }
+      return svgWrap(s);
+    }
+    function graphPrim(it, rev) {
+      var P_ = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, it.xr, it.yr);
+      var s = P_.axes + hatchV(P_, it.f, it.a, it.b, "#2a8f5c") + curve(P_, it.f, C1);
+      var A = integ(it.f, it.a, it.b);
+      s += T(12, 12, "f(x) : aire hachurée", "hi");
+      s += T(348, 12, "aire ≈ " + fmt(A), "hi", "end");
+      if (rev) {
+        s += curve(P_, it.F, C2);
+        s += T(348, 24, "F(x) en pointillés : F′ = f", "", "end");
+      } else {
+        s += T(348, 24, "de " + fmt(it.a).replace(",00", "") + " à " + fmt(it.b).replace(",00", ""), "", "end");
+      }
+      return svgWrap(s);
+    }
+    function graphVar(it, rev) {
+      var g = VG[it.k];
+      if (!rev) {
+        var Q = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, g.xr, g.yr);
+        return svgWrap(Q.axes + hatchV(Q, g.f, g.a, g.b, "#2a8f5c") + curve(Q, g.f, C1) + T(12, 12, "en x : f(x), aire hachurée", "hi") + T(348, 12, "aire ≈ " + fmt(integ(g.f, g.a, g.b)), "hi", "end"));
+      }
+      var L = mk({ x: 8, y: 30, w: 158, h: GH - 56 }, g.xr, g.yr), R = mk({ x: 196, y: 30, w: 158, h: GH - 56 }, g.tr, g.tyr);
+      var A = integ(g.f, g.a, g.b);
+      var s = L.axes + hatchV(L, g.f, g.a, g.b, "#2a8f5c") + curve(L, g.f, C1);
+      s += R.axes + hatchV(R, g.g, g.ta, g.tb, "#2a8f5c") + curve(R, g.g, C1);
+      s += T(12, 12, "en x : f(x)", "hi") + T(200, 12, "en t : g(t), après changement", "hi");
+      s += T(181, GH / 2, "→", "hi", "middle");
+      s += T(181, GH - 8, "même aire ≈ " + fmt(A), "hi", "middle");
+      return svgWrap(s);
+    }
+    function graphIpp(it) {
+      var g = IG[it.k], N = 120, pts = [], i;
+      for (i = 0; i <= N; i++) { var x = g.a + i * (g.b - g.a) / N; pts.push([g.u(x), g.v(x)]); }
+      var uMax = pts[N][0], vMax = pts[N][1];
+      var P_ = mk({ x: 14, y: 30, w: 330, h: GH - 56 }, [0, uMax * 1.12], [0, vMax * 1.2]);
+      var s = P_.axes;
+      // rectangle uv
+      s += '<rect x="' + P_.X(0) + '" y="' + P_.Y(vMax) + '" width="' + (P_.X(uMax) - P_.X(0)) + '" height="' + (P_.Y(0) - P_.Y(vMax)) + '" fill="none" stroke="#2a8f5c" stroke-width=".9" stroke-dasharray="3 3"/>';
+      // vertical hatch : sous la courbe  (∫ v du = ∫ u′v dx)
+      var vAtU = function (u) { for (var j = 1; j < pts.length; j++) if (pts[j][0] >= u) { var t = (u - pts[j - 1][0]) / ((pts[j][0] - pts[j - 1][0]) || 1); return pts[j - 1][1] + t * (pts[j][1] - pts[j - 1][1]); } return vMax; };
+      var uAtV = function (v) { for (var j = 1; j < pts.length; j++) if (pts[j][1] >= v) { var t = (v - pts[j - 1][1]) / ((pts[j][1] - pts[j - 1][1]) || 1); return pts[j - 1][0] + t * (pts[j][0] - pts[j - 1][0]); } return uMax; };
+      for (var px = P_.X(pts[0][0]) + 1.5; px < P_.X(uMax); px += 4) s += '<line x1="' + px.toFixed(1) + '" y1="' + P_.Y(0) + '" x2="' + px.toFixed(1) + '" y2="' + P_.Y(vAtU(P_.inv(px))).toFixed(1) + '" stroke="#2a8f5c" stroke-width=".8"/>';
+      // horizontal hatch : à gauche de la courbe (∫ u dv = ∫ u v′ dx)
+      for (var py = P_.Y(0) - 1.5; py > P_.Y(vMax); py -= 4) { var vv = P_.yr[0] + (P_.box.y + P_.box.h - py) / P_.box.h * (P_.yr[1] - P_.yr[0]); s += '<line x1="' + P_.X(0) + '" y1="' + py.toFixed(1) + '" x2="' + P_.X(uAtV(vv)).toFixed(1) + '" y2="' + py.toFixed(1) + '" stroke="#6dffb0" stroke-opacity=".75" stroke-width=".7"/>'; }
+      var d = ""; pts.forEach(function (p, j) { d += (j ? "L" : "M") + P_.X(p[0]).toFixed(1) + " " + P_.Y(p[1]).toFixed(1); });
+      s += '<path d="' + d + '" fill="none" ' + C1 + '/>';
+      s += T(14, 12, "u = " + g.un + " (→) · v = " + g.vn + " (↑)", "hi");
+      s += T(348, 24, "vertical : ∫u′v · horizontal : ∫uv′", "", "end");
+      s += T(348, GH - 8, "rectangle = uv : les deux aires le remplissent", "", "end");
+      return svgWrap(s);
+    }
+    function drawGraph(it, rev) {
+      var gw0 = $("gwrap"); if (gw0.clientWidth > 0) GH = Math.max(150, Math.round(360 * gw0.clientHeight / gw0.clientWidth));
+      var h = (it.f && it.df) ? graphDer(it, rev) : (it.F ? graphPrim(it, rev) : (VG[it.k] ? graphVar(it, rev) : graphIpp(it)));
+      $("gwrap").innerHTML = h;
+    }
+
+    // ---------- Son (Web Audio, déverrouillé au premier geste) ----------
+    var ac = null;
+    function tone(f, t0, dur, type, vol) {
+      if (!ac || !save.sound) return;
+      try {
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = type || "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(vol || .05, ac.currentTime + t0); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t0 + dur);
+        o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + dur + .02);
+      } catch (e) {}
+    }
+    function unlock() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === "suspended") ac.resume(); }
+    document.addEventListener("pointerdown", unlock, { passive: true });
+    var sOk = function () { tone(660, 0, .09); tone(990, .08, .12); };
+    var sKo = function () { tone(150, 0, .2, "sawtooth", .04); };
+    var sEnd = function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * .1, .18); }); };
+
+    // ---------- Partie ----------
+    var G = { ch: "d", queue: [], i: 0, n: 0, res: [], streak: 0, best: 0, t0: 0, answered: false, cur: null, retried: {} };
+    function pickItems(ch) {
+      var pool = ch === "m" ? ALL.slice() : CH[ch].items.slice();
+      pool.sort(function (a, b) { return ((save.streak[a.id] || 0) + Math.random()) - ((save.streak[b.id] || 0) + Math.random()); });
+      var n = Math.min(10, pool.length);
+      var pick = pool.slice(0, n);
+      for (var i = pick.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = pick[i]; pick[i] = pick[j]; pick[j] = t; }
+      return pick;
+    }
+    function mastered(ch) {
+      var it = ch === "m" ? ALL : CH[ch].items, n = 0;
+      it.forEach(function (x) { if ((save.streak[x.id] || 0) >= 2) n++; });
+      return n + "/" + it.length;
+    }
+    function renderChips() {
+      $("chips").innerHTML = order.map(function (c) {
+        var sym = c === "m" ? "∗" : CH[c].sym;
+        return '<button class="chip' + (G.ch === c ? " on" : "") + '" data-ch="' + c + '">' + sym + '<small>' + mastered(c) + '</small></button>';
+      }).join("");
+    }
+    function renderPips() {
+      var h = "";
+      for (var k = 0; k < G.n; k++) h += '<div class="pip ' + (G.res[k] === 1 ? "ok" : G.res[k] === 0 ? "ko" : k === G.res.length ? "cur" : "") + '"></div>';
+      $("pips").innerHTML = h;
+      $("streak").textContent = "×" + G.streak;
+    }
+    function startRound(ch) {
+      G.ch = ch; save.ch = ch; persist();
+      G.queue = pickItems(ch); G.n = G.queue.length; G.i = 0; G.res = []; G.streak = 0; G.best = 0; G.t0 = Date.now(); G.retried = {};
+      $("endOverlay").hidden = true;
+      renderChips(); nextQ();
+    }
+    function nextQ() {
+      if (G.i >= G.queue.length) return endRound();
+      var it = G.queue[G.i]; G.cur = it; G.answered = false;
+      $("gwrap").classList.remove("flash", "shake");
+      var lab = it.lab || (it.f && it.df ? "Dérivée" : it.F ? "Une primitive de" : "");
+      $("ql").textContent = lab;
+      $("qe").innerHTML = it.q; $("qe").classList.toggle("long", it.q.length > 30);
+      $("expl").innerHTML = "";
+      var opts = [{ h: it.ok, ok: true }].concat(it.bad.map(function (b) { return { h: b, ok: false }; }));
+      for (var i = opts.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
+      $("answers").className = "answers col";
+      $("answers").innerHTML = opts.map(function (o, k) { return '<button class="ans" data-k="' + k + '" data-ok="' + (o.ok ? 1 : 0) + '">' + o.h + '</button>'; }).join("") + '<button class="next" id="nextBtn">SUITE ▸</button>';
+      drawGraph(it, false); renderPips();
+    }
+    function answer(btn) {
+      if (G.answered) return; G.answered = true;
+      var ok = btn.getAttribute("data-ok") === "1", it = G.cur;
+      var first = !G.retried[it.id + "#seen"]; G.retried[it.id + "#seen"] = true;
+      [].forEach.call($("answers").querySelectorAll(".ans"), function (b) {
+        if (b.getAttribute("data-ok") === "1") b.classList.add("good"); else if (b === btn) b.classList.add("wrong"); else b.classList.add("dim");
+      });
+      $("answers").classList.add("done");
+      $("expl").innerHTML = it.expl;
+      drawGraph(it, true);
+      var gw = $("gwrap"); void gw.offsetWidth; gw.classList.add(ok ? "flash" : "shake");
+      if (first) {
+        G.res.push(ok ? 1 : 0);
+        save.streak[it.id] = ok ? (save.streak[it.id] || 0) + 1 : 0;
+      }
+      if (ok) { G.streak++; if (G.streak > G.best) G.best = G.streak; sOk(); }
+      else { G.streak = 0; sKo(); if (!G.retried[it.id + "#r"]) { G.retried[it.id + "#r"] = true; G.queue.splice(Math.min(G.i + 4, G.queue.length), 0, it); } }
+      if (G.best > save.best) save.best = G.best;
+      persist(); renderPips(); renderChips();
+      var st = $("streak"); st.classList.remove("pop"); void st.offsetWidth; st.classList.add("pop");
+    }
+    function endRound() {
+      var good = G.res.filter(function (x) { return x === 1; }).length, sec = Math.round((Date.now() - G.t0) / 1000);
+      $("endScore").textContent = good + " / " + G.n;
+      $("endText").innerHTML = "Meilleure série d'affilée : ×" + G.best + "<br>Temps : " + Math.floor(sec / 60) + " min " + (sec % 60) + " s<br>Record : ×" + save.best;
+      $("endOverlay").hidden = false; sEnd();
+    }
+    $("answers").addEventListener("click", function (e) {
+      var nx = e.target.closest(".next"); if (nx) { G.i++; nextQ(); return; }
+      var b = e.target.closest(".ans"); if (b) answer(b);
+    });
+    $("chips").addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) startRound(c.getAttribute("data-ch")); });
+    $("againBtn").addEventListener("click", function () { startRound(G.ch); });
+    $("nextChBtn").addEventListener("click", function () { startRound(order[(order.indexOf(G.ch) + 1) % order.length]); });
+
+    // ---------- Menu, historique ----------
+    var VERSIONS = [
+      { v: "v1", text: "Première version : 4 chapitres au niveau le plus simple (10 dérivées, 9 primitives, 10 changements de variable, 5 intégrations par parties), 4 réponses à toucher, un graphique sous chaque question (tangente et pente, aire hachurée, avant/après pour la même aire, rectangle uv pour l'IPP), séries de 10 avec compteur d'affilée, les ratées reviennent 4 questions plus loin, progression sauvegardée sur l'appareil." }
+    ];
+    $("mVersion").textContent = "Version " + VERSIONS[0].v;
+    function soundLabel() { $("mSound").textContent = "Son : " + (save.sound ? "oui" : "non"); }
+    soundLabel();
+    $("menuBtn").addEventListener("click", function () { $("menuOverlay").hidden = false; });
+    $("menuClose").addEventListener("click", function () { $("menuOverlay").hidden = true; $("mErase").classList.remove("armed"); $("mErase").textContent = "Réinitialiser la progression"; });
+    $("mSound").addEventListener("click", function () { save.sound = !save.sound; persist(); soundLabel(); });
+    var openHist = function () {
+      $("histList").innerHTML = VERSIONS.map(function (x) { return "<li><b>" + x.v + "</b>" + x.text + "</li>"; }).join("");
+      $("histOverlay").hidden = false;
+    };
+    $("mHist").addEventListener("click", openHist); $("mVersion").addEventListener("click", openHist);
+    $("histClose").addEventListener("click", function () { $("histOverlay").hidden = true; });
+    $("mErase").addEventListener("click", function () {
+      var b = $("mErase");
+      if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Toucher encore : tout effacer"; return; }
+      save.streak = {}; save.best = 0; persist(); b.classList.remove("armed"); b.textContent = "Réinitialiser la progression";
+      $("menuOverlay").hidden = true; startRound(G.ch);
+    });
+
+    // ---------- Écran figé ----------
+    document.addEventListener("touchmove", function (e) { if (e.target.closest && e.target.closest(".hist-list")) return; e.preventDefault(); }, { passive: false });
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (ty) { document.addEventListener(ty, function (e) { e.preventDefault(); }, { passive: false }); });
+    // (pas de garde « double-tap » sur touchend : elle avalerait les tapes rapides du jeu ; touch-action: manipulation suffit)
+    document.addEventListener("dblclick", function (e) { e.preventDefault(); }, { passive: false });
+
+    window.__pa = { D: D, P: P, V: V, I: I, G: G };
+    startRound(order.indexOf(save.ch) >= 0 ? save.ch : "d");
+    if ("serviceWorker" in navigator && location.protocol === "https:") { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+  })();
+  </script>
+
+  <script>
+    // Mise à jour automatique (même principe que la page d'accueil du
+    // portfolio). L'état est dans localStorage et survit au rechargement.
+    // Le paramètre anti-cache est nécessaire : `cache: 'no-store'` ne
+    // contourne pas le CDN devant GitHub Pages.
+    (function () {
+      var PAGE = "pente-aire";
+      var lastCheck = 0;
+      async function checkForUpdate() {
+        var now0 = Date.now();
+        if (now0 - lastCheck < 1500) return;
+        lastCheck = now0;
+        try {
+          var url = (location.pathname || "index.html") + "?_cb=" + now0;
+          var res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) return;
+          var tag = res.headers.get("etag") || res.headers.get("last-modified");
+          if (!tag) return;
+          var key = "pm_pageVersion_" + PAGE;
+          var stored = localStorage.getItem(key);
+          if (stored === null) { localStorage.setItem(key, tag); return; }
+          if (tag !== stored) {
+            var now = Date.now();
+            var guard = "pm_lastUpdateReload_" + PAGE;
+            var lastReload = 0;
+            try { lastReload = Number(sessionStorage.getItem(guard)) || 0; } catch (e) {}
+            if (now - lastReload < 10000) return;
+            try { localStorage.setItem(key, tag); sessionStorage.setItem(guard, String(now)); } catch (e) {}
+            location.replace(location.pathname + "?_r=" + now);
+          }
+        } catch (e) {}
+      }
+      checkForUpdate();
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) checkForUpdate(); });
+      document.addEventListener("pointerdown", checkForUpdate, { passive: true });
+    })();
+  </script>
+</body>
+</html>
