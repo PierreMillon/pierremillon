@@ -35,11 +35,13 @@
   #lvls button.done.cur { background: var(--ink); }
   #stage { flex: 1; min-height: 0; position: relative; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-  #panel { flex: none; padding: 8px 12px 10px; border-top: 1px solid var(--dim); min-height: 168px; }
+  #panel { flex: none; padding: 8px 12px 10px; border-top: 1px solid var(--dim); height: 284px; overflow: hidden; display: flex; flex-direction: column; }
+  body.d3 #panel { height: 346px; }
+  #row { margin-top: auto; }
   #goal { font-size: 15px; line-height: 1.35; margin: 0 0 4px; }
-  #hud { font-size: 13px; color: var(--soft); line-height: 1.4; min-height: 36px; }
+  #hud { font-size: 13px; color: var(--soft); line-height: 1.4; height: 56px; overflow: hidden; flex: none; }
   #hud b { color: var(--ink); font-weight: normal; }
-  #msg { font-size: 13px; line-height: 1.4; margin: 4px 0; min-height: 36px; }
+  #msg { font-size: 13px; line-height: 1.4; margin: 4px 0; height: 56px; overflow: hidden; flex: none; }
   #msg.ok { color: var(--ink); } #msg.ko { color: var(--bad); }
   #row { display: flex; gap: 8px; align-items: center; }
   #row { justify-content: flex-end; }
@@ -58,7 +60,7 @@
 <header>
   <a href="../" id="home">← Accueil</a>
   <h1>TOPOLOGIE</h1>
-  <button id="ver" type="button">v3</button>
+  <button id="ver" type="button">v4</button>
 </header>
 <div id="lvls"></div>
 <div id="stage"><canvas id="cv"></canvas></div>
@@ -73,6 +75,7 @@
   </div>
 </div>
 <div class="modal" id="hist"><h2>Historique</h2>
+  <p><b>v4 (22 déc 2026)</b> : l’écran ne saute plus quand on pose le doigt (zone de texte à hauteur fixe, le dessin garde sa taille).</p>
   <p><b>v3 (22 déc 2026)</b> : boule ouverte en vrais pointillés bien espacés ; niveau 3D simplifié : boutons − et + pour chaque coordonnée (plus de bouton Sol / Hauteur, plus de glissé en 3D).</p>
   <p><b>v2 (22 déc 2026)</b> : slider retiré (on glisse sur le dessin) ; valeurs tirées au hasard à chaque partie (centres, rayons, points) ; boule en dimension 1 dessinée comme un cercle de R² (pointillé = ouverte, continu = fermée) ; deuxième solution à trouver (ex. d(0, x) = 3 donne 3 ET −3) ; niveau 8 en 3D avec bouton Sol / Hauteur.</p>
   <p><b>v1 (21 déc 2026)</b> : 7 niveaux d’après le cours de Rennes (Nier–Iftimie) : distance, boule ouverte, boule fermée, bord du disque (3-4-5), « presque au bord », normes 1, 2, ∞, inégalité triangulaire. Glisser le point, magnétisme au bord, distance en direct.</p>
@@ -360,7 +363,7 @@
     cur = i; solved = false; LV[i] = BUILD[i](); var L = LV[i];
     $("goal").textContent = L.goal; msg("");
     $("go").hidden = false; $("next").hidden = true;
-    found = []; mode3 = 0; $("steps").hidden = L.dim !== 3;
+    found = []; mode3 = 0; $("steps").hidden = L.dim !== 3; document.body.classList.toggle("d3", L.dim === 3);
     layout(); renderLvls(); P = L.start.slice(); setP(P, true);
     try { history.replaceState(null, "", "#" + L.id); } catch (e) {}
   }
