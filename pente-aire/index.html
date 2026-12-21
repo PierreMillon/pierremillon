@@ -42,7 +42,7 @@
     header .back { justify-self: start; padding-left: 0; }
     header .menu-icon { justify-self: end; padding-right: 0; }
 
-    .chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: .55rem; }
+    .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: .55rem; }
     .chip { background: none; border: 1px solid var(--hairline); color: var(--ink-soft); padding: .35rem 0 .3rem; font-size: 1.05rem; line-height: 1.1; }
     .chip small { display: block; font-size: .56rem; letter-spacing: .06em; margin-top: .12rem; color: var(--ink-soft); }
     .chip.on { border-color: var(--ink); color: var(--accent); box-shadow: 0 0 10px rgba(61,224,138,.28) inset; }
@@ -232,7 +232,7 @@
       i: { sym: "IPP", name: "parties", items: I }
     };
     var ALL = D.concat(P, V, I);
-    var order = ["d", "p", "v", "i", "m"];
+    var order = ["d", "p", "v", "i"];
 
     // ---------- Graphiques (tracés fins, aires hachurées) ----------
     function mk(box, xr, yr) {
@@ -653,6 +653,7 @@
 
     // ---------- Menu, historique ----------
     var VERSIONS = [
+      { v: "v8", text: "Le chapitre « ∗ » (mélange de tous) est retiré : on travaille chapitre par chapitre." },
       { v: "v7", text: "Tous les chapitres sont interactifs : primitives (glisse la borne, l\u2019aire s\u2019accumule en trace scope ; après la réponse F(x) + C avec C qui se règle en glissant vers le haut ou le bas, toutes les primitives parallèles), changement de variable (les deux aires restent égales pendant que tu glisses), intégration par parties (les deux aires remplissent peu à peu le rectangle uv)." },
       { v: "v6", text: "Dérivées : la courbe de la pente se trace en continu comme sur un oscilloscope et s\u2019efface en 2 secondes." },
       { v: "v5", text: "Dérivées : le point s\u2019aimante là où la pente vaut 0 (petit clic) ; la zone sous le graphique garde une hauteur fixe, plus de saut d\u2019écran en glissant." },
