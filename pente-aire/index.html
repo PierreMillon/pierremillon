@@ -64,6 +64,9 @@
 
     .gwrap { flex: 1; min-height: 120px; margin-top: .35rem; border: 1px solid var(--hairline); position: relative; display: flex; }
     .gwrap { overflow: hidden; }
+    .gwrap { touch-action: none; }
+    .live { font-size: 15px; margin-bottom: 4px; color: var(--ink-soft); }
+    .live b { color: var(--accent); font-weight: 400; }
     .gwrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .gwrap.flash { animation: flash .45s ease-out; }
     @keyframes flash { 0% { box-shadow: 0 0 22px rgba(109,255,176,.6) inset; } 100% { box-shadow: 0 0 0 transparent inset; } }
@@ -270,10 +273,12 @@
     function svgWrap(inner) { return '<svg viewBox="0 0 360 ' + GH + '" preserveAspectRatio="xMidYMid meet">' + inner + '</svg>'; }
 
     function graphDer(it, rev) {
-      var P_ = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, it.xr, it.yr), x0 = it.x0, y0 = it.f(x0), m = it.df(x0);
+      var P_ = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, it.xr, it.yr), x0 = (G.x0 != null ? G.x0 : it.x0), y0 = it.f(x0), m = it.df(x0);
       var s = P_.axes + curve(P_, it.f, C1);
       var dx = (it.xr[1] - it.xr[0]) * 0.16;
       s += '<line x1="' + P_.X(x0 - dx).toFixed(1) + '" y1="' + P_.Y(y0 - m * dx).toFixed(1) + '" x2="' + P_.X(x0 + dx).toFixed(1) + '" y2="' + P_.Y(y0 + m * dx).toFixed(1) + '" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.1" stroke-dasharray="4 3"/>';
+      s += '<line x1="' + P_.X(x0) + '" y1="' + P_.Y(y0) + '" x2="' + P_.X(x0) + '" y2="' + ((yr0 => Math.min(P_.box.y + P_.box.h, Math.max(P_.box.y, yr0)))(P_.Y(0))) + '" stroke="#2a8f5c" stroke-width=".7" stroke-dasharray="2 2"/>';
+      s += '<circle cx="' + P_.X(x0) + '" cy="' + P_.Y(y0) + '" r="6.5" fill="none" stroke="#6dffb0" stroke-opacity=".35" stroke-width="1"/>';
       s += '<circle cx="' + P_.X(x0) + '" cy="' + P_.Y(y0) + '" r="3.2" fill="none" stroke="#6dffb0" stroke-width="1.3"/>';
       s += T(12, 12, "f(x)", "hi");
       if (rev) {
@@ -281,9 +286,8 @@
         s += '<line x1="' + P_.X(x0) + '" y1="' + P_.Y(0) + '" x2="' + P_.X(x0) + '" y2="' + P_.Y(m) + '" stroke="#3be08a" stroke-width=".9" stroke-dasharray="2 2"/>';
         s += '<circle cx="' + P_.X(x0) + '" cy="' + P_.Y(m) + '" r="2.6" fill="#3be08a"/>';
         s += T(348, 12, "f′(x) en pointillés", "", "end");
-        s += T(348, 24, "pente en x = " + (it.x0n || fmt(x0).replace(",00", "")) + " : " + fmt(m).replace(",00", "").replace("-", "−"), "hi", "end");
-      } else {
-        s += T(348, 12, "tangente = pente en un point", "", "end");
+              } else {
+        s += T(348, 12, "glisse le point ↔", "", "end");
       }
       return svgWrap(s);
     }
@@ -337,6 +341,28 @@
       s += T(348, GH - 8, "rectangle = uv : les deux aires le remplissent", "", "end");
       return svgWrap(s);
     }
+    var nf = function (v) { return fmt(v).replace(/,00$/, "").replace(/(,\d)0$/, "$1").replace("-", "−"); };
+    function liveDer() {
+      var it = G.cur; if (!it || !(it.f && it.df)) return;
+      var x = G.x0 != null ? G.x0 : it.x0, xs = (G.x0 == null && it.x0n) ? it.x0n : nf(x), m = it.df(x);
+      var l = '<div class="live">pente en x = <b>' + xs + '</b> : <b>' + nf(m) + '</b></div>';
+      if (G.answered) l += '<div class="live">(' + it.q.replace(/^\(\s*|\s*\)′ = \?$/g, "") + ')′ = ' + it.ok + ' → en x = ' + xs + ' : <b>' + nf(m) + '</b></div>' + it.expl;
+      $("expl").innerHTML = l;
+    }
+    (function () {
+      var gw = $("gwrap"), on = false;
+      function move(e) {
+        var it = G.cur; if (!it || !(it.f && it.df)) return;
+        var r = gw.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * 360;
+        var P_ = mk({ x: 8, y: 30, w: 344, h: GH - 40 }, it.xr, it.yr);
+        var x = Math.max(it.xr[0] + 0.02 * (it.xr[1] - it.xr[0]), Math.min(it.xr[1] - 0.02 * (it.xr[1] - it.xr[0]), P_.inv(vx)));
+        if (!isFinite(it.f(x)) || !isFinite(it.df(x))) return;
+        G.x0 = x; drawGraph(it, G.answered); liveDer();
+      }
+      gw.addEventListener("pointerdown", function (e) { if (!G.cur || !(G.cur.f && G.cur.df)) return; on = true; try { gw.setPointerCapture(e.pointerId); } catch (x) {} unlock(); move(e); });
+      gw.addEventListener("pointermove", function (e) { if (on) move(e); });
+      ["pointerup", "pointercancel"].forEach(function (n) { gw.addEventListener(n, function () { on = false; }); });
+    })();
     function drawGraph(it, rev) {
       var gw0 = $("gwrap"); if (gw0.clientWidth > 0) GH = Math.max(150, Math.round(360 * gw0.clientHeight / gw0.clientWidth));
       var h = (it.f && it.df) ? graphDer(it, rev) : (it.F ? graphPrim(it, rev) : (VG[it.k] ? graphVar(it, rev) : graphIpp(it)));
@@ -395,7 +421,7 @@
     }
     function nextQ() {
       if (G.i >= G.queue.length) return endRound();
-      var it = G.queue[G.i]; G.cur = it; G.answered = false;
+      var it = G.queue[G.i]; G.cur = it; G.answered = false; G.x0 = null;
       $("gwrap").classList.remove("flash", "shake");
       var lab = it.lab || (it.f && it.df ? "Dérivée" : it.F ? "Une primitive de" : "");
       $("ql").textContent = lab;
@@ -405,7 +431,7 @@
       for (var i = opts.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
       $("answers").className = "answers col";
       $("answers").innerHTML = opts.map(function (o, k) { return '<button class="ans" data-k="' + k + '" data-ok="' + (o.ok ? 1 : 0) + '">' + o.h + '</button>'; }).join("") + '<button class="next" id="nextBtn">SUITE ▸</button>';
-      drawGraph(it, false); renderPips();
+      drawGraph(it, false); liveDer(); renderPips();
     }
     function answer(btn) {
       if (G.answered) return; G.answered = true;
@@ -415,8 +441,7 @@
         if (b.getAttribute("data-ok") === "1") b.classList.add("good"); else if (b === btn) b.classList.add("wrong"); else b.classList.add("dim");
       });
       $("answers").classList.add("done");
-      $("expl").innerHTML = it.expl;
-      drawGraph(it, true);
+      if (it.f && it.df) { drawGraph(it, true); liveDer(); } else { $("expl").innerHTML = it.expl; drawGraph(it, true); }
       var gw = $("gwrap"); void gw.offsetWidth; gw.classList.add(ok ? "flash" : "shake");
       if (first) {
         G.res.push(ok ? 1 : 0);
@@ -444,6 +469,7 @@
 
     // ---------- Menu, historique ----------
     var VERSIONS = [
+      { v: "v2", text: "Dérivées : le point de tangence se glisse au doigt sur la courbe, la pente est affichée en direct, et après la réponse la formule est évaluée au point choisi." },
       { v: "v1", text: "Première version : 4 chapitres au niveau le plus simple (10 dérivées, 9 primitives, 10 changements de variable, 5 intégrations par parties), 4 réponses à toucher, un graphique sous chaque question (tangente et pente, aire hachurée, avant/après pour la même aire, rectangle uv pour l'IPP), séries de 10 avec compteur d'affilée, les ratées reviennent 4 questions plus loin, progression sauvegardée sur l'appareil." }
     ];
     $("mVersion").textContent = "Version " + VERSIONS[0].v;
