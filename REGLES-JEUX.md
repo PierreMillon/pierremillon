@@ -30,6 +30,18 @@ forcément tout cocher dès le prototype, mais toute décision qui s'en
   texte explicatif long. Un geste, un retour clair, on comprend.
 - **Effets sonores et visuels "juicy"** : chaque action a un retour
   sensoriel satisfaisant (particules, léger squash, son court).
+- **Chaque toucher donne TOUJOURS un retour immédiat, visuel ET sonore**
+  (règle de Pierre, 22 déc 2026, valable pour tous les jeux, quiz, pages
+  d'exercices et pages d'essai, sans exception) : quand on appuie sur une
+  option, un bouton, une carte ou une pastille, l'élément change tout de
+  suite d'état de façon nette (bordure/fond marqués « sélectionné »,
+  pas seulement un léger survol) et un petit son court est joué (Web Audio,
+  débloqué au premier geste). On ne doit jamais se demander « qu'est-ce que
+  j'ai sélectionné ? ». Cas d'un choix qui n'est validé qu'après : l'état
+  « sélectionné » reste visible jusqu'à la validation, avec un son différent
+  de celui de la validation. À vérifier avant de livrer toute page
+  interactive, et à appliquer d'office aux pages existantes qui ne le
+  respectent pas.
 - **Musique hypnotique**, pas envahissante.
 
 ## Plateforme et technique

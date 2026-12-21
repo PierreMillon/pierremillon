@@ -25,6 +25,14 @@ les fichiers (`palais/` le fait déjà pour KaTeX), soit on s'en passe.
 À régler d'un coup, pas page par page, et c'est à Pierre de trancher
 puisque ça touche l'allure du site.
 
+## Retour visuel et sonore à chaque toucher (règle générale)
+
+**Toute page interactive (jeu, quiz, page d'exercices, y compris les pages
+publiées hors du dépôt) donne un retour visuel net ET un petit son à chaque
+toucher** — voir `REGLES-JEUX.md` (« Chaque toucher donne TOUJOURS… »).
+Vérifier ce point avant de livrer, comme le reste de la charte, et le
+corriger d'office sur les pages existantes qui l'oublient.
+
 ## Tout nouveau jeu ou page d'essai
 
 **Toujours lire `REGLES-JEUX.md` avant de créer un nouveau projet de jeu
