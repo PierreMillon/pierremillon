@@ -1,0 +1,16 @@
+{
+  "name": "Rang et matrices",
+  "short_name": "Rang",
+  "description": "L'histoire du théorème du rang, puis les matrices : ce qu'on a le droit de faire et comment les lire.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05100a",
+  "theme_color": "#05100a",
+  "icons": [
+    { "src": "../apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "../favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
