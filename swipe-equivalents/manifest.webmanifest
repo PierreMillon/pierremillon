@@ -1,0 +1,15 @@
+{
+  "name": "Swipe · o et ∼",
+  "short_name": "Swipe o et ∼",
+  "description": "Cartes à swiper vrai / faux : équivalents, petits o, suites — style oscilloscope",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05100a",
+  "theme_color": "#05100a",
+  "icons": [
+    { "src": "../apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "../favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
