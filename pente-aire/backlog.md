@@ -31,6 +31,7 @@ Tri : priorité décroissante.
 - [x] v3 — Point de pente (hauteur = pente, couleur selon le signe) + trace de la dérivée dessinée en glissant
 - [x] v4 — Constantes variées à chaque série (k·x, (c)′, f = c, f = kx)
 - [x] v5 — Aimant sur les points de pente 0 (clic + vibration) ; zone sous le graphique à hauteur fixe (plus de saut d'écran)
+- [x] v6 — Effet scope : la courbe de la pente se trace en continu (halo) et s'efface en 2 s
 
 ## À faire
 
