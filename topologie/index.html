@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Topologie">
+<title>Topologie</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2">
+<style>
+  :root { --ink: #5ef0a0; --soft: #3a8f62; --dim: #1c4a33; --warn: #d8c25a; --bad: #e06a5a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none;
+    background: #000; color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  body { position: fixed; inset: 0; display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  header { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--dim); flex: none; }
+  header a, header button, .btn { color: var(--ink); background: none; border: 1px solid var(--soft); border-radius: 8px;
+    padding: 6px 10px; font: inherit; font-size: 13px; text-decoration: none; touch-action: manipulation; }
+  header h1 { flex: 1; margin: 0; font-size: 14px; font-weight: normal; letter-spacing: .08em; text-align: center; }
+  #lvls { display: flex; gap: 6px; justify-content: center; padding: 6px 10px; flex: none; }
+  #lvls button { width: 34px; height: 30px; padding: 0; border: 1px solid var(--dim); border-radius: 6px; background: none;
+    color: var(--soft); font: inherit; font-size: 13px; }
+  #lvls button.cur { border-color: var(--ink); color: var(--ink); }
+  #lvls button.done { color: #000; background: var(--soft); }
+  #lvls button.done.cur { background: var(--ink); }
+  #stage { flex: 1; min-height: 0; position: relative; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #panel { flex: none; padding: 8px 12px 10px; border-top: 1px solid var(--dim); min-height: 168px; }
+  #goal { font-size: 15px; line-height: 1.35; margin: 0 0 4px; }
+  #hud { font-size: 13px; color: var(--soft); line-height: 1.4; min-height: 36px; }
+  #hud b { color: var(--ink); font-weight: normal; }
+  #msg { font-size: 13px; line-height: 1.4; margin: 4px 0; min-height: 36px; }
+  #msg.ok { color: var(--ink); } #msg.ko { color: var(--bad); }
+  #row { display: flex; gap: 8px; align-items: center; }
+  #sl { flex: 1; accent-color: #5ef0a0; height: 28px; display: none; }
+  .btn.main { border-color: var(--ink); padding: 8px 16px; font-size: 15px; }
+  .btn[hidden] { display: none; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; padding: 20px; overflow: auto; z-index: 9; font-size: 13px; line-height: 1.5; }
+  .modal.on { display: block; } .modal h2 { font-size: 15px; font-weight: normal; margin-top: 0; }
+  .modal p { margin: 0 0 8px; color: var(--soft); } .modal p b { color: var(--ink); font-weight: normal; }
+</style>
+</head>
+<body>
+<header>
+  <a href="../" id="home">← Accueil</a>
+  <h1>TOPOLOGIE</h1>
+  <button id="ver" type="button">v1</button>
+</header>
+<div id="lvls"></div>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div id="panel">
+  <p id="goal"></p>
+  <div id="hud"></div>
+  <div id="msg"></div>
+  <div id="row">
+    <input id="sl" type="range" min="-6" max="6" step="0.01" value="0" aria-label="Position de x">
+    <button class="btn main" id="go" type="button">Valider</button>
+    <button class="btn main" id="next" type="button" hidden>Suite</button>
+  </div>
+</div>
+<div class="modal" id="hist"><h2>Historique</h2>
+  <p><b>v1 (21 déc 2026)</b> : 7 niveaux d’après le cours de Rennes (Nier–Iftimie) : distance, boule ouverte, boule fermée, bord du disque (3-4-5), « presque au bord », normes 1, 2, ∞, inégalité triangulaire. Glisser le point, magnétisme au bord, distance en direct.</p>
+  <p><button class="btn" id="hx" type="button">Fermer</button></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); };
+  var KEY = "topologie_done";
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+
+  // ---- distances ----
+  function dist(a, b, n) {
+    var dx = Math.abs(a[0] - b[0]), dy = Math.abs(a[1] - b[1]);
+    if (n === "1") return dx + dy;
+    if (n === "i") return Math.max(dx, dy);
+    return Math.hypot(dx, dy);
+  }
+  function f2(v) { return (Math.round(v * 100) / 100).toString().replace(".", ","); }
+  function fp(p, dim) { return dim === 1 ? f2(p[0]) : "(" + f2(p[0]) + " ; " + f2(p[1]) + ")"; }
+  var EPS = 1e-6;
+
+  // ---- niveaux ----
+  var LV = [
+    { id: "axiomes", dim: 1, R: 6, start: [1, 0], balls: [], pts: [{ p: [0, 0], l: "a" }],
+      goal: "Sur la droite, place x tel que d(a, x) = 3, avec a = 0 et d(a, x) = |x − a|.",
+      snap: function (p) { var s = Math.round(p[0]); return Math.abs(p[0] - s) < 0.12 ? [s, 0] : p; },
+      hud: function (p) { return ["d(a, x) = |" + f2(p[0]) + " − 0| = <b>" + f2(Math.abs(p[0])) + "</b>"]; },
+      ok: function (p) { return Math.abs(Math.abs(p[0]) - 3) < EPS; },
+      why: "Il y a deux solutions, 3 et −3 : une distance ne dit pas dans quelle direction. d(a, x) = d(x, a) : c’est la symétrie.",
+      ko: function (p) { return "d(a, x) = " + f2(Math.abs(p[0])) + ", pas 3."; } },
+    { id: "ouverte", dim: 1, R: 6, start: [0, 0], balls: [{ c: [0, 0], r: 2, n: "2", open: true }], pts: [{ p: [0, 0], l: "a" }],
+      goal: "Place x dans la boule OUVERTE B(0, 2) = {x : d(0, x) < 2}.",
+      snap: function (p) { return Math.abs(Math.abs(p[0]) - 2) < 0.2 ? [2 * Math.sign(p[0]), 0] : p; },
+      hud: function (p) { var d = Math.abs(p[0]); return ["d(0, x) = <b>" + f2(d) + "</b> ; est-ce que " + f2(d) + " &lt; 2 ? <b>" + (d < 2 - EPS ? "oui" : "non") + "</b>"]; },
+      ok: function (p) { return Math.abs(p[0]) < 2 - EPS; },
+      why: "x ∈ B(0, 2) ⇔ |x| < 2, donc x ∈ ]−2, 2[. Les bouts ±2 sont exclus (cercle vide).",
+      ko: function (p) { var d = Math.abs(p[0]); return d >= 2 - EPS && d <= 2 + EPS ? "d(0, x) = 2 n’est pas < 2 : le bord n’est PAS dans la boule ouverte." : "d(0, x) = " + f2(d) + " n’est pas < 2."; } },
+    { id: "fermee", dim: 1, R: 6, start: [0, 0], balls: [{ c: [1, 0], r: 2, n: "2", open: false }], pts: [{ p: [1, 0], l: "a" }],
+      goal: "Boule FERMÉE de centre a = 1 et de rayon 2 : place x SUR LE BORD (d(a, x) = 2) tout en restant dans la boule.",
+      snap: function (p) { return Math.abs(Math.abs(p[0] - 1) - 2) < 0.2 ? [1 + 2 * Math.sign(p[0] - 1), 0] : p; },
+      hud: function (p) { var d = Math.abs(p[0] - 1); return ["d(a, x) = <b>" + f2(d) + "</b> ; d ≤ 2 ? <b>" + (d <= 2 + EPS ? "oui" : "non") + "</b>"]; },
+      ok: function (p) { return Math.abs(Math.abs(p[0] - 1) - 2) < EPS; },
+      why: "Boule fermée : d(a, x) ≤ 2, donc [−1, 3]. Le bord compte : −1 et 3 sont dedans. C’est la seule différence avec la boule ouverte.",
+      ko: function (p) { return "d(a, x) = " + f2(Math.abs(p[0] - 1)) + " : pas sur le bord (il faut exactement 2)."; } },
+    { id: "norme", dim: 2, R: 6, start: [1, 1], balls: [{ c: [0, 0], r: 5, n: "2", open: false }], pts: [{ p: [0, 0], l: "O" }],
+      goal: "Plan, norme ‖v‖ = √(v₁² + v₂²). Place x sur le bord de la boule fermée de centre O et de rayon 5, avec des coordonnées ENTIÈRES.",
+      snap: function (p) { var a = Math.round(p[0]), b = Math.round(p[1]); return Math.hypot(p[0] - a, p[1] - b) < 0.3 ? [a, b] : p; },
+      hud: function (p) { return ["x = " + fp(p, 2), "d(O, x) = √(" + f2(p[0]) + "² + " + f2(p[1]) + "²) = <b>" + f2(dist(p, [0, 0], "2")) + "</b>"]; },
+      ok: function (p) { return Number.isInteger(p[0]) && Number.isInteger(p[1]) && Math.abs(dist(p, [0, 0], "2") - 5) < EPS; },
+      why: "Les points entiers du cercle de rayon 5 : (±3, ±4), (±4, ±3), (±5, 0), (0, ±5). 3² + 4² = 25 = 5² : le fameux 3-4-5. d(O, x) = ‖x − O‖.",
+      ko: function (p) { return Number.isInteger(p[0]) && Number.isInteger(p[1]) ? "d(O, x) = " + f2(dist(p, [0, 0], "2")) + ", pas 5." : "Les coordonnées ne sont pas entières."; } },
+    { id: "presque", dim: 2, R: 6, start: [0, 0], balls: [{ c: [0, 0], r: 5, n: "2", open: true }], pts: [{ p: [0, 0], l: "O" }],
+      goal: "Boule OUVERTE B(O, 5). Place x dedans, le plus près possible du bord : 4,8 < d(O, x) < 5.",
+      snap: function (p) { return p; },
+      hud: function (p) { var d = dist(p, [0, 0], "2"); return ["d(O, x) = <b>" + f2(d) + "</b> ; reste à gagner : <b>" + f2(5 - d) + "</b>"]; },
+      ok: function (p) { var d = dist(p, [0, 0], "2"); return d > 4.8 && d < 5 - 1e-9; },
+      why: "Aussi près que tu veux, il existe toujours un point plus proche du bord et encore dedans : pas de « dernier point ». C’est ça, un ensemble ouvert.",
+      ko: function (p) { var d = dist(p, [0, 0], "2"); return d >= 5 - 1e-9 ? "d = " + f2(d) + " n’est pas < 5 : tu es sur ou hors du bord." : "d = " + f2(d) + " : encore trop loin, il faut > 4,8."; } },
+    { id: "forme", dim: 2, R: 3, start: [0, 0], balls: [{ c: [0, 0], r: 2, n: "i", open: true, l: "‖ ‖∞" }, { c: [0, 0], r: 2, n: "2", open: true, dash: true, l: "‖ ‖₂" }], pts: [{ p: [0, 0], l: "O" }],
+      goal: "Deux normes, deux boules de rayon 2 : le carré (max) et le disque (euclidienne). Place x dans le carré mais HORS du disque.",
+      snap: function (p) { return p; },
+      hud: function (p) { return ["d∞ = max(|x₁|, |x₂|) = <b>" + f2(dist(p, [0, 0], "i")) + "</b>", "d₂ = <b>" + f2(dist(p, [0, 0], "2")) + "</b> (et d₁ = " + f2(dist(p, [0, 0], "1")) + ")"]; },
+      ok: function (p) { return dist(p, [0, 0], "i") < 2 && dist(p, [0, 0], "2") >= 2; },
+      why: "Les coins du carré, comme (1,8 ; 1,8) : d∞ = 1,8 < 2 mais d₂ ≈ 2,55. Les boules changent de forme avec la distance : disque pour ‖ ‖₂, carré pour ‖ ‖∞, losange pour ‖ ‖₁.",
+      ko: function (p) { var a = dist(p, [0, 0], "i"), b = dist(p, [0, 0], "2"); return a >= 2 ? "d∞ = " + f2(a) + " : tu es hors du carré." : "d₂ = " + f2(b) + " < 2 : tu es aussi dans le disque."; } },
+    { id: "triangle", dim: 2, R: 6, start: [0, 3], balls: [], pts: [{ p: [-4, -2], l: "a" }, { p: [4, 2], l: "c" }], seg: true,
+      goal: "Inégalité triangulaire : d(a, c) ≤ d(a, x) + d(x, c). Place x pour avoir l’ÉGALITÉ.",
+      snap: function (p) {
+        var a = [-4, -2], c = [4, 2], v = [8, 4], t = ((p[0] - a[0]) * v[0] + (p[1] - a[1]) * v[1]) / 80; t = Math.max(0, Math.min(1, t));
+        var q = [a[0] + t * v[0], a[1] + t * v[1]]; return Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.4 ? [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000] : p; },
+      hud: function (p) { var a = [-4, -2], c = [4, 2], s = dist(a, p, "2") + dist(p, c, "2"); return ["d(a, c) = <b>" + f2(dist(a, c, "2")) + "</b>", "d(a, x) + d(x, c) = <b>" + f2(s) + "</b>"]; },
+      ok: function (p) { var a = [-4, -2], c = [4, 2]; return Math.abs(dist(a, p, "2") + dist(p, c, "2") - dist(a, c, "2")) < 1e-3; },
+      why: "Égalité ⇔ x est sur le segment [a, c] : faire un détour coûte plus cher que le chemin direct.",
+      ko: function (p) { var a = [-4, -2], c = [4, 2]; return "La somme dépasse d(a, c) de " + f2(dist(a, p, "2") + dist(p, c, "2") - dist(a, c, "2")) + " : x n’est pas sur le segment."; } }
+  ];
+
+  var cv = $("cv"), ctx = cv.getContext("2d");
+  var cur = 0, P = [0, 0], solved = false, W = 0, H = 0, S = 1, OX = 0, OY = 0, rings = [];
+
+  function layout() {
+    var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var L = LV[cur];
+    S = L.dim === 1 ? (W - 24) / (2 * L.R) : (Math.min(W, H) - 24) / (2 * L.R);
+    OX = W / 2; OY = H / 2;
+  }
+  function X(x) { return OX + x * S; }
+  function Y(y) { return OY - y * S; }
+
+  function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  function draw() {
+    var L = LV[cur];
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 1; ctx.font = "11px ui-monospace, Menlo, monospace"; ctx.textAlign = "center";
+    // grille
+    ctx.strokeStyle = "#0e2a1d"; ctx.fillStyle = "#2a6a4a";
+    for (var g = -L.R; g <= L.R; g++) {
+      if (L.dim === 2) { line(X(g), Y(-L.R), X(g), Y(L.R)); line(X(-L.R), Y(g), X(L.R), Y(g)); }
+      else { ctx.strokeStyle = "#1c4a33"; line(X(g), OY - 5, X(g), OY + 5); ctx.strokeStyle = "#0e2a1d"; }
+    }
+    ctx.strokeStyle = "#1c4a33";
+    line(X(-L.R), OY, X(L.R), OY); if (L.dim === 2) line(OX, Y(-L.R), OX, Y(L.R));
+    if (L.dim === 1) for (g = -L.R; g <= L.R; g += 1) ctx.fillText(g, X(g), OY + 20);
+    // boules
+    L.balls.forEach(function (b) {
+      ctx.strokeStyle = b.dash ? "#d8c25a" : "#5ef0a0"; ctx.lineWidth = 1.5;
+      ctx.setLineDash(b.open || b.dash ? [6, 5] : []);
+      if (L.dim === 1) {
+        var y0 = OY - 22; line(X(b.c[0] - b.r), y0, X(b.c[0] + b.r), y0);
+        ctx.setLineDash([]); [-1, 1].forEach(function (s) {
+          var ex = X(b.c[0] + s * b.r); ctx.beginPath(); ctx.arc(ex, y0, 5, 0, 7); ctx.fillStyle = b.open ? "#000" : "#5ef0a0"; ctx.fill(); ctx.stroke(); });
+      } else {
+        var cx = X(b.c[0]), cy = Y(b.c[1]), r = b.r * S; ctx.beginPath();
+        if (b.n === "2") ctx.arc(cx, cy, r, 0, 7);
+        else if (b.n === "i") ctx.rect(cx - r, cy - r, 2 * r, 2 * r);
+        else { ctx.moveTo(cx - r, cy); ctx.lineTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.closePath(); }
+        ctx.stroke();
+        if (b.l) { ctx.fillStyle = b.dash ? "#d8c25a" : "#5ef0a0"; ctx.textAlign = "left"; ctx.fillText(b.l, cx + (b.n === "i" ? r + 4 : 4), cy - r - 4 + (b.n === "i" ? r : 0)); ctx.textAlign = "center"; }
+      }
+      ctx.setLineDash([]); ctx.lineWidth = 1;
+    });
+    if (L.seg) { ctx.strokeStyle = "#1c4a33"; ctx.setLineDash([3, 5]); line(X(-4), Y(-2), X(4), Y(2)); ctx.setLineDash([]);
+      ctx.strokeStyle = "#3a8f62"; line(X(-4), Y(-2), X(P[0]), Y(P[1])); line(X(P[0]), Y(P[1]), X(4), Y(2)); }
+    // points fixes
+    L.pts.forEach(function (q) {
+      ctx.fillStyle = "#5ef0a0"; ctx.beginPath(); ctx.arc(X(q.p[0]), Y(q.p[1]), 3, 0, 7); ctx.fill();
+      ctx.fillText(q.l, X(q.p[0]) + 10, Y(q.p[1]) + (L.dim === 1 ? 18 : -8)); });
+    // segment distance (centre → x)
+    if (L.balls.length && !L.seg) {
+      var c = L.balls[0].c; ctx.strokeStyle = "#3a8f62"; ctx.setLineDash([2, 4]);
+      line(X(c[0]), Y(c[1]), X(P[0]), Y(P[1])); ctx.setLineDash([]); }
+    // point x
+    var px = X(P[0]), py = Y(P[1]);
+    ctx.strokeStyle = solved ? "#5ef0a0" : "#d8c25a"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, py, 9, 0, 7); ctx.stroke(); ctx.lineWidth = 1;
+    line(px - 14, py, px + 14, py); line(px, py - 14, px, py + 14);
+    ctx.fillStyle = "#d8c25a"; ctx.fillText("x", px + 14, py - 12);
+    // anneaux de succès
+    rings = rings.filter(function (r) { return r.t < 1; });
+    rings.forEach(function (r) { r.t += 0.03; ctx.strokeStyle = "rgba(94,240,160," + (1 - r.t) + ")"; ctx.beginPath(); ctx.arc(r.x, r.y, 12 + r.t * 70, 0, 7); ctx.stroke(); });
+    if (rings.length) requestAnimationFrame(draw);
+  }
+
+  // ---- son ----
+  var AC = null;
+  function beep(f, d, type) {
+    try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume();
+      var o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.value = f; g.gain.value = 0.07;
+      o.connect(g); g.connect(AC.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.stop(AC.currentTime + d); } catch (e) {}
+  }
+
+  // ---- interaction ----
+  function setP(p, quiet) {
+    var L = LV[cur], q = L.snap(p), R = L.R;
+    q = [Math.max(-R, Math.min(R, q[0])), L.dim === 1 ? 0 : Math.max(-R, Math.min(R, q[1]))];
+    var snapped = (q[0] !== p[0] || q[1] !== p[1]);
+    if (snapped && !quiet && (!P || P[0] !== q[0] || P[1] !== q[1])) beep(660, 0.05, "square");
+    P = q; $("sl").value = P[0]; updateHud(); draw();
+  }
+  function updateHud() { $("hud").innerHTML = LV[cur].hud(P).join("<br>"); }
+  var drag = null;
+  cv.addEventListener("pointerdown", function (e) { if (solved) return; cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, p: P.slice(), raw: P.slice() }; beep(300, 0.03); });
+  cv.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    drag.raw = [drag.p[0] + (e.clientX - drag.x) / S, drag.p[1] - (LV[cur].dim === 1 ? 0 : (e.clientY - drag.y) / S)];
+    setP(drag.raw);
+  });
+  function endDrag() { drag = null; }
+  cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
+  $("sl").addEventListener("input", function () { if (!solved) setP([parseFloat(this.value), 0]); });
+  ["touchmove", "gesturestart", "gesturechange", "gestureend"].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
+
+  function msg(t, c) { var m = $("msg"); m.className = c || ""; m.innerHTML = t; }
+  $("go").addEventListener("click", function () {
+    var L = LV[cur];
+    if (L.ok(P)) {
+      solved = true; done[L.id] = 1; save(); renderLvls();
+      rings.push({ x: X(P[0]), y: Y(P[1]), t: 0 }); beep(660, 0.12); setTimeout(function () { beep(880, 0.2); }, 110);
+      msg("Juste. " + L.why, "ok"); $("go").hidden = true; $("next").hidden = false;
+      $("next").textContent = cur < LV.length - 1 ? "Suite" : "Rejouer";
+      draw();
+    } else { beep(160, 0.2, "sawtooth"); msg(L.ko(P), "ko"); }
+  });
+  $("next").addEventListener("click", function () { load(cur < LV.length - 1 ? cur + 1 : 0); });
+
+  function renderLvls() {
+    var h = ""; LV.forEach(function (L, i) { h += '<button type="button" data-i="' + i + '" class="' + (i === cur ? "cur " : "") + (done[L.id] ? "done" : "") + '">' + (i + 1) + "</button>"; });
+    $("lvls").innerHTML = h;
+  }
+  $("lvls").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) load(+b.getAttribute("data-i")); });
+
+  function load(i) {
+    cur = i; solved = false; var L = LV[i];
+    $("goal").textContent = L.goal; msg("");
+    $("go").hidden = false; $("next").hidden = true;
+    var sl = $("sl"); sl.style.display = L.dim === 1 ? "block" : "none"; sl.min = -L.R; sl.max = L.R;
+    layout(); renderLvls(); P = L.start.slice(); setP(P, true);
+    try { history.replaceState(null, "", "#" + L.id); } catch (e) {}
+  }
+  window.addEventListener("resize", function () { layout(); draw(); });
+  if (window.ResizeObserver) new ResizeObserver(function () { layout(); draw(); }).observe($("stage"));
+
+  // ---- historique ----
+  function openHist(on) { $("hist").classList.toggle("on", on); }
+  $("ver").addEventListener("click", function () { openHist(true); }); $("hx").addEventListener("click", function () { openHist(false); });
+
+  var h = (location.hash || "").slice(1), start = 0;
+  LV.forEach(function (L, i) { if (L.id === h) start = i; });
+  load(start);
+  if ("serviceWorker" in navigator && location.protocol === "https:") { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+})();
+</script>
+
+<script>
+  // Mise à jour automatique (copié de la page d'accueil du portfolio).
+  // Le paramètre anti-cache contourne le CDN devant GitHub Pages.
+  (function () {
+    var PAGE = "topologie";
+    var lastCheck = 0;
+    async function checkForUpdate() {
+      var now0 = Date.now();
+      if (now0 - lastCheck < 1500) return;
+      lastCheck = now0;
+      try {
+        var url = (location.pathname || "index.html") + "?_cb=" + now0;
+        var res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        var tag = res.headers.get("etag") || res.headers.get("last-modified");
+        if (!tag) return;
+        var key = "pm_pageVersion_" + PAGE;
+        var stored = localStorage.getItem(key);
+        if (stored === null) { localStorage.setItem(key, tag); return; }
+        if (tag !== stored) {
+          var now = Date.now();
+          var guard = "pm_lastUpdateReload_" + PAGE;
+          var lastReload = 0;
+          try { lastReload = Number(sessionStorage.getItem(guard)) || 0; } catch (e) {}
+          if (now - lastReload < 10000) return;
+          try {
+            localStorage.setItem(key, tag);
+            sessionStorage.setItem(guard, String(now));
+          } catch (e) {}
+          location.replace(location.pathname + location.hash.replace(/^$/, "") + "?_r=" + now);
+        }
+      } catch (e) {}
+    }
+    checkForUpdate();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) checkForUpdate(); });
+    document.addEventListener("pointerdown", checkForUpdate, { passive: true });
+  })();
+</script>
+</body>
+</html>
