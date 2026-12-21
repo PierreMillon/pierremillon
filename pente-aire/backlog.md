@@ -30,6 +30,7 @@ Tri : priorité décroissante.
 - [x] v2 — Dérivées : point de tangence glissable au doigt, pente affichée en direct sous le graphique ; après la réponse, la formule est évaluée au point choisi
 - [x] v3 — Point de pente (hauteur = pente, couleur selon le signe) + trace de la dérivée dessinée en glissant
 - [x] v4 — Constantes variées à chaque série (k·x, (c)′, f = c, f = kx)
+- [x] v5 — Aimant sur les points de pente 0 (clic + vibration) ; zone sous le graphique à hauteur fixe (plus de saut d'écran)
 
 ## À faire
 
