@@ -28,7 +28,7 @@
     padding: 6px 10px; font: inherit; font-size: 13px; text-decoration: none; touch-action: manipulation; }
   header h1 { flex: 1; margin: 0; font-size: 14px; font-weight: normal; letter-spacing: .08em; text-align: center; }
   #lvls { display: flex; gap: 6px; justify-content: center; padding: 6px 10px; flex: none; }
-  #lvls button { width: 34px; height: 30px; padding: 0; border: 1px solid var(--dim); border-radius: 6px; background: none;
+  #lvls button { flex: 1; max-width: 34px; min-width: 0; width: auto; height: 30px; padding: 0; border: 1px solid var(--dim); border-radius: 6px; background: none;
     color: var(--soft); font: inherit; font-size: 13px; }
   #lvls button.cur { border-color: var(--ink); color: var(--ink); }
   #lvls button.done { color: #000; background: var(--soft); }
@@ -60,7 +60,7 @@
 <header>
   <a href="../" id="home">← Accueil</a>
   <h1>TOPOLOGIE</h1>
-  <button id="ver" type="button">v4</button>
+  <button id="ver" type="button">v6</button>
 </header>
 <div id="lvls"></div>
 <div id="stage"><canvas id="cv"></canvas></div>
@@ -75,6 +75,8 @@
   </div>
 </div>
 <div class="modal" id="hist"><h2>Historique</h2>
+  <p><b>v6 (22 déc 2026)</b> : 4 niveaux sur les normes : losange dans le disque (1 et 2), les trois distances égales, bord de la boule de norme 1 (taxi), retrouver x avec d∞ et d₁.</p>
+  <p><b>v5 (22 déc 2026)</b> : boule ouverte en pointillés dessinés à la main (visibles aussi sur iPhone).</p>
   <p><b>v4 (22 déc 2026)</b> : l’écran ne saute plus quand on pose le doigt (zone de texte à hauteur fixe, le dessin garde sa taille).</p>
   <p><b>v3 (22 déc 2026)</b> : boule ouverte en vrais pointillés bien espacés ; niveau 3D simplifié : boutons − et + pour chaque coordonnée (plus de bouton Sol / Hauteur, plus de glissé en 3D).</p>
   <p><b>v2 (22 déc 2026)</b> : slider retiré (on glisse sur le dessin) ; valeurs tirées au hasard à chaque partie (centres, rayons, points) ; boule en dimension 1 dessinée comme un cercle de R² (pointillé = ouverte, continu = fermée) ; deuxième solution à trouver (ex. d(0, x) = 3 donne 3 ET −3) ; niveau 8 en 3D avec bouton Sol / Hauteur.</p>
@@ -172,6 +174,45 @@
         why: "Les coins du carré, comme (" + f2(r * 0.9) + " ; " + f2(r * 0.9) + ") : d∞ = " + f2(r * 0.9) + " < " + rs + " mais d₂ ≈ " + f2(r * 0.9 * Math.SQRT2) + ". Les boules changent de forme avec la distance : disque pour ‖ ‖₂, carré pour ‖ ‖∞, losange pour ‖ ‖₁.",
         ko: function (p) { var a = dist(p, [0, 0], "i"), b = dist(p, [0, 0], "2"); return a >= r ? "d∞ = " + f2(a) + " : tu es hors du carré." : "d₂ = " + f2(b) + " < " + rs + " : tu es aussi dans le disque."; } };
     },
+    function () { // losange (norme 1) contenu dans le disque (norme 2)
+      var r = roll("losange", function () { return pick([2, 2.5, 3]); }), rs = f2(r);
+      return { id: "losange", dim: 2, R: 4, start: [0, 0], balls: [{ c: [0, 0], r: r, n: "1", open: true, l: "‖ ‖₁" }, { c: [0, 0], r: r, n: "2", open: true, dash: true, l: "‖ ‖₂" }], pts: [{ p: [0, 0], l: "O" }],
+        goal: "Norme 1 : d₁ = |x₁| + |x₂| (le losange). Norme 2 : le disque. Rayon " + rs + ". Place x dans le disque mais HORS du losange.",
+        snap: function (p) { return p; },
+        hud: function (p) { return ["d₁ = |x₁| + |x₂| = <b>" + f2(dist(p, [0, 0], "1")) + "</b>", "d₂ = <b>" + f2(dist(p, [0, 0], "2")) + "</b>"]; },
+        ok: function (p) { return dist(p, [0, 0], "2") < r - EPS && dist(p, [0, 0], "1") >= r; },
+        why: "Entre le losange et le disque, près des diagonales : par exemple (" + f2(r * 0.7) + " ; " + f2(r * 0.55) + ") donne d₂ ≈ " + f2(Math.hypot(r * 0.7, r * 0.55)) + " < " + rs + " mais d₁ = " + f2(r * 1.25) + ". Toujours d₁ ≥ d₂ : le losange est DANS le disque.",
+        ko: function (p) { var a = dist(p, [0, 0], "1"), b = dist(p, [0, 0], "2"); return b >= r - EPS ? "d₂ = " + f2(b) + " : tu es hors du disque." : "d₁ = " + f2(a) + " < " + rs + " : tu es aussi dans le losange."; } };
+    },
+    function () { // les trois distances égales : sur les axes
+      return { id: "troisnormes", dim: 2, R: 4, start: [1, 1], balls: [], pts: [{ p: [0, 0], l: "O" }],
+        goal: "Place x (différent de O) tel que d₁(O, x) = d₂(O, x) = d∞(O, x) : les trois distances sont égales.",
+        snap: function (p) { return [Math.abs(p[0]) < 0.15 ? 0 : p[0], Math.abs(p[1]) < 0.15 ? 0 : p[1]]; },
+        hud: function (p) { return ["d₁ = <b>" + f2(dist(p, [0, 0], "1")) + "</b> ; d₂ = <b>" + f2(dist(p, [0, 0], "2")) + "</b> ; d∞ = <b>" + f2(dist(p, [0, 0], "i")) + "</b>"]; },
+        ok: function (p) { var a = dist(p, [0, 0], "1"), b = dist(p, [0, 0], "2"), c = dist(p, [0, 0], "i"); return a > 0.4 && Math.abs(a - b) < EPS && Math.abs(b - c) < EPS; },
+        why: "Sur un axe (x₁ = 0 ou x₂ = 0) : |x₁| + 0 = √(x₁²) = max(|x₁|, 0). Les trois normes coïncident en dimension 1 : seule la dimension 2 les distingue.",
+        ko: function (p) { var a = dist(p, [0, 0], "1"), b = dist(p, [0, 0], "2"), c = dist(p, [0, 0], "i"); return a <= 0.4 ? "x est (presque) en O : il faut x ≠ O." : "d₁ = " + f2(a) + ", d₂ = " + f2(b) + ", d∞ = " + f2(c) + " : pas égales. Essaie un point sur un axe."; } };
+    },
+    function () { // bord de la boule fermée de norme 1, coordonnées entières non nulles
+      var r = roll("taxi", function () { return pick([4, 5]); });
+      return { id: "taxi", need: 1, dim: 2, R: 6, start: [1, 1], balls: [{ c: [0, 0], r: r, n: "1", open: false, l: "‖ ‖₁" }], pts: [{ p: [0, 0], l: "O" }],
+        goal: "Norme 1 (distance du taxi) : d₁(O, x) = |x₁| + |x₂|. Place x sur le bord de la boule fermée de rayon " + r + ", avec deux coordonnées ENTIÈRES NON nulles.",
+        snap: function (p) { var a = Math.round(p[0]), b = Math.round(p[1]); return Math.hypot(p[0] - a, p[1] - b) < 0.3 ? [a, b] : p; },
+        hud: function (p) { return ["x = " + fp(p, 2), "d₁ = |" + f2(p[0]) + "| + |" + f2(p[1]) + "| = <b>" + f2(dist(p, [0, 0], "1")) + "</b>"]; },
+        ok: function (p) { return Number.isInteger(p[0]) && Number.isInteger(p[1]) && p[0] !== 0 && p[1] !== 0 && Math.abs(dist(p, [0, 0], "1") - r) < EPS; },
+        why: "On additionne les valeurs absolues : (1 ; " + (r - 1) + "), (2 ; " + (r - 2) + ")… et tous leurs signes. Le bord de la boule de norme 1 est un losange, donc beaucoup de points entiers (pas seulement 4).",
+        ko: function (p) { if (!Number.isInteger(p[0]) || !Number.isInteger(p[1])) return "Les coordonnées ne sont pas entières : cale-toi sur les repères."; if (p[0] === 0 || p[1] === 0) return "Une coordonnée est nulle."; return "d₁ = " + f2(dist(p, [0, 0], "1")) + ", pas " + r + "."; } };
+    },
+    function () { // d∞ et d₁ imposées : retrouver x
+      var q = roll("maxsomme", function () { var m = pick([2, 3]); return { m: m, s: m + pick([1, 2]) }; }), m = q.m, sm = q.s;
+      return { id: "maxsomme", need: 1, dim: 2, R: 6, start: [0, 0], balls: [], pts: [{ p: [0, 0], l: "O" }],
+        goal: "Trouve x tel que d∞(O, x) = " + m + " ET d₁(O, x) = " + sm + " (d∞ = max des |xᵢ| ; d₁ = somme des |xᵢ|). Coordonnées entières.",
+        snap: function (p) { var a = Math.round(p[0]), b = Math.round(p[1]); return Math.hypot(p[0] - a, p[1] - b) < 0.3 ? [a, b] : p; },
+        hud: function (p) { return ["d∞ = <b>" + f2(dist(p, [0, 0], "i")) + "</b> (cible " + m + ")", "d₁ = <b>" + f2(dist(p, [0, 0], "1")) + "</b> (cible " + sm + ")"]; },
+        ok: function (p) { return Number.isInteger(p[0]) && Number.isInteger(p[1]) && Math.abs(dist(p, [0, 0], "i") - m) < EPS && Math.abs(dist(p, [0, 0], "1") - sm) < EPS; },
+        why: "Le plus grand des deux vaut " + m + " et la somme " + sm + " : l’autre vaut " + (sm - m) + ". Les points sont (±" + m + " ; ±" + (sm - m) + ") et (±" + (sm - m) + " ; ±" + m + ").",
+        ko: function (p) { if (!Number.isInteger(p[0]) || !Number.isInteger(p[1])) return "Les coordonnées ne sont pas entières."; return "d∞ = " + f2(dist(p, [0, 0], "i")) + " (il faut " + m + "), d₁ = " + f2(dist(p, [0, 0], "1")) + " (il faut " + sm + ")."; } };
+    },
     function () { // inégalité triangulaire : a et c aléatoires
       var q = roll("triangle", function () { var a, c; do { a = [ri(-5, 5), ri(-5, 5)]; c = [ri(-5, 5), ri(-5, 5)]; } while (dist(a, c, "2") < 6); return { a: a, c: c }; }), a = q.a, c = q.c;
       var v = [c[0] - a[0], c[1] - a[1]], vv = v[0] * v[0] + v[1] * v[1], L = Math.sqrt(vv);
@@ -216,6 +257,28 @@
   function Y(y) { return OY - y * S; }
 
   function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  // Pointillés dessinés à la main (ne dépendent pas de setLineDash, capricieux sur iPhone)
+  function dashPoly(pts, on, off) {
+    var acc = 0, draw = true, lim = on; ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) {
+      var x0 = pts[i - 1][0], y0 = pts[i - 1][1], dx = pts[i][0] - x0, dy = pts[i][1] - y0, len = Math.hypot(dx, dy), pos = 0;
+      while (len - pos > 1e-9) {
+        var step = Math.min(lim - acc, len - pos); pos += step; acc += step;
+        var px = x0 + dx * pos / len, py = y0 + dy * pos / len;
+        if (draw) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+        if (acc >= lim - 1e-9) { acc = 0; draw = !draw; lim = draw ? on : off; }
+      }
+    }
+    ctx.stroke();
+  }
+  function shapePts(b, cx, cy, r) {
+    var pts = [], k;
+    if (b.n === "2") { for (k = 0; k <= 180; k++) pts.push([cx + r * Math.cos(k * Math.PI / 90), cy + r * Math.sin(k * Math.PI / 90)]); }
+    else if (b.n === "i") pts = [[cx - r, cy - r], [cx + r, cy - r], [cx + r, cy + r], [cx - r, cy + r], [cx - r, cy - r]];
+    else pts = [[cx - r, cy], [cx, cy - r], [cx + r, cy], [cx, cy + r], [cx - r, cy]];
+    return pts;
+  }
   function draw() {
     var L = LV[cur];
     ctx.clearRect(0, 0, W, H);
@@ -232,18 +295,20 @@
     // boules
     L.balls.forEach(function (b) {
       ctx.strokeStyle = b.dash ? "#d8c25a" : "#5ef0a0"; ctx.lineWidth = 1.5;
-      ctx.lineWidth = 2; ctx.setLineDash(b.open || b.dash ? [4, 9] : []); ctx.lineCap = "round";
+      ctx.lineWidth = 2; ctx.lineCap = "round"; var dsh = b.open || b.dash;
       if (L.dim === 1) {
         // cercle dans R² (centre sur la droite) : pointillé = ouverte, continu = fermée
-        ctx.beginPath(); ctx.arc(X(b.c[0]), OY, b.r * S, 0, 7); ctx.stroke();
-        ctx.setLineDash([]); [-1, 1].forEach(function (s) {
+        if (dsh) dashPoly(shapePts(b, X(b.c[0]), OY, b.r * S), 5, 9); else { ctx.beginPath(); ctx.arc(X(b.c[0]), OY, b.r * S, 0, 7); ctx.stroke(); }
+         [-1, 1].forEach(function (s) {
           var ex = X(b.c[0] + s * b.r); ctx.beginPath(); ctx.arc(ex, OY, 5, 0, 7); ctx.fillStyle = b.open ? "#000" : "#5ef0a0"; ctx.fill(); ctx.stroke(); });
       } else {
-        var cx = X(b.c[0]), cy = Y(b.c[1]), r = b.r * S; ctx.beginPath();
-        if (b.n === "2") ctx.arc(cx, cy, r, 0, 7);
-        else if (b.n === "i") ctx.rect(cx - r, cy - r, 2 * r, 2 * r);
-        else { ctx.moveTo(cx - r, cy); ctx.lineTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.closePath(); }
-        ctx.stroke();
+        var cx = X(b.c[0]), cy = Y(b.c[1]), r = b.r * S;
+        if (dsh) dashPoly(shapePts(b, cx, cy, r), 5, 9);
+        else { ctx.beginPath();
+          if (b.n === "2") ctx.arc(cx, cy, r, 0, 7);
+          else if (b.n === "i") ctx.rect(cx - r, cy - r, 2 * r, 2 * r);
+          else { ctx.moveTo(cx - r, cy); ctx.lineTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.closePath(); }
+          ctx.stroke(); }
         if (b.l) { ctx.fillStyle = b.dash ? "#d8c25a" : "#5ef0a0"; ctx.textAlign = "left"; ctx.fillText(b.l, cx + (b.n === "i" ? r + 4 : 4), cy - r - 4 + (b.n === "i" ? r : 0)); ctx.textAlign = "center"; }
       }
       ctx.setLineDash([]); ctx.lineWidth = 1; ctx.lineCap = "butt";
