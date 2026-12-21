@@ -273,3 +273,4 @@ main {
 .goals .goal-l .g15 { margin-left: auto; padding-right: 17%; }
 .goals .goal .vide { margin-top: 0.2rem; }
 .goals > .vide { line-height: 1.5; }
+.menu .cc + .cc { border-top: 0; }
