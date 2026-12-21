@@ -69,12 +69,16 @@
     .tag { position: absolute; bottom: 0.3rem; left: 0; right: 0; text-align: center; font-size: 0.7rem; letter-spacing: 0.2em; color: var(--accent); opacity: 0; transition: opacity 0.15s; }
     .panel.crush .tag { opacity: 1; }
     .mid { width: 5.6rem; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--ink-soft); gap: 0.4rem; }
+    .matcap { font-size: 0.62rem; line-height: 1.35; text-align: center; color: var(--ink-soft); }
+    .seatslab b { color: var(--accent); font-weight: 500; }
+    .matcap b { color: var(--accent); font-weight: 500; }
     .mid .arrow { font-size: 1.1rem; color: var(--accent); }
     .mat { display: grid; gap: 0.12rem 0.5rem; padding: 0.2rem 0.5rem; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); color: var(--ink); text-align: center; font-size: 0.85rem; }
 
     .found { min-height: 1.8rem; display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; font-size: 0.72rem; padding: 0.2rem 0; }
     .found .lab { color: var(--ink-soft); }
     .found .vec { border: 1px solid var(--ink); padding: 0.1rem 0.4rem; color: var(--accent); }
+    .seatslab { font-size: 0.68rem; line-height: 1.4; color: var(--ink-soft); text-align: center; }
     .seats { display: flex; align-items: center; justify-content: center; gap: 0.35rem; height: 2.1rem; }
     .seat { width: 1.5rem; height: 1.5rem; border: 1px solid var(--ink-soft); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
     .seat.ker { border-color: var(--accent); background: repeating-linear-gradient(45deg, rgba(61,224,138,.35) 0 3px, transparent 3px 6px); }
@@ -87,31 +91,48 @@
     .btn.ghost { border-color: var(--hairline); color: var(--ink-soft); }
 
     /* Chapitre 2 */
-    .tabs { display: flex; gap: 0.4rem; padding-bottom: 0.4rem; }
-    .c2 { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.75rem; }
-    .row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-    .stp { display: inline-flex; align-items: center; gap: 0.25rem; }
-    .stp button { width: 1.9rem; height: 1.9rem; font-size: 1rem; }
-    .blk .stp { gap: 0.1rem; }
-    .blk .stp button { width: 1.55rem; height: 1.7rem; font-size: 0.9rem; }
-    .blk { white-space: nowrap; }
-    .stp b { min-width: 1.1rem; text-align: center; color: var(--accent); font-weight: 500; }
-    .cells { display: grid; gap: 0.25rem; width: max-content; }
-    .cell { width: 2.4rem; height: 2.4rem; font-size: 0.95rem; }
+    .steps { display: flex; gap: 0.3rem; padding-bottom: 0.35rem; }
+    .steps button { flex: 1; min-width: 0; padding: 0.4rem 0; font-size: 0.8rem; color: var(--ink-soft); }
+    .steps button.on { color: var(--accent); border-color: var(--ink); background: var(--accent-soft); }
+    .steps button.ok::after { content: " ✓"; font-size: 0.65rem; }
+    .c2 { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.78rem; overflow: hidden; }
+    .c2 * { min-width: 0; }
+    .ctitle { color: var(--accent); letter-spacing: 0.08em; font-size: 0.8rem; }
+    .cinstr { line-height: 1.4; }
+    .cinstr b { color: var(--accent); font-weight: 500; }
+    canvas#plane { width: 240px; height: 240px; align-self: center; border: 1px solid var(--hairline); flex: none; }
+    .ctrls { display: flex; flex-direction: column; gap: 0.4rem; align-items: center; }
+    .xrow { display: flex; align-items: center; gap: 1rem; }
+    .vcol { display: inline-grid; gap: 0.2rem; padding: 0.15rem 0.5rem; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); text-align: center; font-size: 1.05rem; color: var(--accent); }
+    .stp { display: flex; align-items: center; gap: 0.3rem; margin: 0.15rem 0; }
+    .stp .lab { min-width: 1.6rem; color: var(--ink-soft); }
+    .stp button { width: 2.1rem; height: 2.1rem; font-size: 1.1rem; }
+    .stp b { min-width: 1.6rem; text-align: center; color: var(--accent); font-weight: 500; font-size: 1rem; }
+    .mat { padding: 0.3rem 0.6rem; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); font-size: 1rem; line-height: 1.5; color: var(--accent); }
+    .calc { text-align: center; line-height: 1.4; }
+    .calc b { color: var(--accent); font-weight: 500; }
+    .cgrid { display: grid; grid-template-columns: repeat(2, 5.5rem); gap: 0.25rem 0.5rem; justify-items: center; align-items: center; }
+    .cgrid .ch { color: var(--ink-soft); font-size: 0.7rem; }
+    .cgrid .cf { color: var(--accent); font-size: 0.72rem; }
+    .cell { width: 2.6rem; height: 2.6rem; font-size: 1rem; }
     .cell.sel { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-    .note { color: var(--ink-soft); line-height: 1.35; }
-    .note b { color: var(--accent); font-weight: 500; }
-    .outl { line-height: 1.5; }
-    .outl .hl { color: var(--accent); }
-    canvas#plane { width: 150px; height: 150px; border: 1px solid var(--hairline); }
-    .shape { display: grid; gap: 3px; padding: 3px; border: 1px solid var(--hairline); }
-    .shape i { width: 7px; height: 7px; background: var(--ink-soft); display: block; }
-    .verdict { border: 1px solid var(--hairline); padding: 0.45rem 0.6rem; line-height: 1.4; }
-    .verdict.yes { border-color: var(--accent); background: var(--accent-soft); }
-    .verdict.no { color: var(--ink-soft); }
-    .verdict .t { color: var(--accent); font-weight: 500; letter-spacing: 0.06em; }
-    .verdict.no .t { color: var(--ink-soft); text-decoration: line-through; }
-
+    .mission { border: 1px solid var(--hairline); padding: 0.4rem 0.6rem; line-height: 1.4; color: var(--ink-soft); }
+    .mission b { font-weight: 500; letter-spacing: 0.06em; }
+    .mission.ok { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .qshapes { display: flex; justify-content: space-around; align-items: flex-end; width: 100%; padding: 0.3rem 0; }
+    .qshapes > div { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+    .qshapes b { color: var(--accent); font-weight: 500; font-size: 1rem; }
+    .qshapes span { color: var(--ink-soft); font-size: 0.75rem; }
+    .shape { display: grid; gap: 4px; padding: 5px; border: 1px solid var(--hairline); }
+    .shape i { width: 9px; height: 9px; background: var(--ink-soft); display: block; }
+    .qq { font-size: 1rem; color: var(--accent); text-align: center; padding: 0.2rem 0; }
+    .qbtns { display: flex; gap: 0.6rem; width: 100%; }
+    .qbtns .btn { padding: 0.9rem 0.3rem; font-size: 1rem; }
+    .qbtns .btn.right { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 10px rgba(61, 224, 138, 0.4) inset; opacity: 1; }
+    .qbtns .btn.dim { opacity: 0.3; }
+    .qfb { min-height: 3.6rem; line-height: 1.4; width: 100%; }
+    .qfb b { color: var(--accent); font-weight: 500; }
+    .qend { font-size: 1.1rem; color: var(--accent); text-align: center; padding: 2rem 0; }
     .overlay { position: absolute; inset: 0; z-index: 10; background: #05100a; display: flex; flex-direction: column; align-items: center; gap: 0.9rem; padding: calc(env(safe-area-inset-top) + 1.5rem) 1.2rem calc(env(safe-area-inset-bottom) + 1rem); }
     .overlay[hidden] { display: none; }
     .overlay .big { font-size: 1.1rem; letter-spacing: 0.2em; color: var(--accent); }
@@ -146,10 +167,11 @@
     <div class="fline" id="fline"></div>
     <div class="stage">
       <div class="panel"><div class="cap" id="capIn"></div><div class="host" id="inHost"></div></div>
-      <div class="mid"><div class="mat" id="mat"></div><div class="arrow">f ⟶</div></div>
+      <div class="mid"><div class="mat" id="mat"></div><div class="arrow">f ⟶</div><div class="matcap" id="matcap"></div></div>
       <div class="panel" id="outPanel"><div class="cap" id="capOut"></div><div class="host" id="outHost"></div><div class="tag" id="tag"></div></div>
     </div>
     <div class="found" id="found"></div>
+    <div class="seatslab" id="seatslab"></div>
     <div class="seats" id="seats"></div>
     <div class="eq" id="eq"></div>
     <div class="msg" id="msg"></div>
@@ -159,34 +181,19 @@
     </div>
   </section>
 
-  <!-- Chapitre 2 : les matrices -->
+  <!-- Chapitre 2 : matrices et vecteurs, pas à pas -->
   <section class="chapter" id="ch2" hidden>
-    <div class="tabs"><button id="tabRead" class="on"></button><button id="tabCan"></button></div>
-    <div class="c2" id="readPane">
-      <div class="row">
-        <span class="stp"><span id="lblM"></span><button id="mMinus">−</button><b id="mVal"></b><button id="mPlus">+</button></span>
-        <span class="stp"><span id="lblN"></span><button id="nMinus">−</button><b id="nVal"></b><button id="nPlus">+</button></span>
-      </div>
-      <div class="row" style="align-items:flex-start;flex-wrap:nowrap">
-        <div>
-          <div class="cells" id="cells"></div>
-          <div class="row" style="margin-top:0.4rem"><span class="stp"><button id="cMinus">−</button><span id="lblCell"></span><button id="cPlus">+</button></span></div>
-        </div>
-        <canvas id="plane" width="150" height="150" hidden></canvas>
-      </div>
-      <div class="note" id="readNote"></div>
-      <div class="row" id="xrow"></div>
-      <div class="outl" id="outl"></div>
+    <div class="steps" id="steps"></div>
+    <div class="c2">
+      <div class="ctitle" id="c2title"></div>
+      <div class="cinstr" id="c2instr"></div>
+      <canvas id="plane" width="240" height="240" hidden></canvas>
+      <div class="ctrls" id="c2ctrl"></div>
+      <div class="mission" id="c2mission"></div>
     </div>
-    <div class="c2" id="canPane" hidden>
-      <div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:0.6rem">
-        <div class="blk"><b>A</b> <span class="stp"><button id="ap1">−</button><b id="apv"></b><button id="ap2">+</button></span> × <span class="stp"><button id="aq1">−</button><b id="aqv"></b><button id="aq2">+</button></span><div class="shape" id="shA" style="margin-top:0.4rem"></div></div>
-        <div class="blk"><b>B</b> <span class="stp"><button id="br1">−</button><b id="brv"></b><button id="br2">+</button></span> × <span class="stp"><button id="bs1">−</button><b id="bsv"></b><button id="bs2">+</button></span><div class="shape" id="shB" style="margin-top:0.4rem"></div></div>
-      </div>
-      <div class="note" id="canNote"></div>
-      <div class="verdict" id="vAdd"></div>
-      <div class="verdict" id="vAB"></div>
-      <div class="verdict" id="vBA"></div>
+    <div class="bottombar">
+      <button class="btn ghost" id="c2prev" style="flex:0 0 3.2rem" aria-label="←">←</button>
+      <button class="btn" id="c2next"></button>
     </div>
   </section>
 
@@ -196,6 +203,7 @@
     <div class="menu-list">
       <button class="menu-item" id="mLang"></button>
       <button class="menu-item" id="mHist"></button>
+      <button class="menu-item" id="mCopy"></button>
       <button class="menu-item" id="mErase"></button>
       <button class="menu-item" id="mBack"></button>
     </div>
@@ -226,7 +234,7 @@
   var TX = {
     fr: {
       title: "RANG & MATRICES", ch1: "1 · LE RANG", ch2: "2 · MATRICES",
-      menu: "MENU", close: "Fermer", hist: "Historique", lang: "English", erase: "Réinitialiser la progression", eraseSure: "Appuie encore pour effacer", back: "← Portfolio",
+      menu: "MENU", close: "Fermer", hist: "Historique", lang: "English", erase: "Réinitialiser la progression", copy: "Copier mes résultats", copied: "Copié ✓", eraseSure: "Appuie encore pour effacer", back: "← Portfolio",
       install: "Pour jouer hors ligne : ajoute cette page à ton écran d'accueil (Partager → Sur l'écran d'accueil).",
       level: "NIVEAU {i}/{n}", done: "J'ai tout trouvé", next: "Niveau suivant", theoremBtn: "Le théorème", toCh2: "Chapitre 2 : les matrices →",
       capIn: "ENTRÉE x ∈ ℝ{n}", capOut: "SORTIE f(x) ∈ ℝ{m}", crushed: "ÉCRASÉ",
@@ -280,7 +288,7 @@
     },
     en: {
       title: "RANK & MATRICES", ch1: "1 · THE RANK", ch2: "2 · MATRICES",
-      menu: "MENU", close: "Close", hist: "History", lang: "Français", erase: "Reset progress", eraseSure: "Tap again to erase", back: "← Portfolio",
+      menu: "MENU", close: "Close", hist: "History", lang: "Français", erase: "Reset progress", copy: "Copy my results", copied: "Copied ✓", eraseSure: "Tap again to erase", back: "← Portfolio",
       install: "To play offline: add this page to your home screen (Share → Add to Home Screen).",
       level: "LEVEL {i}/{n}", done: "I found them all", next: "Next level", theoremBtn: "The theorem", toCh2: "Chapter 2: matrices →",
       capIn: "INPUT x ∈ ℝ{n}", capOut: "OUTPUT f(x) ∈ ℝ{m}", crushed: "CRUSHED",
@@ -335,6 +343,8 @@
   };
 
   var VERSIONS = [
+    { v: "v2", fr: "Chapitre 2 refait en 4 étapes guidées : un vecteur (flèche), les colonnes d'une matrice, appliquer f, puis « Peut-on ? » devient un quiz (deux formes, on répond oui ou non, sans rien barrer). Plus de débordement sur iPhone. Bouton « Copier mes résultats » dans le menu.",
+      en: "Chapter 2 rebuilt in 4 guided steps: a vector (arrow), the columns of a matrix, applying f, then \"Can we?\" becomes a quiz (two shapes, answer yes or no, nothing struck through). No more overflow on iPhone. \"Copy my results\" button in the menu." },
     { v: "v1", fr: "Première version : chapitre 1 (l'histoire du théorème du rang, 6 niveaux : trouver ce que la machine écrase, puis dim E = dim ker f + rg f) et chapitre 2 (matrices : lire une matrice colonne par colonne, et savoir si on a le droit d'additionner ou de multiplier).",
       en: "First version: chapter 1 (the story of the rank theorem, 6 levels: find what the machine crushes, then dim E = dim ker f + rk f) and chapter 2 (matrices: reading a matrix column by column, and knowing when you may add or multiply)." }
   ];
@@ -353,7 +363,7 @@
 
   // ---------- Petits outils ----------
   function $(id) { return document.getElementById(id); }
-  var state = { lang: "fr", ch: 1, lvl: 0, done: [], tab: "read", m: 2, n: 2, mat: null, x: [1, 1, 0], sel: 0, shapes: [2, 3, 3, 2] };
+  var state = { lang: "fr", ch: 1, lvl: 0, done: [], c2: { step: 1, mi: [0, 0, 0], done: [false, false, false, false], best: 0 } };
   var lang = "fr";
   function t(k, p) {
     var s = TX[lang][k];
@@ -374,15 +384,15 @@
       if (o.ch === 1 || o.ch === 2) state.ch = o.ch;
       if (typeof o.lvl === "number" && o.lvl >= 0 && o.lvl < LEVELS.length) state.lvl = o.lvl | 0;
       if (Array.isArray(o.done)) state.done = o.done.filter(function (i) { return typeof i === "number" && i >= 0 && i < LEVELS.length; });
-      if (o.tab === "read" || o.tab === "can") state.tab = o.tab;
-      if (typeof o.m === "number" && o.m >= 1 && o.m <= 3) state.m = o.m | 0;
-      if (typeof o.n === "number" && o.n >= 1 && o.n <= 3) state.n = o.n | 0;
-      if (Array.isArray(o.mat) && o.mat.length === 3 && o.mat.every(function (r) { return Array.isArray(r) && r.length === 3 && r.every(function (v) { return typeof v === "number" && v >= -5 && v <= 5; }); })) state.mat = o.mat;
-      if (Array.isArray(o.x) && o.x.length === 3 && o.x.every(function (v) { return typeof v === "number" && v >= -3 && v <= 3; })) state.x = o.x;
-      if (Array.isArray(o.shapes) && o.shapes.length === 4 && o.shapes.every(function (v) { return typeof v === "number" && v >= 1 && v <= 4; })) state.shapes = o.shapes;
+      var c = o.c2;
+      if (c && typeof c === "object") {
+        if (typeof c.step === "number" && c.step >= 1 && c.step <= 4) state.c2.step = c.step | 0;
+        if (Array.isArray(c.mi) && c.mi.length === 3 && c.mi.every(function (v) { return typeof v === "number" && v >= 0 && v <= 2; })) state.c2.mi = c.mi.map(function (v) { return v | 0; });
+        if (Array.isArray(c.done) && c.done.length === 4) state.c2.done = c.done.map(function (v) { return v === true; });
+        if (typeof c.best === "number" && c.best >= 0 && c.best <= 8) state.c2.best = c.best | 0;
+      }
     } catch (e) {}
   }
-  if (!state.mat) state.mat = [[2, 1, 0], [0, 3, 1], [1, 0, 1]];
 
   function mulMat(A, x) { return A.map(function (row) { return row.reduce(function (s, a, j) { return s + a * x[j]; }, 0); }); }
   function rankOf(vs) {
@@ -521,11 +531,18 @@
     found = []; moves = 0; solved = false;
     $("story").innerHTML = '<span class="lvl">' + t("level", { i: i + 1, n: LEVELS.length }) + " — " + t("lvName")[i].toUpperCase() + "</span>" + t("lvStory")[i];
     $("fline").textContent = "f(" + INAMES.slice(0, n).join(", ") + ") = " + formula(A, INAMES);
+    $("seatslab").innerHTML = lang === "fr"
+      ? "<b>" + n + " cases = " + n + " entrées.</b> Une case se remplit à chaque direction écrasée <i>nouvelle</i> que tu trouves. Les cases qui restent vides sont les entrées qui arrivent : c'est normal."
+      : "<b>" + n + " boxes = " + n + " inputs.</b> A box fills for each <i>new</i> crushed direction you find. Boxes left empty are inputs that arrive: that is normal.";
     var SUP = ["", "¹", "²", "³"];
     $("capIn").textContent = t("capIn", { n: SUP[n] }); $("capOut").textContent = t("capOut", { m: SUP[m] });
     var mat = $("mat"); mat.textContent = "";
     mat.style.gridTemplateColumns = "repeat(" + n + ", auto)";
     A.forEach(function (row) { row.forEach(function (c) { var d = document.createElement("span"); d.textContent = fmt(c); mat.appendChild(d); }); });
+    var r1 = A[0].map(function (c, k) { return fmt(c) + "·" + INAMES[k]; }).join(" + ");
+    $("matcap").innerHTML = lang === "fr"
+      ? "matrice " + m + "×" + n + " :<br><b>" + n + " colonnes</b> = " + n + " entrées<br><b>" + m + " lignes</b> = " + m + " sorties<br>1ʳᵉ ligne : a = " + r1
+      : m + "×" + n + " matrix:<br><b>" + n + " columns</b> = " + n + " inputs<br><b>" + m + " rows</b> = " + m + " outputs<br>row 1: a = " + r1;
     inBars = Bars($("inHost"), n, INAMES.slice(0, n), 27, 3, true, onRelease);
     outBars = Bars($("outHost"), m, ONAMES.slice(0, m), 9, 9, false);
     $("inHost").onchange = refreshOut;
@@ -596,151 +613,272 @@
   }
   $("theoGo").addEventListener("click", function () { $("theoOverlay").hidden = true; setChapter(2); });
 
-  // ---------- Chapitre 2 : lire une matrice ----------
-  function renderRead() {
-    var m = state.m, n = state.n, M = state.mat;
-    $("lblM").textContent = t("lblM"); $("lblN").textContent = t("lblN");
-    $("mVal").textContent = m; $("nVal").textContent = n;
-    var cells = $("cells"); cells.textContent = "";
-    cells.style.gridTemplateColumns = "repeat(" + n + ", auto)";
-    for (var i = 0; i < m; i++) for (var j = 0; j < n; j++) {
-      (function (i, j) {
-        var b = document.createElement("button"); b.className = "cell" + (state.sel === i * 3 + j ? " sel" : "");
-        b.textContent = fmt(M[i][j]); b.setAttribute("aria-label", t("cellLab", { i: i + 1, j: j + 1 }));
-        b.addEventListener("click", function () { state.sel = i * 3 + j; sTick(); save(); renderRead(); });
-        cells.appendChild(b);
-      })(i, j);
+  // ---------- Chapitre 2 : matrices et vecteurs, pas à pas ----------
+  // Quatre étapes, chacune avec une consigne courte, un dessin et une cible :
+  //   1 un vecteur (colonne = flèche), 2 les colonnes d'une matrice,
+  //   3 appliquer f à x (avancer x₁ fois la colonne 1, puis x₂ fois la colonne 2),
+  //   4 « peut-on ? » : deux formes de matrices, on répond oui ou non.
+
+  var C2T = {
+    fr: {
+      steps: ["VECTEUR", "COLONNES", "APPLIQUER", "PEUT-ON ?"],
+      title: ["① UN VECTEUR", "② LES COLONNES D'UNE MATRICE", "③ APPLIQUER f À UN VECTEUR", "④ DEUX FORMES : PEUT-ON ?"],
+      instr: [
+        "Un vecteur de ℝ², c'est <b>deux nombres rangés en colonne</b>. C'est aussi <b>une flèche</b> qui part de l'origine et arrive au point (x₁, x₂).",
+        "Une matrice 2×2 est une machine f. Sa <b>colonne 1</b> dit où va e₁ = (1, 0). Sa <b>colonne 2</b> dit où va e₂ = (0, 1). Pointillés : e₁ et e₂. Traits pleins : leurs images.",
+        "Pour calculer f(x) : <b>x₁ fois la colonne 1</b>, puis <b>x₂ fois la colonne 2</b>, bout à bout. Le point d'arrivée est f(x).",
+        "Deux matrices, deux formes : chaque point est une case. Réponds à la question."
+      ],
+      mis: ["Place la pointe de la flèche sur la cible ●", "Règle les colonnes : f(e₁) sur ● et f(e₂) sur ◆", "Trouve x pour que f(x) tombe sur ●"],
+      mnum: "MISSION {i}/3", ok: "✓ Réussi", nextM: "Mission suivante", nextS: "Étape suivante →", aim: "Vise la cible",
+      col: "colonne", vec: "vecteur",
+      qNum: "QUESTION {i}/{n} · {s} juste(s)", qAdd: "Peut-on faire A + B ?", qAB: "Peut-on faire A × B ?", qBA: "Peut-on faire B × A ?",
+      yes: "Oui", no: "Non", good: "Juste.", bad: "Raté.", again: "Rejouer", cont: "Suite",
+      end: "Fini : {s} sur {n}.", rows: "lignes", cols: "colonnes",
+      eAddY: "Même forme ({p}×{q}) : on additionne case à case.",
+      eAddN: "Formes différentes ({p}×{q} et {r}×{s}) : des cases n'ont pas de partenaire.",
+      eABY: "Colonnes de A = lignes de B ({q} = {r}) : le résultat est {p}×{s}.",
+      eABN: "Colonnes de A ≠ lignes de B ({q} ≠ {r}) : ça ne s'emboîte pas.",
+      eBAY: "Colonnes de B = lignes de A ({s} = {p}) : le résultat est {r}×{q}.",
+      eBAN: "Colonnes de B ≠ lignes de A ({s} ≠ {p}) : ça ne s'emboîte pas.",
+      sumFr: "Chapitre 2 : étapes {d}/4"
+    },
+    en: {
+      steps: ["VECTOR", "COLUMNS", "APPLY", "CAN WE?"],
+      title: ["① A VECTOR", "② THE COLUMNS OF A MATRIX", "③ APPLYING f TO A VECTOR", "④ TWO SHAPES: CAN WE?"],
+      instr: [
+        "A vector of ℝ² is <b>two numbers stacked in a column</b>. It is also <b>an arrow</b> from the origin to the point (x₁, x₂).",
+        "A 2×2 matrix is a machine f. Its <b>column 1</b> says where e₁ = (1, 0) goes. Its <b>column 2</b> says where e₂ = (0, 1) goes. Dashed: e₁ and e₂. Solid: their images.",
+        "To compute f(x): <b>x₁ times column 1</b>, then <b>x₂ times column 2</b>, end to end. The end point is f(x).",
+        "Two matrices, two shapes: each dot is a cell. Answer the question."
+      ],
+      mis: ["Put the arrow tip on the target ●", "Set the columns: f(e₁) on ● and f(e₂) on ◆", "Find x so that f(x) lands on ●"],
+      mnum: "MISSION {i}/3", ok: "✓ Done", nextM: "Next mission", nextS: "Next step →", aim: "Hit the target",
+      col: "column", vec: "vector",
+      qNum: "QUESTION {i}/{n} · {s} right", qAdd: "Can we do A + B?", qAB: "Can we do A × B?", qBA: "Can we do B × A?",
+      yes: "Yes", no: "No", good: "Right.", bad: "Missed.", again: "Play again", cont: "Next",
+      end: "Done: {s} out of {n}.", rows: "rows", cols: "columns",
+      eAddY: "Same shape ({p}×{q}): add cell by cell.",
+      eAddN: "Different shapes ({p}×{q} and {r}×{s}): some cells have no partner.",
+      eABY: "Columns of A = rows of B ({q} = {r}): the result is {p}×{s}.",
+      eABN: "Columns of A ≠ rows of B ({q} ≠ {r}): they do not fit.",
+      eBAY: "Columns of B = rows of A ({s} = {p}): the result is {r}×{q}.",
+      eBAN: "Columns of B ≠ rows of A ({s} ≠ {p}): they do not fit.",
+      sumFr: "Chapter 2: steps {d}/4"
     }
-    var si = Math.floor(state.sel / 3), sj = state.sel % 3;
-    if (si >= m || sj >= n) { state.sel = 0; si = 0; sj = 0; }
-    $("lblCell").textContent = t("cellLab", { i: si + 1, j: sj + 1 }) + " = " + fmt(M[si][sj]);
-    $("readNote").innerHTML = t("readNote") + (n > 1 ? "" : "");
-    // vecteur x : un curseur de valeurs entières par colonne
-    var xr = $("xrow"); xr.textContent = "";
-    var lab = document.createElement("span"); lab.textContent = t("xlab"); xr.appendChild(lab);
-    for (j = 0; j < n; j++) {
-      (function (j) {
-        var s = document.createElement("span"); s.className = "stp";
-        var mi = document.createElement("button"); mi.textContent = "−";
-        var vv = document.createElement("b"); vv.textContent = fmt(state.x[j]);
-        var pl = document.createElement("button"); pl.textContent = "+";
-        mi.addEventListener("click", function () { state.x[j] = Math.max(-3, state.x[j] - 1); sTick(); save(); renderRead(); });
-        pl.addEventListener("click", function () { state.x[j] = Math.min(3, state.x[j] + 1); sTick(); save(); renderRead(); });
-        s.appendChild(mi); s.appendChild(vv); s.appendChild(pl); xr.appendChild(s);
-      })(j);
-    }
-    var x = state.x.slice(0, n), out = $("outl"); out.textContent = "";
-    for (j = 0; j < n; j++) {
-      var col = []; for (i = 0; i < m; i++) col.push(M[i][j]);
-      var dc = document.createElement("div"); dc.style.color = "#2a8f5c";
-      dc.textContent = (lang === "fr" ? "colonne " : "column ") + (j + 1) + " = f(e" + SUB[j] + ") = " + vecStr(col);
-      out.appendChild(dc);
-    }
-    var sep = document.createElement("div"); sep.style.height = "0.35rem"; out.appendChild(sep);
-    for (i = 0; i < m; i++) {
-      var calc = [], tot = 0;
-      for (j = 0; j < n; j++) { calc.push(fmt(M[i][j]) + "·" + fmt(x[j])); tot += M[i][j] * x[j]; }
-      var d = document.createElement("div");
-      d.innerHTML = t("outLine", { i: SUB[i], calc: calc.join(" + "), val: '<span class="hl">' + fmt(tot) + "</span>" });
-      out.appendChild(d);
-    }
-    var cv = $("plane");
-    if (m === 2 && n === 2) { cv.hidden = false; drawPlane(cv, M, x); } else cv.hidden = true;
-    save();
+  };
+  function u(k, p) {
+    var s = C2T[lang][k];
+    if (typeof s !== "string") return s;
+    if (p) for (var q in p) s = s.split("{" + q + "}").join(p[q]);
+    return s;
   }
-  function drawPlane(cv, M, x) {
-    var dpr = window.devicePixelRatio || 1, S = 150;
+  var MIS1 = [[3, -2], [-2, 3], [-4, -1]];
+  var MIS2 = [{ a: [2, 1], b: [-1, 1] }, { a: [1, 0], b: [2, 1] }, { a: [0, 1], b: [-1, 0] }];
+  var MIS3 = [{ M: [[1, 1], [0, 2]], t: [3, 2] }, { M: [[2, 0], [1, 1]], t: [2, 3] }, { M: [[0, -1], [1, 0]], t: [-2, 3] }];
+  var QN = 8;
+  var c2 = { x1: [0, 0], mat: [[1, 0], [0, 1]], sel: 0, x3: [0, 0], q: null, qn: 0, qs: 0, answered: false, picked: null, ended: false, announced: false, solved: false };
+  var SUPS = ["⁰", "¹", "²", "³", "⁴"];
+
+  function same(a, b) { return a[0] === b[0] && a[1] === b[1]; }
+  function resetMission() {
+    c2.x1 = [0, 0]; c2.mat = [[1, 0], [0, 1]]; c2.sel = 0; c2.x3 = [0, 0]; c2.announced = false;
+  }
+  function rint(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function genQ() {
+    var op = ["add", "ab", "ba"][rint(0, 2)], want = Math.random() < 0.5, p = rint(1, 4), q = rint(1, 4), r, s, tries = 0;
+    do {
+      r = rint(1, 4); s = rint(1, 4);
+      if (op === "add") { if (want) { r = p; s = q; } }
+      else if (op === "ab") { if (want) r = q; }
+      else if (want) s = p;
+      tries++;
+    } while (tries < 20 && ((op === "add" && ((p === r && q === s) !== want)) || (op === "ab" && ((q === r) !== want)) || (op === "ba" && ((s === p) !== want))));
+    var ok = op === "add" ? (p === r && q === s) : op === "ab" ? q === r : s === p;
+    return { op: op, p: p, q: q, r: r, s: s, ok: ok };
+  }
+
+  // dessin du plan : flèches, points-cibles, grille ±6
+  function drawScene(arrows, targets) {
+    var cv = $("plane"), dpr = window.devicePixelRatio || 1, S = 240, R = 6, un = S / (2 * R);
     cv.width = S * dpr; cv.height = S * dpr;
-    var c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.clearRect(0, 0, S, S);
-    var R = 6, u = S / (2 * R), ox = S / 2, oy = S / 2;
-    var X = function (a) { return ox + a * u; }, Y = function (b) { return oy - b * u; };
+    var c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, S, S);
+    var X = function (a) { return S / 2 + a * un; }, Y = function (b) { return S / 2 - b * un; };
     c.strokeStyle = "#123322"; c.lineWidth = 1;
     for (var k = -R; k <= R; k++) { c.beginPath(); c.moveTo(X(k), 0); c.lineTo(X(k), S); c.moveTo(0, Y(k)); c.lineTo(S, Y(k)); c.stroke(); }
-    c.strokeStyle = "#2a8f5c"; c.beginPath(); c.moveTo(X(-R), Y(0)); c.lineTo(X(R), Y(0)); c.moveTo(X(0), Y(-R)); c.lineTo(X(0), Y(R)); c.stroke();
-    // carré unité (pointillés) et son image
-    c.setLineDash([3, 3]); c.strokeStyle = "#2a8f5c"; c.strokeRect(X(0), Y(1), u, u); c.setLineDash([]);
-    var c1 = [M[0][0], M[1][0]], c2 = [M[0][1], M[1][1]];
-    c.strokeStyle = "#3be08a"; c.lineWidth = 1.5; c.beginPath();
-    c.moveTo(X(0), Y(0)); c.lineTo(X(c1[0]), Y(c1[1])); c.lineTo(X(c1[0] + c2[0]), Y(c1[1] + c2[1])); c.lineTo(X(c2[0]), Y(c2[1])); c.closePath(); c.stroke();
-    var arrow = function (p, col, w, label) {
-      c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w;
-      c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(p[0]), Y(p[1])); c.stroke();
-      var ang = Math.atan2(-(p[1]), p[0]);
-      if (p[0] || p[1]) { c.beginPath(); c.moveTo(X(p[0]), Y(p[1])); c.lineTo(X(p[0]) - 7 * Math.cos(ang - 0.4), Y(p[1]) - 7 * Math.sin(ang - 0.4)); c.lineTo(X(p[0]) - 7 * Math.cos(ang + 0.4), Y(p[1]) - 7 * Math.sin(ang + 0.4)); c.closePath(); c.fill(); }
-      c.font = "10px ui-monospace, Menlo, monospace";
-      var lx = X(p[0]) + 4, ly = Y(p[1]) + (label === "f(x)" ? 12 : -4);
-      if (lx > S - 34) { c.textAlign = "right"; lx = X(p[0]) - 4; } else c.textAlign = "left";
-      c.fillText(label, lx, Math.max(10, Math.min(S - 3, ly))); c.textAlign = "left";
-    };
-    arrow(c1, "#6dffb0", 2, "f(e₁)"); arrow(c2, "#3be08a", 2, "f(e₂)");
-    var fx = [M[0][0] * x[0] + M[0][1] * x[1], M[1][0] * x[0] + M[1][1] * x[1]];
-    c.setLineDash([2, 3]); arrow(fx, "#b8ffd8", 1, "f(x)"); c.setLineDash([]);
+    c.strokeStyle = "#2a8f5c"; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(S, Y(0)); c.moveTo(X(0), 0); c.lineTo(X(0), S); c.stroke();
+    c.fillStyle = "#2a8f5c"; c.font = "9px ui-monospace, Menlo, monospace"; c.textAlign = "center";
+    for (k = -5; k <= 5; k++) if (k) { c.fillText(String(k).replace("-", "−"), X(k), Y(0) + 11); c.textAlign = "right"; c.fillText(String(k).replace("-", "−"), X(0) - 3, Y(k) + 3); c.textAlign = "center"; }
+    c.textAlign = "left";
+    targets.forEach(function (tg) {
+      var px = X(tg.p[0]), py = Y(tg.p[1]);
+      c.strokeStyle = "#6dffb0"; c.fillStyle = tg.hit ? "#6dffb0" : "rgba(109,255,176,0.12)"; c.lineWidth = 2;
+      c.beginPath();
+      if (tg.shape === "d") { c.moveTo(px, py - 8); c.lineTo(px + 8, py); c.lineTo(px, py + 8); c.lineTo(px - 8, py); c.closePath(); }
+      else c.arc(px, py, 7, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+    });
+    arrows.forEach(function (a) {
+      var f = a.from || [0, 0], t2 = a.to;
+      if (t2[0] === f[0] && t2[1] === f[1]) return;
+      c.strokeStyle = c.fillStyle = a.color; c.lineWidth = a.w || 2; c.setLineDash(a.dash || []);
+      c.beginPath(); c.moveTo(X(f[0]), Y(f[1])); c.lineTo(X(t2[0]), Y(t2[1])); c.stroke(); c.setLineDash([]);
+      var ang = Math.atan2(-(t2[1] - f[1]), t2[0] - f[0]), px = X(t2[0]), py = Y(t2[1]);
+      c.beginPath(); c.moveTo(px, py); c.lineTo(px - 8 * Math.cos(ang - 0.4), py - 8 * Math.sin(ang - 0.4)); c.lineTo(px - 8 * Math.cos(ang + 0.4), py - 8 * Math.sin(ang + 0.4)); c.closePath(); c.fill();
+      if (a.label) {
+        c.font = "11px ui-monospace, Menlo, monospace";
+        var lx = px + 6, ly = py - 6;
+        if (lx > S - 44) { c.textAlign = "right"; lx = px - 6; } else c.textAlign = "left";
+        c.fillText(a.label, lx, Math.max(11, Math.min(S - 4, ly))); c.textAlign = "left";
+      }
+    });
   }
-  function stepper(idA, idB, get, set, lo, hi, after) {
-    $(idA).addEventListener("click", function () { var v = get(); if (v > lo) { set(v - 1); sTick(); save(); after(); } });
-    $(idB).addEventListener("click", function () { var v = get(); if (v < hi) { set(v + 1); sTick(); save(); after(); } });
+  function stpRow(label, val, a1, a2) {
+    return '<div class="stp"><span class="lab">' + label + '</span><button data-a="' + a1 + '" aria-label="−">−</button><b>' + fmt(val) + '</b><button data-a="' + a2 + '" aria-label="+">+</button></div>';
   }
-  stepper("mMinus", "mPlus", function () { return state.m; }, function (v) { state.m = v; }, 1, 3, renderRead);
-  stepper("nMinus", "nPlus", function () { return state.n; }, function (v) { state.n = v; }, 1, 3, renderRead);
-  $("cMinus").addEventListener("click", function () { var i = Math.floor(state.sel / 3), j = state.sel % 3; state.mat[i][j] = Math.max(-5, state.mat[i][j] - 1); sTick(); renderRead(); });
-  $("cPlus").addEventListener("click", function () { var i = Math.floor(state.sel / 3), j = state.sel % 3; state.mat[i][j] = Math.min(5, state.mat[i][j] + 1); sTick(); renderRead(); });
+  function vecCol(v) { return '<span class="vcol"><span>' + fmt(v[0]) + "</span><span>" + fmt(v[1]) + "</span></span>"; }
+  function shapeHtml(p, q) {
+    var h = '<div class="shape" style="grid-template-columns:repeat(' + q + ',9px)">';
+    for (var i = 0; i < p * q; i++) h += "<i></i>";
+    return h + "</div>";
+  }
 
-  // ---------- Chapitre 2 : peut-on ? ----------
-  function shapeGrid(el, p, q) {
-    el.textContent = ""; el.style.gridTemplateColumns = "repeat(" + q + ", 7px)";
-    for (var i = 0; i < p * q; i++) el.appendChild(document.createElement("i"));
-  }
-  function renderCan() {
-    var s = state.shapes, p = s[0], q = s[1], r = s[2], w = s[3];
-    $("apv").textContent = p; $("aqv").textContent = q; $("brv").textContent = r; $("bsv").textContent = w;
-    shapeGrid($("shA"), p, q); shapeGrid($("shB"), r, w);
-    $("canNote").textContent = t("canNote");
-    var set = function (id, name, ok, txt) {
-      var el = $(id); el.className = "verdict " + (ok ? "yes" : "no");
-      el.innerHTML = '<span class="t">' + name + "</span> — " + txt;
-    };
-    var same = p === r && q === w;
-    set("vAdd", t("vAdd"), same, same ? t("addYes", { p: p, q: q }) : t("addNo", { p: p, q: q, r: r, s: w }));
-    var ab = q === r;
-    set("vAB", t("vAB"), ab, ab ? t("prodYes", { p: p, q: q, r: r, s: w }) : t("prodNo", { q: q, r: r }));
-    var ba = w === p;
-    set("vBA", t("vBA"), ba, ba ? t("baYes", { s: w, p: p, r: r, q: q }) : t("baNo", { s: w, p: p }));
+  function renderC2() {
+    var st = state.c2.step, i = st - 1, T = u("title"), I = u("instr");
+    // puces des étapes
+    var sh = ""; u("steps").forEach(function (n, k) { sh += '<button data-s="' + (k + 1) + '" class="' + (k + 1 === st ? "on " : "") + (state.c2.done[k] ? "ok" : "") + '">' + (k + 1) + "</button>"; });
+    $("steps").innerHTML = sh;
+    $("c2title").textContent = T[i]; $("c2instr").innerHTML = I[i];
+    var ctrl = "", mission = "", solved = false, cv = $("plane"), mi = state.c2.mi[Math.min(i, 2)];
+    cv.hidden = st === 4;
+    if (st === 1) {
+      var tg = MIS1[mi]; solved = same(c2.x1, tg);
+      ctrl = '<div class="xrow">' + vecCol(c2.x1) + '<div>' + stpRow("x₁", c2.x1[0], "x1:0:-1", "x1:0:1") + stpRow("x₂", c2.x1[1], "x1:1:-1", "x1:1:1") + "</div></div>";
+      drawScene([{ to: c2.x1, color: "#6dffb0", w: 2.5, label: "x" }], [{ p: tg, shape: "c", hit: solved }]);
+    } else if (st === 2) {
+      var m2 = MIS2[mi], M = c2.mat, ca = [M[0][0], M[1][0]], cb = [M[0][1], M[1][1]];
+      solved = same(ca, m2.a) && same(cb, m2.b);
+      var cell = function (r, cI) { var n = r * 2 + cI; return '<button class="cell' + (c2.sel === n ? " sel" : "") + '" data-a="cell:' + n + '">' + fmt(M[r][cI]) + "</button>"; };
+      ctrl = '<div class="cgrid"><span class="ch">' + u("col") + " 1</span><span class=\"ch\">" + u("col") + " 2</span>" + cell(0, 0) + cell(0, 1) + cell(1, 0) + cell(1, 1) +
+        '<span class="cf">f(e₁) = ' + vecStr(ca) + '</span><span class="cf">f(e₂) = ' + vecStr(cb) + "</span></div>" +
+        '<div class="stp"><button data-a="cd:-1">−</button><span class="lab">' + (lang === "fr" ? "case sélectionnée" : "selected cell") + '</span><button data-a="cd:1">+</button></div>';
+      drawScene([
+        { to: [1, 0], color: "#2a8f5c", w: 1.5, dash: [3, 3], label: "e₁" }, { to: [0, 1], color: "#2a8f5c", w: 1.5, dash: [3, 3], label: "e₂" },
+        { to: ca, color: "#6dffb0", w: 2.5, label: "f(e₁)" }, { to: cb, color: "#3be08a", w: 2.5, label: "f(e₂)" }
+      ], [{ p: m2.a, shape: "c", hit: same(ca, m2.a) }, { p: m2.b, shape: "d", hit: same(cb, m2.b) }]);
+    } else if (st === 3) {
+      var m3 = MIS3[mi], A = m3.M, x = c2.x3, c1v = [A[0][0], A[1][0]], c2v = [A[0][1], A[1][1]];
+      var p1 = [x[0] * c1v[0], x[0] * c1v[1]], fx = [p1[0] + x[1] * c2v[0], p1[1] + x[1] * c2v[1]];
+      solved = same(fx, m3.t);
+      ctrl = '<div class="xrow"><div class="mat">' + A[0].map(fmt).join(" ") + "<br>" + A[1].map(fmt).join(" ") + "</div><div>" +
+        stpRow("x₁", x[0], "x3:0:-1", "x3:0:1") + stpRow("x₂", x[1], "x3:1:-1", "x3:1:1") + "</div></div>" +
+        '<div class="calc">f(x) = ' + fmt(x[0]) + "·" + vecStr(c1v) + " + " + fmt(x[1]) + "·" + vecStr(c2v) + " = <b>" + vecStr(fx) + "</b></div>";
+      drawScene([
+        { to: c1v, color: "#2a8f5c", w: 1.5, dash: [3, 3], label: "col 1" }, { to: c2v, color: "#2a8f5c", w: 1.5, dash: [3, 3], label: "col 2" },
+        { to: p1, color: "#6dffb0", w: 2.5, label: "①" }, { from: p1, to: fx, color: "#3be08a", w: 2.5, label: "②" },
+        { to: fx, color: "#b8ffd8", w: 1, dash: [2, 3], label: "f(x)" }
+      ], [{ p: m3.t, shape: "c", hit: solved }]);
+    } else {
+      renderQuiz(); return;
+    }
+    // boîte de mission (étapes 1 à 3)
+    $("c2ctrl").innerHTML = ctrl;
+    var mb = $("c2mission"); mb.className = "mission" + (solved ? " ok" : "");
+    mb.innerHTML = "<b>" + u("mnum", { i: mi + 1 }) + "</b> — " + u("mis")[i] + (solved ? "<br>" + u("ok") : "");
+    var nb = $("c2next"); nb.disabled = !solved;
+    nb.textContent = solved ? (mi < 2 ? u("nextM") : u("nextS")) : u("aim");
+    c2.solved = solved;
+    if (solved && !c2.announced) { c2.announced = true; sWin(); }
+    if (!solved) c2.announced = false;
+    $("c2prev").disabled = st === 1;
     save();
   }
-  stepper("ap1", "ap2", function () { return state.shapes[0]; }, function (v) { state.shapes[0] = v; }, 1, 4, renderCan);
-  stepper("aq1", "aq2", function () { return state.shapes[1]; }, function (v) { state.shapes[1] = v; }, 1, 4, renderCan);
-  stepper("br1", "br2", function () { return state.shapes[2]; }, function (v) { state.shapes[2] = v; }, 1, 4, renderCan);
-  stepper("bs1", "bs2", function () { return state.shapes[3]; }, function (v) { state.shapes[3] = v; }, 1, 4, renderCan);
+
+  function renderQuiz() {
+    var q = c2.q, shapes = "", T = u;
+    $("c2mission").className = "mission"; $("c2prev").disabled = false;
+    if (c2.ended) {
+      $("c2mission").textContent = "";
+      $("c2ctrl").innerHTML = '<div class="qend">' + T("end", { s: c2.qs, n: QN }) + "</div>";
+      $("c2next").disabled = false; $("c2next").textContent = T("again"); return;
+    }
+    if (!q) { q = c2.q = genQ(); c2.answered = false; c2.picked = null; }
+    shapes = '<div class="qshapes"><div><b>A</b>' + shapeHtml(q.p, q.q) + "<span>" + q.p + "×" + q.q + "</span></div><div><b>B</b>" + shapeHtml(q.r, q.s) + "<span>" + q.r + "×" + q.s + "</span></div></div>";
+    var qt = T(q.op === "add" ? "qAdd" : q.op === "ab" ? "qAB" : "qBA");
+    var fb = "";
+    var yesCls = "btn", noCls = "btn";
+    if (c2.answered) {
+      var key = q.op === "add" ? "eAdd" : q.op === "ab" ? "eAB" : "eBA";
+      fb = "<b>" + (c2.picked === q.ok ? T("good") : T("bad")) + "</b> " + T(key + (q.ok ? "Y" : "N"), { p: q.p, q: q.q, r: q.r, s: q.s });
+      if (q.ok) { yesCls += " right"; noCls += " dim"; } else { noCls += " right"; yesCls += " dim"; }
+    }
+    $("c2ctrl").innerHTML = shapes + '<div class="qq">' + qt + '</div><div class="qbtns"><button class="' + yesCls + '" data-a="ans:1"' + (c2.answered ? " disabled" : "") + ">" + T("yes") + '</button><button class="' + noCls + '" data-a="ans:0"' + (c2.answered ? " disabled" : "") + ">" + T("no") + '</button></div><div class="qfb">' + fb + "</div>";
+    $("c2mission").textContent = T("qNum", { i: c2.qn + 1, n: QN, s: c2.qs });
+    $("c2next").disabled = !c2.answered; $("c2next").textContent = c2.answered ? T("cont") : "…";
+    save();
+  }
+
+  function c2Act(a) {
+    var p = a.split(":"), st = state.c2.step;
+    if (p[0] === "x1") { var i1 = +p[1]; c2.x1[i1] = Math.max(-5, Math.min(5, c2.x1[i1] + (+p[2]))); sTick(); }
+    else if (p[0] === "x3") { var i3 = +p[1]; c2.x3[i3] = Math.max(-5, Math.min(5, c2.x3[i3] + (+p[2]))); sTick(); }
+    else if (p[0] === "cell") { c2.sel = +p[1]; sTick(); }
+    else if (p[0] === "cd") { var r = Math.floor(c2.sel / 2), cI = c2.sel % 2; c2.mat[r][cI] = Math.max(-5, Math.min(5, c2.mat[r][cI] + (+p[1]))); sTick(); }
+    else if (p[0] === "ans" && !c2.answered && c2.q) {
+      c2.answered = true; c2.picked = p[1] === "1";
+      if (c2.picked === c2.q.ok) { c2.qs++; sWin(); } else sNo();
+    }
+    renderC2();
+  }
+  $("c2ctrl").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button[data-a]") : null;
+    if (!b || b.disabled) return;
+    c2Act(b.getAttribute("data-a"));
+  });
+  $("steps").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button[data-s]") : null;
+    if (!b) return;
+    state.c2.step = +b.getAttribute("data-s"); resetMission(); sTick(); renderC2();
+  });
+  $("c2prev").addEventListener("click", function () {
+    if (state.c2.step > 1) { state.c2.step--; resetMission(); sTick(); renderC2(); }
+  });
+  $("c2next").addEventListener("click", function () {
+    var st = state.c2.step;
+    if (st === 4) {
+      if (c2.ended) { c2.qn = 0; c2.qs = 0; c2.ended = false; c2.q = null; sTick(); renderC2(); return; }
+      if (!c2.answered) return;
+      c2.qn++;
+      if (c2.qn >= QN) { c2.ended = true; state.c2.best = Math.max(state.c2.best, c2.qs); if (c2.qs >= 6) state.c2.done[3] = true; }
+      c2.q = null; sTick(); renderC2(); return;
+    }
+    if (!c2.solved) return;
+    var mi = state.c2.mi[st - 1];
+    if (mi < 2) { state.c2.mi[st - 1] = mi + 1; }
+    else { state.c2.done[st - 1] = true; state.c2.step = st + 1; }
+    resetMission(); sTick(); renderC2();
+  });
 
   // ---------- Navigation, menu, historique ----------
   function setChapter(c) {
     state.ch = c; save();
     $("ch1").hidden = c !== 1; $("ch2").hidden = c !== 2;
     $("chip1").className = c === 1 ? "on" : ""; $("chip2").className = c === 2 ? "on" : "";
-    if (c === 2) setTab(state.tab);
-  }
-  function setTab(tb) {
-    state.tab = tb; save();
-    $("readPane").hidden = tb !== "read"; $("canPane").hidden = tb !== "can";
-    $("tabRead").className = tb === "read" ? "on" : ""; $("tabCan").className = tb === "can" ? "on" : "";
-    if (tb === "read") renderRead(); else renderCan();
+    if (c === 2) renderC2();
   }
   $("chip1").addEventListener("click", function () { setChapter(1); });
   $("chip2").addEventListener("click", function () { setChapter(2); });
-  $("tabRead").addEventListener("click", function () { setTab("read"); });
-  $("tabCan").addEventListener("click", function () { setTab("can"); });
 
   var eraseArmed = false;
   function applyLang() {
     lang = state.lang; document.documentElement.lang = lang;
     $("title").textContent = t("title");
     $("chip1").textContent = t("ch1"); $("chip2").textContent = t("ch2");
-    $("tabRead").textContent = t("c2read"); $("tabCan").textContent = t("c2can");
     $("doneBtn").textContent = t("done");
     $("menuBig").textContent = t("menu"); $("histBig").textContent = t("hist");
     $("mHist").textContent = t("hist"); $("mLang").textContent = t("lang"); $("mBack").textContent = t("back");
     $("menuClose").textContent = t("close"); $("histClose").textContent = t("close");
+    $("mCopy").textContent = t("copy");
     $("mErase").textContent = eraseArmed ? t("eraseSure") : t("erase"); $("mErase").className = "menu-item" + (eraseArmed ? " armed" : "");
     $("mVersion").textContent = (lang === "fr" ? "Version " : "Version ") + VERSIONS[0].v;
     $("install").textContent = t("install");
@@ -760,13 +898,26 @@
   $("mBack").addEventListener("click", function () { location.href = "../"; });
   $("mLang").addEventListener("click", function () {
     state.lang = state.lang === "fr" ? "en" : "fr"; save(); applyLang();
-    startLevel(state.lvl); if (state.ch === 2) setTab(state.tab);
+    startLevel(state.lvl); if (state.ch === 2) renderC2();
     $("menuOverlay").hidden = true;
   });
+  $("mCopy").addEventListener("click", function () {
+    var txt = "Rang et matrices " + VERSIONS[0].v + "\nChapitre 1 : niveaux finis " + state.done.length + "/" + LEVELS.length +
+      "\nChapitre 2 : étapes finies " + state.c2.done.filter(Boolean).length + "/4 (vecteur " + (state.c2.done[0] ? "ok" : "-") + ", colonnes " + (state.c2.done[1] ? "ok" : "-") + ", appliquer " + (state.c2.done[2] ? "ok" : "-") + ", peut-on " + (state.c2.done[3] ? "ok" : "-") + ")" +
+      "\nMeilleur score « Peut-on ? » : " + state.c2.best + "/" + QN;
+    var ok = function () { $("mCopy").textContent = t("copied"); setTimeout(function () { $("mCopy").textContent = t("copy"); }, 1500); sTick(); };
+    try { navigator.clipboard.writeText(txt).then(ok, function () { fallbackCopy(txt); ok(); }); }
+    catch (e) { fallbackCopy(txt); ok(); }
+  });
+  function fallbackCopy(txt) {
+    var ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;opacity:0;left:0;top:0";
+    document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta);
+  }
   $("mErase").addEventListener("click", function () {
     if (!eraseArmed) { eraseArmed = true; applyLang(); return; }
     try { localStorage.removeItem("pm_rang"); } catch (e) {}
     state.done = []; state.lvl = 0; state.ch = 1; eraseArmed = false;
+    state.c2 = { step: 1, mi: [0, 0, 0], done: [false, false, false, false], best: 0 }; resetMission(); c2.q = null; c2.qn = 0; c2.qs = 0; c2.ended = false;
     $("menuOverlay").hidden = true; setChapter(1); applyLang(); startLevel(0);
   });
 

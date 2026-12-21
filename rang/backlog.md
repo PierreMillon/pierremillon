@@ -55,3 +55,7 @@ Tri : priorité décroissante.
   particules ni de squash
 - [ ] Musique, fausses pubs, multijoueur : hors sujet pour un outil
   pédagogique (seule la partie technique de la charte s'applique)
+
+## v2
+- Chapitre 2 refait en 4 étapes (vecteur, colonnes, appliquer f, quiz « Peut-on ? »), sans débordement (testé 320/390 px avec police large).
+- Menu : « Copier mes résultats ». Chapitre 1 : légende de la matrice et des cases.
