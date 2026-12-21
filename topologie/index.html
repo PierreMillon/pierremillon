@@ -60,7 +60,7 @@
 <header>
   <a href="../" id="home">← Accueil</a>
   <h1>TOPOLOGIE</h1>
-  <button id="ver" type="button">v6</button>
+  <button id="ver" type="button">v7</button>
 </header>
 <div id="lvls"></div>
 <div id="stage"><canvas id="cv"></canvas></div>
@@ -75,6 +75,7 @@
   </div>
 </div>
 <div class="modal" id="hist"><h2>Historique</h2>
+  <p><b>v7 (22 déc 2026)</b> : 2 niveaux : « ouvert » (place le rayon r pour que B(x₀, r) reste dans l’ouvert A : ∀x ∃r) et « normes équivalentes » (extrema d’une norme sur la boule unité d’une autre).</p>
   <p><b>v6 (22 déc 2026)</b> : 4 niveaux sur les normes : losange dans le disque (1 et 2), les trois distances égales, bord de la boule de norme 1 (taxi), retrouver x avec d∞ et d₁.</p>
   <p><b>v5 (22 déc 2026)</b> : boule ouverte en pointillés dessinés à la main (visibles aussi sur iPhone).</p>
   <p><b>v4 (22 déc 2026)</b> : l’écran ne saute plus quand on pose le doigt (zone de texte à hauteur fixe, le dessin garde sa taille).</p>
@@ -236,6 +237,31 @@
         ok: function (p) { return p.every(function (v) { return Number.isInteger(v) && v !== 0; }) && p[0] * p[0] + p[1] * p[1] + p[2] * p[2] === 9 && s * p[i] > 0; },
         why: "1² + 2² + 2² = 9 = 3² : les points (±1, ±2, ±2) et leurs permutations. Même idée que 3-4-5 dans le plan, avec une coordonnée de plus.",
         ko: function (p) { if (!p.every(Number.isInteger)) return "Les coordonnées ne sont pas entières : cale-toi sur les repères."; if (p.indexOf(0) >= 0) return "Une coordonnée est nulle : x est dans un plan de coordonnées."; if (p[0] * p[0] + p[1] * p[1] + p[2] * p[2] !== 9) return "d(O, x) = √" + (p[0] * p[0] + p[1] * p[1] + p[2] * p[2]) + ", pas 3."; return "Il faut " + cond + "."; } };
+    },
+    function () { // ouvert : ∀x ∃r > 0, B(x, r) ⊂ A
+      var q = roll("ouvert", function () { var x; do { x = [ri(-3, 3), ri(-3, 3)]; } while (Math.hypot(x[0], x[1]) < 1.4 || Math.hypot(x[0], x[1]) > 3.7); return { x: x, R0: 5 }; }), x0 = q.x, R0 = q.R0, nx = Math.hypot(x0[0], x0[1]), m = R0 - nx;
+      function rr(p) { return dist(x0, p, "2"); }
+      return { id: "ouvert", need: 1, dim: 2, R: 6, start: [x0[0] + 1, x0[1]], noseg: true, segFrom: { c: x0 },
+        balls: [{ c: [0, 0], r: R0, n: "2", open: true, l: "A" }], pts: [{ p: [0, 0], l: "O" }, { p: x0, l: "x₀" }],
+        dyn: function (p) { return rr(p) > 1e-9 ? [{ c: x0, r: rr(p), n: "2", dash: true, open: true, l: "B(x₀, r)" }] : []; },
+        goal: "A est un OUVERT : le disque ouvert de centre O et de rayon " + R0 + ". Le point x₀ est dans A. Place y : le rayon est r = d(x₀, y). Trouve un r > 0 pour que la boule B(x₀, r) reste DANS A.",
+        snap: function (p) { var d = rr(p); return d > 0 && Math.abs(d - m) < 0.15 ? [x0[0] + (p[0] - x0[0]) * m / d, x0[1] + (p[1] - x0[1]) * m / d] : p; },
+        hud: function (p) { var r = rr(p); return ["r = d(x₀, y) = <b>" + f2(r) + "</b>", "point de B(x₀, r) le plus loin de O : " + f2(nx) + " + " + f2(r) + " = <b>" + f2(nx + r) + "</b> ; il faut ≤ " + R0]; },
+        ok: function (p) { var r = rr(p); return r > 0.3 && nx + r <= R0 + 1e-6; },
+        why: "d(O, x₀) = " + f2(nx) + ". Tant que r ≤ " + R0 + " − " + f2(nx) + " = " + f2(m) + ", la boule reste dans A. Être ouvert, c’est ça : pour CHAQUE point x de A, il existe un r > 0 qui marche (ici r peut être n’importe quel nombre entre 0 et " + f2(m) + ").",
+        ko: function (p) { var r = rr(p); return r <= 0.3 ? "r est trop petit pour qu’on le voie : prends r > 0,3 (en vrai, n’importe quel r > 0 convient s’il est assez petit)." : "r = " + f2(r) + " : la boule sort de A. Son point le plus loin de O est à " + f2(nx) + " + " + f2(r) + " = " + f2(nx + r) + " > " + R0 + "."; } };
+    },
+    function () { // normes équivalentes : extrema de N2 sur la sphère unité de N1
+      var T = [{ a: "i", b: "2", lo: 1, hi: Math.SQRT2, ls: "1", hs: "√2" }, { a: "1", b: "2", lo: Math.SQRT2 / 2, hi: 1, ls: "√2/2", hs: "1" }, { a: "i", b: "1", lo: 1, hi: 2, ls: "1", hs: "2" }, { a: "1", b: "i", lo: 0.5, hi: 1, ls: "1/2", hs: "1" }];
+      var q = roll("equiv", function () { return { t: pick(T), mx: pick([true, false]) }; }), t = q.t, mx = q.mx, NM = { "1": "N₁", "2": "N₂", "i": "N∞" }, na = NM[t.a], nb = NM[t.b], tg = mx ? t.hi : t.lo, tgs = mx ? t.hs : t.ls;
+      var C = []; [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [.5, .5], [-.5, .5], [.5, -.5], [-.5, -.5]].forEach(function (c) { C.push(c); });
+      return { id: "equiv", need: 1, dim: 2, R: 2, start: [0.8, 0.3], balls: [{ c: [0, 0], r: 1, n: t.a, open: false, l: "boule unité de " + na }], pts: [{ p: [0, 0], l: "O" }],
+        goal: "Normes équivalentes. Place x sur le BORD de la boule unité de " + na + " (donc " + na + "(x) = 1) où " + nb + "(x) est le " + (mx ? "PLUS GRAND" : "PLUS PETIT") + " possible. Indice : regarde les axes, les coins et les milieux.",
+        snap: function (p) { for (var i = 0; i < C.length; i++) if (Math.hypot(p[0] - C[i][0], p[1] - C[i][1]) < 0.15) return C[i].slice(); return p; },
+        hud: function (p) { return [na + "(x) = <b>" + f2(dist(p, [0, 0], t.a)) + "</b> (cible 1)", nb + "(x) = <b>" + f2(dist(p, [0, 0], t.b)) + "</b>"]; },
+        ok: function (p) { return Math.abs(dist(p, [0, 0], t.a) - 1) < 1e-9 && Math.abs(dist(p, [0, 0], t.b) - tg) < 1e-9; },
+        why: nb + "(x) vaut " + tgs + " ici, et sur toute la boule unité de " + na + " elle reste entre " + t.ls + " et " + t.hs + ". Par homogénéité : " + t.ls + "·" + na + " ≤ " + nb + " ≤ " + t.hs + "·" + na + " pour tout x. Deux normes qui se comparent ainsi sont ÉQUIVALENTES (en dimension finie, toutes le sont).",
+        ko: function (p) { var a = dist(p, [0, 0], t.a); return Math.abs(a - 1) >= 1e-9 ? na + "(x) = " + f2(a) + " : x n’est pas sur le bord de la boule unité (il faut 1). Cale-toi sur un repère." : nb + "(x) = " + f2(dist(p, [0, 0], t.b)) + " : ce n’est pas le " + (mx ? "plus grand" : "plus petit") + " possible sur ce bord."; } };
     }
   ];
   var LV = BUILD.map(function (f) { return f(); });
@@ -293,7 +319,7 @@
     if (L.dim === 3) draw3D(L); else { line(X(-L.R), OY, X(L.R), OY); if (L.dim === 2) line(OX, Y(-L.R), OX, Y(L.R)); }
     if (L.dim === 1) for (g = -L.R; g <= L.R; g += 1) ctx.fillText(g, X(g), OY + 20);
     // boules
-    L.balls.forEach(function (b) {
+    (L.dyn ? L.balls.concat(L.dyn(P)) : L.balls).forEach(function (b) {
       ctx.strokeStyle = b.dash ? "#d8c25a" : "#5ef0a0"; ctx.lineWidth = 1.5;
       ctx.lineWidth = 2; ctx.lineCap = "round"; var dsh = b.open || b.dash;
       if (L.dim === 1) {
@@ -323,8 +349,8 @@
     found.forEach(function (f) { var fx = X(sx(f)), fy = Y(sy(f)); ctx.strokeStyle = "#5ef0a0"; ctx.fillStyle = "#5ef0a0";
       ctx.beginPath(); ctx.arc(fx, fy, 6, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(fx, fy, 2.5, 0, 7); ctx.fill(); });
     // segment distance (centre → x)
-    if (L.balls.length && !L.seg) {
-      var c = L.balls[0].c; ctx.strokeStyle = "#3a8f62"; ctx.setLineDash([2, 4]);
+    if (L.balls.length && !L.seg && (!L.noseg || L.segFrom)) {
+      var c = (L.segFrom || L.balls[0]).c; ctx.strokeStyle = "#3a8f62"; ctx.setLineDash([2, 4]);
       line(X(c[0]), Y(c[1]), X(P[0]), Y(P[1])); ctx.setLineDash([]); }
     // point x
     var px = X(sx(P)), py = Y(sy(P));
