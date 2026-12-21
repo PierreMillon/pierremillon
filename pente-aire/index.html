@@ -397,11 +397,46 @@
 
     // ---------- Partie ----------
     var G = { ch: "d", queue: [], i: 0, n: 0, res: [], streak: 0, best: 0, t0: 0, answered: false, cur: null, retried: {} };
+    // ---------- Légères variations : les constantes changent à chaque série ----------
+    var rnd = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+    var sg = function (k) { return (k < 0 ? "−" : "") + Math.abs(k); };
+    function vary(it) {
+      var k, o = {}, key;
+      for (key in it) o[key] = it[key];
+      if (it.id === "d4") {
+        k = rnd([2, 3, 4, 6, 7, -2, -3, -4]);
+        o.q = "( " + (k < 0 ? "−" : "") + Math.abs(k) + "x )′ = ?"; o.ok = sg(k); o.bad = [sg(k) + "x", "x", "0"];
+        o.f = function (x) { return k * x; }; o.df = function () { return k; };
+        o.yr = [-2 * Math.abs(k) - 1, 2 * Math.abs(k) + 1];
+        o.expl = "Une droite a une pente constante : <b>" + sg(k) + "</b>, partout.";
+      } else if (it.id === "d5") {
+        k = rnd([2, 3, 4, 5, 6, 8, 9, -2, -3, -4]);
+        o.q = "( " + sg(k) + " )′ = ?"; o.ok = "0"; o.bad = [sg(k), "1", sg(k) + "x"];
+        o.f = function () { return k; }; o.df = function () { return 0; };
+        o.yr = [Math.min(k, 0) - 2, Math.max(k, 0) + 2];
+        o.expl = "Une courbe plate ne monte pas : pente <b>0</b>.";
+      } else if (it.id === "p1" || it.id === "p9") {
+        k = it.id === "p1" ? rnd([1, 2, 3]) : rnd([4, 5, 6, 7, 8]);
+        o.q = "f(x) = " + k; o.ok = k === 1 ? "x" : k + "x"; o.bad = [String(k), k === 1 ? "x²" : "x" + (k > 1 ? "<sup>" + k + "</sup>" : ""), "0"];
+        o.f = function () { return k; }; o.F = function (x) { return k * x; };
+        o.yr = [-0.2 * k - 0.4, k + 1.6];
+        o.expl = "Un rectangle de hauteur " + k + " sur 2 de large : aire <b>" + 2 * k + "</b> = F(2) − F(0).";
+      } else if (it.id === "p2") {
+        k = rnd([2, 4, 6, 3]);
+        o.q = "f(x) = " + k + "x"; o.F = function (x) { return k * x * x / 2; };
+        o.ok = k % 2 === 0 ? (k / 2 === 1 ? "x²" : (k / 2) + "x²") : fr(k + "x²", "2");
+        o.bad = [k % 2 === 0 ? k + "x²" : k + "x²", String(k), "x"];
+        if (k % 2 === 1) o.bad[0] = k + "x²";
+        o.yr = [-0.8 - 0.1 * k, 3.6 * k + 0.5];
+        o.expl = "On cherche F tel que F′ = " + k + "x. (x²)′ = 2x : on ajuste le coefficient, <b>F = " + o.ok + "</b>.";
+      }
+      return o;
+    }
     function pickItems(ch) {
       var pool = ch === "m" ? ALL.slice() : CH[ch].items.slice();
       pool.sort(function (a, b) { return ((save.streak[a.id] || 0) + Math.random()) - ((save.streak[b.id] || 0) + Math.random()); });
       var n = Math.min(10, pool.length);
-      var pick = pool.slice(0, n);
+      var pick = pool.slice(0, n).map(vary);
       for (var i = pick.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = pick[i]; pick[i] = pick[j]; pick[j] = t; }
       return pick;
     }
@@ -478,6 +513,7 @@
 
     // ---------- Menu, historique ----------
     var VERSIONS = [
+      { v: "v4", text: "Les nombres varient à chaque série (5x devient 3x, −4x… ; (7)′ devient (−3)′, (9)′… ; f(x) = 5 devient 3, 6…)." },
       { v: "v3", text: "Dérivées : la hauteur du point plein = la pente de la tangente (verte si ça monte, orange si ça descend, blanche à plat) ; en glissant, tu dessines la courbe de la dérivée point par point." },
       { v: "v2", text: "Dérivées : le point de tangence se glisse au doigt sur la courbe, la pente est affichée en direct, et après la réponse la formule est évaluée au point choisi." },
       { v: "v1", text: "Première version : 4 chapitres au niveau le plus simple (10 dérivées, 9 primitives, 10 changements de variable, 5 intégrations par parties), 4 réponses à toucher, un graphique sous chaque question (tangente et pente, aire hachurée, avant/après pour la même aire, rectangle uv pour l'IPP), séries de 10 avec compteur d'affilée, les ratées reviennent 4 questions plus loin, progression sauvegardée sur l'appareil." }
