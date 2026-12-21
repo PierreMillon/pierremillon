@@ -2,7 +2,7 @@
 // Pas) : on sert toujours la version en ligne quand c'est possible (la
 // mise à jour automatique reste maître), et la dernière copie connue hors
 // ligne — police comprise, pour que l'oscilloscope garde sa typo.
-var CACHE = "pente-aire-v7";
+var CACHE = "pente-aire-v8";
 var FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", function (e) {

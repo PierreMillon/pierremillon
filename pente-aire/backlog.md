@@ -33,6 +33,7 @@ Tri : priorité décroissante.
 - [x] v5 — Aimant sur les points de pente 0 (clic + vibration) ; zone sous le graphique à hauteur fixe (plus de saut d'écran)
 - [x] v6 — Effet scope : la courbe de la pente se trace en continu (halo) et s'efface en 2 s
 - [x] v7 — Primitives : borne glissable + aire accumulée en trace scope, puis F(x)+C réglable au doigt ; changement de variable : les deux aires restent égales en glissant ; IPP : les deux aires remplissent le rectangle uv
+- [x] v8 — Chapitre « ∗ » (mélange) retiré, demande de Pierre : on travaille chapitre par chapitre
 
 ## À faire
 
