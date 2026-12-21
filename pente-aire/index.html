@@ -283,6 +283,17 @@
       if (Math.abs(it.df(0)) < 1e-9 && 0 > a && 0 < b && !z.some(function (q) { return Math.abs(q) < (b - a) / 400; })) z.push(0);
       return (it._z = z);
     }
+    var scoping = false;
+    function scopeLoop() {
+      if (scoping) return; scoping = true;
+      (function tick() {
+        var now = Date.now(), tr = G.trail || [];
+        while (tr.length && now - tr[0][2] > 2000) tr.shift();
+        if (G.answered || !G.cur) { scoping = false; return; }
+        drawGraph(G.cur, false);
+        if (tr.length) requestAnimationFrame(tick); else scoping = false;
+      })();
+    }
     function dyr(it) {
       var lo = it.yr[0], hi = it.yr[1], n = 60;
       for (var i = 0; i <= n; i++) { var d = it.df(it.xr[0] + i * (it.xr[1] - it.xr[0]) / n); if (isFinite(d)) { lo = Math.min(lo, d); hi = Math.max(hi, d); } }
@@ -301,7 +312,24 @@
       var clampY = function (v) { return Math.min(P_.box.y + P_.box.h, Math.max(P_.box.y, P_.Y(v))); };
       var mc = m > 0.02 ? "#6dffb0" : m < -0.02 ? "#ffb347" : "#ffffff";
       if (rev) s += curve(P_, it.df, C2);
-      else (G.trail || []).forEach(function (q) { s += '<circle cx="' + P_.X(q[0]).toFixed(1) + '" cy="' + clampY(q[1]).toFixed(1) + '" r="1.1" fill="#3be08a" fill-opacity=".7"/>'; });
+      else {
+        // scope : tracé continu qui s'efface en 2 s (persistance de phosphore)
+        var now = Date.now(), tr = G.trail || [], seg = [];
+        var flush = function () { if (seg.length > 1) {
+          var a = seg.map(function (q) { return q.px + " " + q.py; });
+          for (var i = 1; i < seg.length; i += 1) {
+            var op = Math.max(0, 1 - (now - seg[i].t) / 2000); if (op <= 0.02) continue;
+            var d = "M" + a[i - 1].replace(" ", ",") + "L" + a[i].replace(" ", ",");
+            s += '<path d="' + d + '" fill="none" stroke="#3be08a" stroke-opacity="' + (op * 0.25).toFixed(2) + '" stroke-width="4" stroke-linecap="round"/>';
+            s += '<path d="' + d + '" fill="none" stroke="#a8ffd0" stroke-opacity="' + op.toFixed(2) + '" stroke-width="1.3" stroke-linecap="round"/>';
+          } } seg = []; };
+        tr.forEach(function (q) {
+          var yy = P_.Y(q[1]);
+          if (yy < P_.box.y || yy > P_.box.y + P_.box.h) { flush(); return; }
+          seg.push({ px: P_.X(q[0]).toFixed(1), py: yy.toFixed(1), t: q[2] });
+        });
+        flush();
+      }
       s += '<line x1="' + P_.X(x0) + '" y1="' + P_.Y(0) + '" x2="' + P_.X(x0) + '" y2="' + clampY(m) + '" stroke="' + mc + '" stroke-width="1.2"/>';
       s += '<circle cx="' + P_.X(x0) + '" cy="' + clampY(m) + '" r="3" fill="' + mc + '"/>';
       if (rev) {
@@ -380,9 +408,12 @@
         var snapped = null;
         zerosOf(it).forEach(function (z) { if (Math.abs(P_.X(x) - P_.X(z)) < 9) snapped = z; });
         if (snapped !== null) { x = snapped; if (G.mag !== snapped) { G.mag = snapped; tone(880, 0, .06, "sine", .05); try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} } } else G.mag = null;
-        G.x0 = x; (G.trail = G.trail || []).push([x, it.df(x)]); if (G.trail.length > 400) G.trail.shift(); drawGraph(it, G.answered); liveDer();
+        var tn = Date.now(), tr = (G.trail = G.trail || []), xp = G.lastX != null ? G.lastX : x, stp = (it.xr[1] - it.xr[0]) / 344;
+        var cnt = Math.min(200, Math.max(1, Math.ceil(Math.abs(x - xp) / stp)));
+        for (var si = 1; si <= cnt; si++) { var xs2 = xp + (x - xp) * si / cnt; tr.push([xs2, it.df(xs2), tn]); }
+        G.lastX = x; G.x0 = x; drawGraph(it, G.answered); liveDer(); scopeLoop();
       }
-      gw.addEventListener("pointerdown", function (e) { if (!G.cur || !(G.cur.f && G.cur.df)) return; on = true; try { gw.setPointerCapture(e.pointerId); } catch (x) {} unlock(); move(e); });
+      gw.addEventListener("pointerdown", function (e) { G.lastX = null; if (!G.cur || !(G.cur.f && G.cur.df)) return; on = true; try { gw.setPointerCapture(e.pointerId); } catch (x) {} unlock(); move(e); });
       gw.addEventListener("pointermove", function (e) { if (on) move(e); });
       ["pointerup", "pointercancel"].forEach(function (n) { gw.addEventListener(n, function () { on = false; }); });
     })();
@@ -479,7 +510,7 @@
     }
     function nextQ() {
       if (G.i >= G.queue.length) return endRound();
-      var it = G.queue[G.i]; G.cur = it; G.answered = false; G.x0 = null; G.trail = []; G.mag = null;
+      var it = G.queue[G.i]; G.cur = it; G.answered = false; G.x0 = null; G.trail = []; G.mag = null; G.lastX = null;
       $("gwrap").classList.remove("flash", "shake");
       var lab = it.lab || (it.f && it.df ? "Dérivée" : it.F ? "Une primitive de" : "");
       $("ql").textContent = lab;
@@ -527,6 +558,7 @@
 
     // ---------- Menu, historique ----------
     var VERSIONS = [
+      { v: "v6", text: "Dérivées : la courbe de la pente se trace en continu comme sur un oscilloscope et s\u2019efface en 2 secondes." },
       { v: "v5", text: "Dérivées : le point s\u2019aimante là où la pente vaut 0 (petit clic) ; la zone sous le graphique garde une hauteur fixe, plus de saut d\u2019écran en glissant." },
       { v: "v4", text: "Les nombres varient à chaque série (5x devient 3x, −4x… ; (7)′ devient (−3)′, (9)′… ; f(x) = 5 devient 3, 6…)." },
       { v: "v3", text: "Dérivées : la hauteur du point plein = la pente de la tangente (verte si ça monte, orange si ça descend, blanche à plat) ; en glissant, tu dessines la courbe de la dérivée point par point." },
