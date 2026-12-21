@@ -69,7 +69,7 @@
   </div>
 </div>
 <div class="modal" id="hist"><h2>Historique</h2>
-  <p><b>v2 (22 déc 2026)</b> : slider retiré (on glisse sur le dessin) ; boule en dimension 1 dessinée comme un cercle de R² (pointillé = ouverte, continu = fermée) ; deuxième solution à trouver (ex. d(0, x) = 3 donne 3 ET −3) ; niveau 8 en 3D avec bouton Sol / Hauteur.</p>
+  <p><b>v2 (22 déc 2026)</b> : slider retiré (on glisse sur le dessin) ; valeurs tirées au hasard à chaque partie (centres, rayons, points) ; boule en dimension 1 dessinée comme un cercle de R² (pointillé = ouverte, continu = fermée) ; deuxième solution à trouver (ex. d(0, x) = 3 donne 3 ET −3) ; niveau 8 en 3D avec bouton Sol / Hauteur.</p>
   <p><b>v1 (21 déc 2026)</b> : 7 niveaux d’après le cours de Rennes (Nier–Iftimie) : distance, boule ouverte, boule fermée, bord du disque (3-4-5), « presque au bord », normes 1, 2, ∞, inégalité triangulaire. Glisser le point, magnétisme au bord, distance en direct.</p>
   <p><button class="btn" id="hx" type="button">Fermer</button></p>
 </div>
@@ -94,67 +94,102 @@
   function fp(p, dim) { return dim === 1 ? f2(p[0]) : "(" + f2(p[0]) + " ; " + f2(p[1]) + ")"; }
   var EPS = 1e-6;
 
-  // ---- niveaux ----
-  var LV = [
-    { id: "axiomes", need: 2, dim: 1, R: 6, start: [1, 0], balls: [], pts: [{ p: [0, 0], l: "a" }],
-      goal: "Sur la droite, place x tel que d(a, x) = 3, avec a = 0 et d(a, x) = |x − a|.",
-      snap: function (p) { var s = Math.round(p[0]); return Math.abs(p[0] - s) < 0.12 ? [s, 0] : p; },
-      hud: function (p) { return ["d(a, x) = |" + f2(p[0]) + " − 0| = <b>" + f2(Math.abs(p[0])) + "</b>"]; },
-      ok: function (p) { return Math.abs(Math.abs(p[0]) - 3) < EPS; },
-      why: "Il y a deux solutions, 3 et −3 : une distance ne dit pas dans quelle direction. d(a, x) = d(x, a) : c’est la symétrie.",
-      ko: function (p) { return "d(a, x) = " + f2(Math.abs(p[0])) + ", pas 3."; } },
-    { id: "ouverte", dim: 1, R: 6, start: [0, 0], balls: [{ c: [0, 0], r: 2, n: "2", open: true }], pts: [{ p: [0, 0], l: "a" }],
-      goal: "Place x dans la boule OUVERTE B(0, 2) = {x : d(0, x) < 2}.",
-      snap: function (p) { return Math.abs(Math.abs(p[0]) - 2) < 0.2 ? [2 * Math.sign(p[0]), 0] : p; },
-      hud: function (p) { var d = Math.abs(p[0]); return ["d(0, x) = <b>" + f2(d) + "</b> ; est-ce que " + f2(d) + " &lt; 2 ? <b>" + (d < 2 - EPS ? "oui" : "non") + "</b>"]; },
-      ok: function (p) { return Math.abs(p[0]) < 2 - EPS; },
-      why: "x ∈ B(0, 2) ⇔ |x| < 2, donc x ∈ ]−2, 2[. Les bouts ±2 sont exclus (cercle vide).",
-      ko: function (p) { var d = Math.abs(p[0]); return d >= 2 - EPS && d <= 2 + EPS ? "d(0, x) = 2 n’est pas < 2 : le bord n’est PAS dans la boule ouverte." : "d(0, x) = " + f2(d) + " n’est pas < 2."; } },
-    { id: "fermee", need: 2, dim: 1, R: 6, start: [0, 0], balls: [{ c: [1, 0], r: 2, n: "2", open: false }], pts: [{ p: [1, 0], l: "a" }],
-      goal: "Boule FERMÉE de centre a = 1 et de rayon 2 : place x SUR LE BORD (d(a, x) = 2) tout en restant dans la boule.",
-      snap: function (p) { return Math.abs(Math.abs(p[0] - 1) - 2) < 0.2 ? [1 + 2 * Math.sign(p[0] - 1), 0] : p; },
-      hud: function (p) { var d = Math.abs(p[0] - 1); return ["d(a, x) = <b>" + f2(d) + "</b> ; d ≤ 2 ? <b>" + (d <= 2 + EPS ? "oui" : "non") + "</b>"]; },
-      ok: function (p) { return Math.abs(Math.abs(p[0] - 1) - 2) < EPS; },
-      why: "Boule fermée : d(a, x) ≤ 2, donc [−1, 3]. Le bord compte : −1 et 3 sont dedans. C’est la seule différence avec la boule ouverte.",
-      ko: function (p) { return "d(a, x) = " + f2(Math.abs(p[0] - 1)) + " : pas sur le bord (il faut exactement 2)."; } },
-    { id: "norme", need: 2, dim: 2, R: 6, start: [1, 1], balls: [{ c: [0, 0], r: 5, n: "2", open: false }], pts: [{ p: [0, 0], l: "O" }],
-      goal: "Plan, norme ‖v‖ = √(v₁² + v₂²). Place x sur le bord de la boule fermée de centre O et de rayon 5, avec des coordonnées ENTIÈRES.",
-      snap: function (p) { var a = Math.round(p[0]), b = Math.round(p[1]); return Math.hypot(p[0] - a, p[1] - b) < 0.3 ? [a, b] : p; },
-      hud: function (p) { return ["x = " + fp(p, 2), "d(O, x) = √(" + f2(p[0]) + "² + " + f2(p[1]) + "²) = <b>" + f2(dist(p, [0, 0], "2")) + "</b>"]; },
-      ok: function (p) { return Number.isInteger(p[0]) && Number.isInteger(p[1]) && Math.abs(dist(p, [0, 0], "2") - 5) < EPS; },
-      why: "Les points entiers du cercle de rayon 5 : (±3, ±4), (±4, ±3), (±5, 0), (0, ±5). 3² + 4² = 25 = 5² : le fameux 3-4-5. d(O, x) = ‖x − O‖.",
-      ko: function (p) { return Number.isInteger(p[0]) && Number.isInteger(p[1]) ? "d(O, x) = " + f2(dist(p, [0, 0], "2")) + ", pas 5." : "Les coordonnées ne sont pas entières."; } },
-    { id: "presque", dim: 2, R: 6, start: [0, 0], balls: [{ c: [0, 0], r: 5, n: "2", open: true }], pts: [{ p: [0, 0], l: "O" }],
-      goal: "Boule OUVERTE B(O, 5). Place x dedans, le plus près possible du bord : 4,8 < d(O, x) < 5.",
-      snap: function (p) { return p; },
-      hud: function (p) { var d = dist(p, [0, 0], "2"); return ["d(O, x) = <b>" + f2(d) + "</b> ; reste à gagner : <b>" + f2(5 - d) + "</b>"]; },
-      ok: function (p) { var d = dist(p, [0, 0], "2"); return d > 4.8 && d < 5 - 1e-9; },
-      why: "Aussi près que tu veux, il existe toujours un point plus proche du bord et encore dedans : pas de « dernier point ». C’est ça, un ensemble ouvert.",
-      ko: function (p) { var d = dist(p, [0, 0], "2"); return d >= 5 - 1e-9 ? "d = " + f2(d) + " n’est pas < 5 : tu es sur ou hors du bord." : "d = " + f2(d) + " : encore trop loin, il faut > 4,8."; } },
-    { id: "forme", dim: 2, R: 3, start: [0, 0], balls: [{ c: [0, 0], r: 2, n: "i", open: true, l: "‖ ‖∞" }, { c: [0, 0], r: 2, n: "2", open: true, dash: true, l: "‖ ‖₂" }], pts: [{ p: [0, 0], l: "O" }],
-      goal: "Deux normes, deux boules de rayon 2 : le carré (max) et le disque (euclidienne). Place x dans le carré mais HORS du disque.",
-      snap: function (p) { return p; },
-      hud: function (p) { return ["d∞ = max(|x₁|, |x₂|) = <b>" + f2(dist(p, [0, 0], "i")) + "</b>", "d₂ = <b>" + f2(dist(p, [0, 0], "2")) + "</b> (et d₁ = " + f2(dist(p, [0, 0], "1")) + ")"]; },
-      ok: function (p) { return dist(p, [0, 0], "i") < 2 && dist(p, [0, 0], "2") >= 2; },
-      why: "Les coins du carré, comme (1,8 ; 1,8) : d∞ = 1,8 < 2 mais d₂ ≈ 2,55. Les boules changent de forme avec la distance : disque pour ‖ ‖₂, carré pour ‖ ‖∞, losange pour ‖ ‖₁.",
-      ko: function (p) { var a = dist(p, [0, 0], "i"), b = dist(p, [0, 0], "2"); return a >= 2 ? "d∞ = " + f2(a) + " : tu es hors du carré." : "d₂ = " + f2(b) + " < 2 : tu es aussi dans le disque."; } },
-    { id: "triangle", dim: 2, R: 6, start: [0, 3], balls: [], pts: [{ p: [-4, -2], l: "a" }, { p: [4, 2], l: "c" }], seg: true,
-      goal: "Inégalité triangulaire : d(a, c) ≤ d(a, x) + d(x, c). Place x pour avoir l’ÉGALITÉ.",
-      snap: function (p) {
-        var a = [-4, -2], c = [4, 2], v = [8, 4], t = ((p[0] - a[0]) * v[0] + (p[1] - a[1]) * v[1]) / 80; t = Math.max(0, Math.min(1, t));
-        var q = [a[0] + t * v[0], a[1] + t * v[1]]; return Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.4 ? [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000] : p; },
-      hud: function (p) { var a = [-4, -2], c = [4, 2], s = dist(a, p, "2") + dist(p, c, "2"); return ["d(a, c) = <b>" + f2(dist(a, c, "2")) + "</b>", "d(a, x) + d(x, c) = <b>" + f2(s) + "</b>"]; },
-      ok: function (p) { var a = [-4, -2], c = [4, 2]; return Math.abs(dist(a, p, "2") + dist(p, c, "2") - dist(a, c, "2")) < 1e-3; },
-      why: "Égalité ⇔ x est sur le segment [a, c] : faire un détour coûte plus cher que le chemin direct.",
-      ko: function (p) { var a = [-4, -2], c = [4, 2]; return "La somme dépasse d(a, c) de " + f2(dist(a, p, "2") + dist(p, c, "2") - dist(a, c, "2")) + " : x n’est pas sur le segment."; } },
-    { id: "sphere", need: 2, dim: 3, R: 4, start: [0, 0, 0], balls: [], pts: [{ p: [0, 0, 0], l: "O" }],
-      goal: "En 3D : place x sur la sphère d(O, x) = 3, avec les trois coordonnées NON nulles. Le bouton change les axes que le doigt déplace.",
-      snap: function (p) { return p.map(function (v) { var s = Math.round(v); return Math.abs(v - s) < 0.15 ? s : v; }); },
-      hud: function (p) { var d = Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]); return ["x = (" + f2(p[0]) + " ; " + f2(p[1]) + " ; " + f2(p[2]) + ")", "d(O, x) = √(x₁² + x₂² + x₃²) = <b>" + f2(d) + "</b>"]; },
-      ok: function (p) { return p.every(function (v) { return Number.isInteger(v) && v !== 0; }) && p[0] * p[0] + p[1] * p[1] + p[2] * p[2] === 9; },
-      why: "1² + 2² + 2² = 9 = 3² : les points (±1, ±2, ±2) et leurs permutations. Même idée que 3-4-5 dans le plan, avec une coordonnée de plus.",
-      ko: function (p) { if (!p.every(Number.isInteger)) return "Les coordonnées ne sont pas entières : cale-toi sur les repères."; if (p.indexOf(0) >= 0) return "Une coordonnée est nulle : x est dans un plan de coordonnées."; return "d(O, x) = √" + (p[0] * p[0] + p[1] * p[1] + p[2] * p[2]) + ", pas 3."; } }
+  // ---- niveaux : valeurs tirées au hasard à chaque partie ----
+  function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function fm(v) { return f2(v).replace("-", "−"); }
+  function pt(c) { return "(" + fm(c[0]) + " ; " + fm(c[1]) + ")"; }
+  var lastKey = {};
+  // retire un tirage tant qu'il est identique au précédent du même niveau
+  function roll(id, gen) { var p, k, n = 0; do { p = gen(); k = JSON.stringify(p); n++; } while (k === lastKey[id] && n < 20); lastKey[id] = k; return p; }
+
+  var BUILD = [
+    function () { // axiomes : d(a, x) = r, deux solutions a ± r
+      var q = roll("axiomes", function () { var r = pick([2, 3, 4]), a; do { a = ri(-3, 3); } while (Math.abs(a) + r > 6); return { a: a, r: r }; }), a = q.a, r = q.r;
+      return { id: "axiomes", need: 2, dim: 1, R: 6, start: [a + 1, 0], balls: [], pts: [{ p: [a, 0], l: "a" }],
+        goal: "Sur la droite, place x tel que d(a, x) = " + r + ", avec a = " + fm(a) + " et d(a, x) = |x − a|.",
+        snap: function (p) { var s = Math.round(p[0]); return Math.abs(p[0] - s) < 0.12 ? [s, 0] : p; },
+        hud: function (p) { return ["d(a, x) = |" + fm(p[0]) + " − (" + fm(a) + ")| = <b>" + f2(Math.abs(p[0] - a)) + "</b>"]; },
+        ok: function (p) { return Math.abs(Math.abs(p[0] - a) - r) < EPS; },
+        why: "Il y a deux solutions, " + fm(a + r) + " et " + fm(a - r) + " : une distance ne dit pas dans quelle direction. d(a, x) = d(x, a) : c’est la symétrie.",
+        ko: function (p) { return "d(a, x) = " + f2(Math.abs(p[0] - a)) + ", pas " + r + "."; } };
+    },
+    function () { // boule ouverte 1D
+      var q = roll("ouverte", function () { return { c: ri(-3, 3), r: pick([2, 3]) }; }), c = q.c, r = q.r;
+      return { id: "ouverte", dim: 1, R: 6, start: [c + r + 1 <= 6 ? c + r + 1 : c - r - 1, 0], balls: [{ c: [c, 0], r: r, n: "2", open: true }], pts: [{ p: [c, 0], l: "a" }],
+        goal: "Place x dans la boule OUVERTE B(" + fm(c) + ", " + r + ") = {x : d(" + fm(c) + ", x) < " + r + "}.",
+        snap: function (p) { return Math.abs(Math.abs(p[0] - c) - r) < 0.2 ? [c + r * Math.sign(p[0] - c), 0] : p; },
+        hud: function (p) { var d = Math.abs(p[0] - c); return ["d(" + fm(c) + ", x) = <b>" + f2(d) + "</b> ; est-ce que " + f2(d) + " &lt; " + r + " ? <b>" + (d < r - EPS ? "oui" : "non") + "</b>"]; },
+        ok: function (p) { return Math.abs(p[0] - c) < r - EPS; },
+        why: "x ∈ B(" + fm(c) + ", " + r + ") ⇔ |x − (" + fm(c) + ")| < " + r + ", donc x ∈ ]" + fm(c - r) + ", " + fm(c + r) + "[. Les bouts sont exclus (cercle en pointillés, points creux).",
+        ko: function (p) { var d = Math.abs(p[0] - c); return Math.abs(d - r) <= EPS ? "d = " + r + " n’est pas < " + r + " : le bord n’est PAS dans la boule ouverte." : "d(" + fm(c) + ", x) = " + f2(d) + " n’est pas < " + r + "."; } };
+    },
+    function () { // boule fermée 1D : bord, deux solutions
+      var q = roll("fermee", function () { return { c: ri(-3, 3), r: pick([2, 3]) }; }), c = q.c, r = q.r;
+      return { id: "fermee", need: 2, dim: 1, R: 6, start: [c, 0], balls: [{ c: [c, 0], r: r, n: "2", open: false }], pts: [{ p: [c, 0], l: "a" }],
+        goal: "Boule FERMÉE de centre a = " + fm(c) + " et de rayon " + r + " : place x SUR LE BORD (d(a, x) = " + r + ") tout en restant dans la boule.",
+        snap: function (p) { return Math.abs(Math.abs(p[0] - c) - r) < 0.2 ? [c + r * Math.sign(p[0] - c), 0] : p; },
+        hud: function (p) { var d = Math.abs(p[0] - c); return ["d(a, x) = <b>" + f2(d) + "</b> ; d ≤ " + r + " ? <b>" + (d <= r + EPS ? "oui" : "non") + "</b>"]; },
+        ok: function (p) { return Math.abs(Math.abs(p[0] - c) - r) < EPS; },
+        why: "Boule fermée : d(a, x) ≤ " + r + ", donc [" + fm(c - r) + ", " + fm(c + r) + "]. Le bord compte : " + fm(c - r) + " et " + fm(c + r) + " sont dedans (trait continu, points pleins).",
+        ko: function (p) { return "d(a, x) = " + f2(Math.abs(p[0] - c)) + " : pas sur le bord (il faut exactement " + r + ")."; } };
+    },
+    function () { // plan, cercle de rayon 5 de centre a, points entiers
+      var q = roll("norme", function () { return { c: [ri(-1, 1), ri(-1, 1)] }; }), c = q.c;
+      return { id: "norme", need: 2, dim: 2, R: 6, start: [c[0] + 1, c[1] + 1], balls: [{ c: c, r: 5, n: "2", open: false }], pts: [{ p: c, l: "a" }],
+        goal: "Plan, norme ‖v‖ = √(v₁² + v₂²). Place x sur le bord de la boule fermée de centre a = " + pt(c) + " et de rayon 5, avec des coordonnées ENTIÈRES.",
+        snap: function (p) { var a = Math.round(p[0]), b = Math.round(p[1]); return Math.hypot(p[0] - a, p[1] - b) < 0.3 ? [a, b] : p; },
+        hud: function (p) { return ["x = " + fp(p, 2), "d(a, x) = √((" + fm(p[0] - c[0]) + ")² + (" + fm(p[1] - c[1]) + ")²) = <b>" + f2(dist(p, c, "2")) + "</b>"]; },
+        ok: function (p) { return Number.isInteger(p[0]) && Number.isInteger(p[1]) && Math.abs(dist(p, c, "2") - 5) < EPS; },
+        why: "Écarts possibles : (±3, ±4), (±4, ±3), (±5, 0), (0, ±5) à partir de a. 3² + 4² = 25 = 5² : le fameux 3-4-5. d(a, x) = ‖x − a‖.",
+        ko: function (p) { return Number.isInteger(p[0]) && Number.isInteger(p[1]) ? "d(a, x) = " + f2(dist(p, c, "2")) + ", pas 5." : "Les coordonnées ne sont pas entières."; } };
+    },
+    function () { // « presque au bord » d'une boule ouverte
+      var q = roll("presque", function () { return { c: [ri(-1, 1), ri(-1, 1)], r: pick([3, 4, 5]) }; }), c = q.c, r = q.r, lo = f2(r - 0.2);
+      return { id: "presque", dim: 2, R: 6, start: c.slice(), balls: [{ c: c, r: r, n: "2", open: true }], pts: [{ p: c, l: "a" }],
+        goal: "Boule OUVERTE B(a, " + r + ") avec a = " + pt(c) + ". Place x dedans, le plus près possible du bord : " + lo + " < d(a, x) < " + r + ".",
+        snap: function (p) { return p; },
+        hud: function (p) { var d = dist(p, c, "2"); return ["d(a, x) = <b>" + f2(d) + "</b> ; reste à gagner : <b>" + f2(r - d) + "</b>"]; },
+        ok: function (p) { var d = dist(p, c, "2"); return d > r - 0.2 && d < r - 1e-9; },
+        why: "Aussi près que tu veux, il existe toujours un point plus proche du bord et encore dedans : pas de « dernier point ». C’est ça, un ensemble ouvert.",
+        ko: function (p) { var d = dist(p, c, "2"); return d >= r - 1e-9 ? "d = " + f2(d) + " n’est pas < " + r + " : tu es sur ou hors du bord." : "d = " + f2(d) + " : encore trop loin, il faut > " + lo + "."; } };
+    },
+    function () { // carré (norme ∞) vs disque (norme 2)
+      var r = roll("forme", function () { return pick([1.5, 2, 2.5]); }), rs = f2(r);
+      return { id: "forme", dim: 2, R: 3, start: [0, 0], balls: [{ c: [0, 0], r: r, n: "i", open: true, l: "‖ ‖∞" }, { c: [0, 0], r: r, n: "2", open: true, dash: true, l: "‖ ‖₂" }], pts: [{ p: [0, 0], l: "O" }],
+        goal: "Deux normes, deux boules de rayon " + rs + " : le carré (max) et le disque (euclidienne). Place x dans le carré mais HORS du disque.",
+        snap: function (p) { return p; },
+        hud: function (p) { return ["d∞ = max(|x₁|, |x₂|) = <b>" + f2(dist(p, [0, 0], "i")) + "</b>", "d₂ = <b>" + f2(dist(p, [0, 0], "2")) + "</b> (et d₁ = " + f2(dist(p, [0, 0], "1")) + ")"]; },
+        ok: function (p) { return dist(p, [0, 0], "i") < r && dist(p, [0, 0], "2") >= r; },
+        why: "Les coins du carré, comme (" + f2(r * 0.9) + " ; " + f2(r * 0.9) + ") : d∞ = " + f2(r * 0.9) + " < " + rs + " mais d₂ ≈ " + f2(r * 0.9 * Math.SQRT2) + ". Les boules changent de forme avec la distance : disque pour ‖ ‖₂, carré pour ‖ ‖∞, losange pour ‖ ‖₁.",
+        ko: function (p) { var a = dist(p, [0, 0], "i"), b = dist(p, [0, 0], "2"); return a >= r ? "d∞ = " + f2(a) + " : tu es hors du carré." : "d₂ = " + f2(b) + " < " + rs + " : tu es aussi dans le disque."; } };
+    },
+    function () { // inégalité triangulaire : a et c aléatoires
+      var q = roll("triangle", function () { var a, c; do { a = [ri(-5, 5), ri(-5, 5)]; c = [ri(-5, 5), ri(-5, 5)]; } while (dist(a, c, "2") < 6); return { a: a, c: c }; }), a = q.a, c = q.c;
+      var v = [c[0] - a[0], c[1] - a[1]], vv = v[0] * v[0] + v[1] * v[1], L = Math.sqrt(vv);
+      var mid = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], st = [Math.max(-6, Math.min(6, Math.round(mid[0] - 3 * v[1] / L))), Math.max(-6, Math.min(6, Math.round(mid[1] + 3 * v[0] / L)))];
+      function near(p) { var t = Math.max(0, Math.min(1, ((p[0] - a[0]) * v[0] + (p[1] - a[1]) * v[1]) / vv)); return [a[0] + t * v[0], a[1] + t * v[1]]; }
+      function excess(p) { return dist(a, p, "2") + dist(p, c, "2") - dist(a, c, "2"); }
+      return { id: "triangle", dim: 2, R: 6, start: st, balls: [], pts: [{ p: a, l: "a" }, { p: c, l: "c" }], seg: true, sa: a, sc: c,
+        goal: "Inégalité triangulaire : d(a, c) ≤ d(a, x) + d(x, c). Place x pour avoir l’ÉGALITÉ.",
+        snap: function (p) { var n = near(p); return Math.hypot(p[0] - n[0], p[1] - n[1]) < 0.4 ? [Math.round(n[0] * 1000) / 1000, Math.round(n[1] * 1000) / 1000] : p; },
+        hud: function (p) { return ["d(a, c) = <b>" + f2(dist(a, c, "2")) + "</b>", "d(a, x) + d(x, c) = <b>" + f2(dist(a, p, "2") + dist(p, c, "2")) + "</b>"]; },
+        ok: function (p) { return Math.abs(excess(p)) < 1e-3; },
+        why: "Égalité ⇔ x est sur le segment [a, c] : faire un détour coûte plus cher que le chemin direct.",
+        ko: function (p) { return "La somme dépasse d(a, c) de " + f2(excess(p)) + " : x n’est pas sur le segment."; } };
+    },
+    function () { // sphère de rayon 3, coordonnées entières non nulles, condition de signe aléatoire
+      var q = roll("sphere", function () { return { i: ri(0, 2), s: pick([1, -1]) }; }), i = q.i, s = q.s, nm = ["x₁", "x₂", "x₃"][i], cond = nm + (s > 0 ? " > 0" : " < 0");
+      return { id: "sphere", need: 2, dim: 3, R: 4, start: [0, 0, 0], balls: [], pts: [{ p: [0, 0, 0], l: "O" }],
+        goal: "En 3D : place x sur la sphère d(O, x) = 3, avec les trois coordonnées entières NON nulles et " + cond + ". Le bouton change les axes que le doigt déplace.",
+        snap: function (p) { return p.map(function (v) { var r = Math.round(v); return Math.abs(v - r) < 0.15 ? r : v; }); },
+        hud: function (p) { var d = Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]); return ["x = (" + f2(p[0]) + " ; " + f2(p[1]) + " ; " + f2(p[2]) + ")", "d(O, x) = √(x₁² + x₂² + x₃²) = <b>" + f2(d) + "</b>"]; },
+        ok: function (p) { return p.every(function (v) { return Number.isInteger(v) && v !== 0; }) && p[0] * p[0] + p[1] * p[1] + p[2] * p[2] === 9 && s * p[i] > 0; },
+        why: "1² + 2² + 2² = 9 = 3² : les points (±1, ±2, ±2) et leurs permutations. Même idée que 3-4-5 dans le plan, avec une coordonnée de plus.",
+        ko: function (p) { if (!p.every(Number.isInteger)) return "Les coordonnées ne sont pas entières : cale-toi sur les repères."; if (p.indexOf(0) >= 0) return "Une coordonnée est nulle : x est dans un plan de coordonnées."; if (p[0] * p[0] + p[1] * p[1] + p[2] * p[2] !== 9) return "d(O, x) = √" + (p[0] * p[0] + p[1] * p[1] + p[2] * p[2]) + ", pas 3."; return "Il faut " + cond + "."; } };
+    }
   ];
+  var LV = BUILD.map(function (f) { return f(); });
 
   var cv = $("cv"), ctx = cv.getContext("2d");
   var found = [], mode3 = 0, cur = 0, P = [0, 0], solved = false, W = 0, H = 0, S = 1, OX = 0, OY = 0, rings = [];
@@ -205,8 +240,8 @@
       }
       ctx.setLineDash([]); ctx.lineWidth = 1;
     });
-    if (L.seg) { ctx.strokeStyle = "#1c4a33"; ctx.setLineDash([3, 5]); line(X(-4), Y(-2), X(4), Y(2)); ctx.setLineDash([]);
-      ctx.strokeStyle = "#3a8f62"; line(X(-4), Y(-2), X(P[0]), Y(P[1])); line(X(P[0]), Y(P[1]), X(4), Y(2)); }
+    if (L.seg) { var sa = L.sa, sc = L.sc; ctx.strokeStyle = "#1c4a33"; ctx.setLineDash([3, 5]); line(X(sa[0]), Y(sa[1]), X(sc[0]), Y(sc[1])); ctx.setLineDash([]);
+      ctx.strokeStyle = "#3a8f62"; line(X(sa[0]), Y(sa[1]), X(P[0]), Y(P[1])); line(X(P[0]), Y(P[1]), X(sc[0]), Y(sc[1])); }
     // points fixes
     L.pts.forEach(function (q) {
       ctx.fillStyle = "#5ef0a0"; ctx.beginPath(); ctx.arc(X(sx(q.p)), Y(sy(q.p)), 3, 0, 7); ctx.fill();
@@ -309,7 +344,7 @@
   $("lvls").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) load(+b.getAttribute("data-i")); });
 
   function load(i) {
-    cur = i; solved = false; var L = LV[i];
+    cur = i; solved = false; LV[i] = BUILD[i](); var L = LV[i];
     $("goal").textContent = L.goal; msg("");
     $("go").hidden = false; $("next").hidden = true;
     found = []; mode3 = 0; var mb = $("mode"); mb.hidden = L.dim !== 3; mb.textContent = "Sol (x₁, x₂)";
