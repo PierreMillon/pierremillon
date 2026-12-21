@@ -33,6 +33,15 @@ toucher** — voir `REGLES-JEUX.md` (« Chaque toucher donne TOUJOURS… »).
 Vérifier ce point avant de livrer, comme le reste de la charte, et le
 corriger d'office sur les pages existantes qui l'oublient.
 
+## Où vit une page : dépôt ou artefact (décidé le 22/12/2026)
+
+- **Jeux et petits exercices** : dans le dépôt (mise en ligne directe, sans
+  validation), avec un bouton « Copier mes résultats » dans le menu pour que
+  Pierre puisse me les coller dans le chat (pas de serveur, résultats en local).
+- **Quiz dont Claude doit lire les résultats** (chronos, diagnostics, tout ce
+  qui est important pour le suivi) : artefacts, dont la base est lisible par
+  Claude, même si chaque modification demande une validation.
+
 ## Tout nouveau jeu ou page d'essai
 
 **Toujours lire `REGLES-JEUX.md` avant de créer un nouveau projet de jeu
