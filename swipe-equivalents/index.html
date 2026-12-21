@@ -103,6 +103,7 @@ sub,sup{font-size:.68em;line-height:0}
 
 /* ================= Historique (charte : une ligne par version) ================= */
 var VERSIONS = [
+  { v: 'v2', t: "Les symboles de l'illustration (ex. « o ≠ ∼ ») s'adaptent à la largeur de la carte au lieu de déborder ; l'aide « → vrai · ← faux · ↑ info » (clavier) n'apparaît plus sur téléphone." },
   { v: 'v1', t: "Première version : 30 cartes vrai / faux tirées du CC2 d'Analyse du 17/12 (équivalents, petits o, définition quantifiée, suites extraites, suite récurrente). Glisser à droite = vrai, à gauche = faux, vers le haut = info cachée puis question avancée (+25). Faux = 0 point, la carte revient bientôt." }
 ];
 
@@ -131,7 +132,7 @@ var ILL = {
   extr: function(){ var s=axes(); for(var i=0;i<14;i++){ var y=26+10*Math.sin(i*1.7); s+='<circle cx="'+(10+i*6.2)+'" cy="'+y.toFixed(1)+'" r="1.4" fill="'+(i%2?D:G)+'"/>'; if(i%2===0) s+='<circle cx="'+(10+i*6.2)+'" cy="'+y.toFixed(1)+'" r="3.4" stroke="'+G+'"/>'; } return svg(s); },
   none: function(){ return ''; }
 };
-function sym(t){ return '<svg viewBox="0 0 100 56"><text x="50" y="40" text-anchor="middle" font-size="40" fill="none" stroke="'+G+'" stroke-width=".8" font-family="ui-monospace,Menlo,monospace">'+t+'</text></svg>'; }
+function sym(t){ var n=Math.max(1,Array.from(t).length), fs=Math.min(40,Math.floor(86/(0.62*n))); return '<svg viewBox="0 0 100 56"><text x="50" y="'+(28+fs*0.35).toFixed(1)+'" text-anchor="middle" font-size="'+fs+'" fill="none" stroke="'+G+'" stroke-width=".8" font-family="ui-monospace,Menlo,monospace">'+t+'</text></svg>'; }
 function ill(k){ if(typeof k==='string' && k.indexOf('sym:')===0) return sym(k.slice(4)); return (ILL[k]||ILL.none)(); }
 
 /* ================= Les cartes =================
@@ -304,7 +305,7 @@ function show(c){
   bindDrag(el);
   var db=$('deepbtn'); if(db) db.addEventListener('click',function(){ openDeep(); });
   $('binfo').style.visibility=canInfo?'visible':'hidden';
-  var n=save.log.length; $('tuto').textContent=n<8?'→ vrai · ← faux · ↑ info':'';
+  var n=save.log.length; $('tuto').textContent=(n<8&&!('ontouchstart' in window)&&!(navigator.maxTouchPoints>0))?'→ vrai · ← faux · ↑ info':'';
   drawScore();
 }
 function setInfo(open){
