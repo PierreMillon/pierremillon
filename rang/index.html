@@ -58,7 +58,7 @@
     .story { font-size: 0.78rem; line-height: 1.4; padding: 0.5rem 0.6rem; border: 1px solid var(--hairline); background: var(--bg-soft); min-height: 5.6rem; }
     .story b { color: var(--accent); font-weight: 500; }
     .story .lvl { display: block; font-size: 0.66rem; letter-spacing: 0.14em; color: var(--ink-soft); margin-bottom: 0.2rem; }
-    .fline { text-align: center; font-size: 0.8rem; padding: 0.4rem 0 0.1rem; color: var(--accent); }
+    .fline { flex: none; text-align: center; font-size: 0.74rem; line-height: 1.35; padding: 0.3rem 0 0.1rem; color: var(--accent); white-space: normal; overflow-wrap: anywhere; }
 
     .stage { flex: 1; min-height: 150px; display: flex; align-items: stretch; justify-content: center; gap: 0.2rem; padding: 0.2rem 0; }
     .panel { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; border: 1px solid var(--hairline); position: relative; }
@@ -68,7 +68,7 @@
     .panel.crush { border-color: var(--accent); box-shadow: 0 0 14px rgba(61, 224, 138, 0.45) inset; }
     .tag { position: absolute; bottom: 0.3rem; left: 0; right: 0; text-align: center; font-size: 0.7rem; letter-spacing: 0.2em; color: var(--accent); opacity: 0; transition: opacity 0.15s; }
     .panel.crush .tag { opacity: 1; }
-    .mid { width: 5.6rem; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--ink-soft); gap: 0.4rem; }
+    .mid { width: 6rem; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--ink-soft); gap: 0.4rem; }
     .matcap { font-size: 0.62rem; line-height: 1.35; text-align: center; color: var(--ink-soft); }
     .seatslab b { color: var(--accent); font-weight: 500; }
     .matcap b { color: var(--accent); font-weight: 500; }
@@ -108,7 +108,7 @@
     .stp .lab { min-width: 1.6rem; color: var(--ink-soft); }
     .stp button { width: 2.1rem; height: 2.1rem; font-size: 1.1rem; }
     .stp b { min-width: 1.6rem; text-align: center; color: var(--accent); font-weight: 500; font-size: 1rem; }
-    .mat { padding: 0.3rem 0.6rem; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); font-size: 1rem; line-height: 1.5; color: var(--accent); }
+    .ctrls .mat, .xrow .mat { padding: 0.3rem 0.6rem; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); font-size: 1rem; line-height: 1.5; color: var(--accent); }
     .calc { text-align: center; line-height: 1.4; }
     .calc b { color: var(--accent); font-weight: 500; }
     .cgrid { display: grid; grid-template-columns: repeat(2, 5.5rem); gap: 0.25rem 0.5rem; justify-items: center; align-items: center; }
@@ -343,6 +343,8 @@
   };
 
   var VERSIONS = [
+    { v: "v3", fr: "Correction du débordement au niveau 6 : formule qui passe à la ligne, légende de la matrice plus courte.",
+      en: "Fixed the overflow on level 6: the formula now wraps, the matrix caption is shorter." },
     { v: "v2", fr: "Chapitre 2 refait en 4 étapes guidées : un vecteur (flèche), les colonnes d'une matrice, appliquer f, puis « Peut-on ? » devient un quiz (deux formes, on répond oui ou non, sans rien barrer). Plus de débordement sur iPhone. Bouton « Copier mes résultats » dans le menu.",
       en: "Chapter 2 rebuilt in 4 guided steps: a vector (arrow), the columns of a matrix, applying f, then \"Can we?\" becomes a quiz (two shapes, answer yes or no, nothing struck through). No more overflow on iPhone. \"Copy my results\" button in the menu." },
     { v: "v1", fr: "Première version : chapitre 1 (l'histoire du théorème du rang, 6 niveaux : trouver ce que la machine écrase, puis dim E = dim ker f + rg f) et chapitre 2 (matrices : lire une matrice colonne par colonne, et savoir si on a le droit d'additionner ou de multiplier).",
@@ -541,8 +543,8 @@
     A.forEach(function (row) { row.forEach(function (c) { var d = document.createElement("span"); d.textContent = fmt(c); mat.appendChild(d); }); });
     var r1 = A[0].map(function (c, k) { return fmt(c) + "·" + INAMES[k]; }).join(" + ");
     $("matcap").innerHTML = lang === "fr"
-      ? "matrice " + m + "×" + n + " :<br><b>" + n + " colonnes</b> = " + n + " entrées<br><b>" + m + " lignes</b> = " + m + " sorties<br>1ʳᵉ ligne : a = " + r1
-      : m + "×" + n + " matrix:<br><b>" + n + " columns</b> = " + n + " inputs<br><b>" + m + " rows</b> = " + m + " outputs<br>row 1: a = " + r1;
+      ? "matrice " + m + "×" + n + "<br><b>" + n + " colonnes</b><br>= " + n + " entrées<br><b>" + m + " lignes</b><br>= " + m + " sorties"
+      : m + "×" + n + " matrix<br><b>" + n + " columns</b><br>= " + n + " inputs<br><b>" + m + " rows</b><br>= " + m + " outputs";
     inBars = Bars($("inHost"), n, INAMES.slice(0, n), 27, 3, true, onRelease);
     outBars = Bars($("outHost"), m, ONAMES.slice(0, m), 9, 9, false);
     $("inHost").onchange = refreshOut;
