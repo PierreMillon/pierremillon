@@ -95,12 +95,13 @@
     .steps button { flex: 1; min-width: 0; padding: 0.4rem 0; font-size: 0.8rem; color: var(--ink-soft); }
     .steps button.on { color: var(--accent); border-color: var(--ink); background: var(--accent-soft); }
     .steps button.ok::after { content: " ✓"; font-size: 0.65rem; }
-    .c2 { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.78rem; overflow: hidden; }
+    .c2 { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.78rem; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .c2 > * { flex: none; }
     .c2 * { min-width: 0; }
     .ctitle { color: var(--accent); letter-spacing: 0.08em; font-size: 0.8rem; }
     .cinstr { line-height: 1.4; }
     .cinstr b { color: var(--accent); font-weight: 500; }
-    canvas#plane { width: 240px; height: 240px; align-self: center; border: 1px solid var(--hairline); flex: none; }
+    canvas#plane { width: min(240px, 29vh); height: min(240px, 29vh); align-self: center; border: 1px solid var(--hairline); flex: none; }
     .ctrls { display: flex; flex-direction: column; gap: 0.4rem; align-items: center; }
     .xrow { display: flex; align-items: center; gap: 1rem; }
     .vcol { display: inline-grid; gap: 0.2rem; padding: 0.15rem 0.5rem; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); text-align: center; font-size: 1.05rem; color: var(--accent); }
@@ -343,6 +344,8 @@
   };
 
   var VERSIONS = [
+    { v: "v4", fr: "Chapitre 2 : le dessin s'adapte à la hauteur de l'écran, plus rien ne déborde en bas (la zone défile en secours).",
+      en: "Chapter 2: the drawing fits the screen height, nothing overflows at the bottom (the area scrolls as a fallback)." },
     { v: "v3", fr: "Correction du débordement au niveau 6 : formule qui passe à la ligne, légende de la matrice plus courte.",
       en: "Fixed the overflow on level 6: the formula now wraps, the matrix caption is shorter." },
     { v: "v2", fr: "Chapitre 2 refait en 4 étapes guidées : un vecteur (flèche), les colonnes d'une matrice, appliquer f, puis « Peut-on ? » devient un quiz (deux formes, on répond oui ou non, sans rien barrer). Plus de débordement sur iPhone. Bouton « Copier mes résultats » dans le menu.",
@@ -925,7 +928,7 @@
 
   // ---------- Écran figé ----------
   document.addEventListener("touchmove", function (e) {
-    if (e.target.closest && e.target.closest(".hist-list")) return;
+    if (e.target.closest && e.target.closest(".hist-list, .c2")) return;
     e.preventDefault();
   }, { passive: false });
   ["gesturestart", "gesturechange", "gestureend"].forEach(function (ty) {
