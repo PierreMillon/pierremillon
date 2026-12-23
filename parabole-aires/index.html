@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1, viewport-fit=cover">
+  <title>Parabole &amp; Aires</title>
+  <meta name="theme-color" content="#05100a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Parabole et Aires">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Oscilloscope / vieux moniteur : fond quasi noir, tracé fin vert
+       phosphore, pas de forme pleine — les aires sont hachurées. */
+    :root { --bg: #05100a; --ink: #3be08a; --ink-soft: #2a8f5c; --hairline: #123322; --accent: #6dffb0; --accent-soft: rgba(61,224,138,.16); --bad: #ff9d8a; }
+    * { box-sizing: border-box; touch-action: manipulation; }
+    html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+    body { position: fixed; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; background: var(--bg); color: var(--ink);
+      font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; -webkit-font-smoothing: antialiased;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+    body > .col { width: min(100%, 520px); padding-left: 14px; padding-right: 14px; }
+    button { font-family: inherit; color: inherit; cursor: pointer; }
+    header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-top: .5rem; }
+    header h1 { margin: 0; font-weight: 400; font-size: .95rem; letter-spacing: .18em; text-transform: uppercase; }
+    header .back, header .menu-icon { background: none; border: none; color: var(--ink-soft); font-size: 1.35rem; padding: .2rem .4rem; text-decoration: none; }
+    header .back { justify-self: start; padding-left: 0; }
+    header .menu-icon { justify-self: end; padding-right: 0; }
+    .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: .55rem; }
+    .chip { background: none; border: 1px solid var(--hairline); color: var(--ink-soft); padding: .45rem 0 .4rem; font-size: 1rem; line-height: 1.1; }
+    .chip small { display: block; font-size: .56rem; letter-spacing: .06em; margin-top: .15rem; }
+    .chip.on { border-color: var(--ink); color: var(--accent); box-shadow: 0 0 10px rgba(61,224,138,.28) inset; }
+    .gwrap { flex: 1; min-height: 90px; margin-top: .4rem; border: 1px solid var(--hairline); position: relative; overflow: hidden; touch-action: none; }
+    .gwrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .expl { flex: none; height: 7.6rem; overflow: hidden; margin-top: .4rem; font-size: .78rem; line-height: 1.45; color: var(--ink-soft); text-align: center; }
+    .expl b { color: var(--accent); font-weight: 500; }
+    .expl .mn { display: block; margin-top: .3rem; color: var(--accent); font-size: .9rem; }
+    .ctl { display: flex; align-items: center; gap: 12px; margin: .3rem 0 .8rem; }
+    .play { flex: none; width: 3.4rem; height: 3rem; background: none; border: 1px solid var(--ink-soft); font-size: 1.1rem; }
+    .play:active { background: var(--accent-soft); }
+    input[type=range] { flex: 1; -webkit-appearance: none; appearance: none; height: 3rem; background: none; margin: 0; touch-action: none; }
+    input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--ink-soft); }
+    input[type=range]::-moz-range-track { height: 1px; background: var(--ink-soft); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -11px; border: 1px solid var(--accent); border-radius: 50%; background: var(--bg); box-shadow: 0 0 8px rgba(109,255,176,.5); }
+    input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 1px solid var(--accent); border-radius: 50%; background: var(--bg); }
+    .overlay { position: fixed; inset: 0; z-index: 10; background: rgba(5,16,10,.97); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem; padding: 1.5rem; text-align: center; }
+    .overlay[hidden] { display: none; }
+    .overlay .big { font-size: 1.5rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+    .overlay p { margin: 0; color: var(--ink-soft); font-size: .9rem; line-height: 1.5; }
+    .btn { background: none; border: 1px solid var(--ink); color: var(--ink); padding: .65rem 1.4rem; font-size: .9rem; letter-spacing: .14em; text-transform: uppercase; }
+    .btn:active { background: var(--accent-soft); }
+    .menu-list { width: 100%; max-width: 22rem; }
+    .menu-item { display: block; width: 100%; background: none; border: none; border-top: 1px solid var(--hairline); color: var(--ink); padding: .9rem 0; font-size: .9rem; letter-spacing: .1em; text-align: center; }
+    .menu-item:last-child { border-bottom: 1px solid var(--hairline); }
+    .menu-item:active { background: var(--accent-soft); }
+    .overlay .version { margin-top: -.6rem; font-size: .75rem; letter-spacing: .18em; color: var(--accent); background: none; border: none; padding: .3rem .6rem; text-decoration: underline; text-underline-offset: .3em; }
+    .hist-list { width: 100%; max-width: 22rem; margin: 0; padding: 0; list-style: none; text-align: left; max-height: 55vh; overflow-y: auto; touch-action: pan-y; }
+    .hist-list li { padding: .7rem 0; border-top: 1px solid var(--hairline); font-size: .82rem; line-height: 1.5; color: var(--ink-soft); }
+    .hist-list li:last-child { border-bottom: 1px solid var(--hairline); }
+    .hist-list b { display: block; font-style: italic; color: var(--accent); margin-bottom: .1rem; }
+    svg text { font-family: inherit; fill: var(--ink-soft); }
+    svg text.hi { fill: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="col">
+    <a class="back" href="../" aria-label="Portfolio">←</a>
+    <h1>Parabole &amp; Aires</h1>
+    <button class="menu-icon" id="menuBtn" aria-label="Menu">☰</button>
+  </header>
+  <div class="chips col" id="chips"></div>
+  <div class="gwrap col" id="topW"><svg id="top"></svg></div>
+  <div class="gwrap col" id="botW"><svg id="bot"></svg></div>
+  <div class="expl col" id="expl"></div>
+  <div class="ctl col"><button class="play" id="play" aria-label="Lecture">❚❚</button><input type="range" id="sl" min="0" max="1" step="0.005" aria-label="Abscisse x"></div>
+
+  <div class="overlay" id="menuOverlay" hidden>
+    <div class="big">Menu</div>
+    <button class="version" id="mVersion"></button>
+    <div class="menu-list"><button class="menu-item" id="mSound"></button><button class="menu-item" id="mHist">Historique</button></div>
+    <button class="btn" id="menuClose">Fermer</button>
+  </div>
+  <div class="overlay" id="histOverlay" hidden>
+    <div class="big">Historique</div>
+    <p>Pour garder la page sur l'écran d'accueil : Partager, puis « Sur l'écran d'accueil ».</p>
+    <ul class="hist-list" id="histList"></ul>
+    <button class="btn" id="histClose">Fermer</button>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    var $ = function (id) { return document.getElementById(id); };
+    var fmt = function (n) { return (Math.round(n * 10) / 10).toFixed(1).replace(".", ","); };
+    var NS = "http://www.w3.org/2000/svg";
+    var P = 4; // le « paramètre » : côté fixe du rectangle
+
+    // y² = 4x + s·x·(x/2) : s = 0 parabole, −1 ellipse, +1 hyperbole
+    var MODES = {
+      par: { s: 0, xmax: 6, lo: 0.3, xr: [-0.6, 6.6], yr: [-0.4, 5.4], ymax: 4.9, tab: "Parabole", sub: "à côté",
+        txt: "<b>παραβολή</b>, <i>parabolê</i> : « mis à côté ». Le rectangle de côtés <b>4</b> et <b>x</b> a exactement la même aire que le carré de côté <b>y</b>.",
+        mn: "Para : pile à côté, égalité." },
+      ell: { s: -1, xmax: 8, lo: 0.3, xr: [-0.6, 8.6], yr: [-0.4, 3.4], ymax: 2.9, tab: "Ellipse", sub: "il manque",
+        txt: "<b>ἔλλειψις</b>, <i>élleipsis</i> : « manque ». Le rectangle 4 × x est <b>trop grand</b> : il faut lui retirer un petit rectangle (largeur x, hauteur la moitié de x) pour retrouver le carré.",
+        mn: "Ellipse : il en manque." },
+      hyp: { s: 1, xmax: 4, lo: 0.3, xr: [-0.6, 4.6], yr: [-0.4, 5.4], ymax: 4.9, tab: "Hyperbole", sub: "ça déborde",
+        txt: "<b>ὑπερβολή</b>, <i>hyperbolê</i> : « jeté au-delà ». Le rectangle 4 × x est <b>trop petit</b> : il faut lui ajouter un petit rectangle (largeur x, hauteur la moitié de x) pour égaler le carré.",
+        mn: "Hyperbole : ça déborde." }
+    };
+    var order = ["par", "ell", "hyp"];
+    var S = { mode: "par", x: 2, playing: true, sound: true };
+    try { var sv = JSON.parse(localStorage.getItem("parabole_save") || "{}"); if (sv.mode && MODES[sv.mode]) S.mode = sv.mode; if (sv.sound === false) S.sound = false; } catch (e) {}
+    function persist() { try { localStorage.setItem("parabole_save", JSON.stringify({ mode: S.mode, sound: S.sound })); } catch (e) {} }
+    var y2 = function (m, x) { return P * x + m.s * x * x / 2; };
+
+    // ---------- Son ----------
+    var ac = null;
+    function tone(f, t0, dur, vol) {
+      if (!S.sound || !ac) return;
+      try { var o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(vol || .04, ac.currentTime + t0); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t0 + dur);
+        o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + dur + .02); } catch (e) {}
+    }
+    function unlock() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === "suspended") ac.resume(); }
+    document.addEventListener("pointerdown", unlock, { passive: true });
+
+    // ---------- Dessin ----------
+    var line = function (x1, y1, x2, y2, c, w, dash) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + c + '" stroke-width="' + (w || 1) + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' stroke-linecap="round"/>'; };
+    var rectO = function (x, y, w, h, c, wd, dash) { return '<rect x="' + x + '" y="' + y + '" width="' + Math.max(w, 0) + '" height="' + Math.max(h, 0) + '" fill="none" stroke="' + c + '" stroke-width="' + (wd || 1.4) + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>'; };
+    var T = function (x, y, s, cls, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="10.5" text-anchor="' + (anchor || "start") + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + s + '</text>'; };
+    function hatch(x, y, w, h, dir, c, sp) {
+      var s = "", k;
+      if (w <= 0 || h <= 0) return s;
+      if (dir === "v") { for (k = sp / 2; k < w; k += sp) s += line(x + k, y, x + k, y + h, c, .8); }
+      else { for (k = sp / 2; k < h; k += sp) s += line(x, y + k, x + w, y + k, c, .8); }
+      return s;
+    }
+    function heightFor(wrap) { var w = wrap.clientWidth, h = wrap.clientHeight; return w > 0 ? Math.max(80, Math.round(360 * h / w)) : 200; }
+    var geo = { top: null };
+
+    function drawTop() {
+      var m = MODES[S.mode], H = heightFor($("topW")), W = 360;
+      var bx = 10, by = 22, bw = W - 20, bh = H - 30;
+      var xs = m.xr[1] - m.xr[0], ys = m.yr[1] - m.yr[0];
+      var u = Math.min(bw / xs, bh / ys);
+      var ox = bx + (bw - xs * u) / 2 - m.xr[0] * u, oy = by + bh - (0 - m.yr[0]) * u;
+      geo.top = { ox: ox, u: u };
+      var X = function (v) { return ox + v * u; }, Y = function (v) { return oy - v * u; };
+      var y = Math.sqrt(y2(m, S.x)), s = "";
+      s += line(X(m.xr[0]), Y(0), X(m.xr[1]), Y(0), "#123322", 1);               // axe
+      s += line(X(0), Y(0), X(0), Y(m.yr[1] - 0.2), "#123322", 1);               // tangente au sommet
+      var pts = "", k, n = 90;
+      for (k = 0; k <= n; k++) { var xx = m.xmax * (k / n) * (k / n); pts += X(xx).toFixed(1) + "," + Y(Math.sqrt(Math.max(0, y2(m, xx)))).toFixed(1) + " "; }
+      s += '<polyline points="' + pts + '" fill="none" stroke="#3be08a" stroke-width="1.8" stroke-linejoin="round"/>';
+      s += line(X(S.x), Y(0), X(S.x), Y(y), "#6dffb0", 1.6);                      // ordonnée y
+      s += line(X(0), Y(0) + 5, X(S.x), Y(0) + 5, "#3be08a", 1.6);                // abscisse x
+      s += '<circle cx="' + X(S.x) + '" cy="' + Y(y) + '" r="4.2" fill="#6dffb0"/>';
+      s += T(X(S.x) + 6, (Y(0) + Y(y)) / 2 + 4, "y", "hi");
+      s += T(X(S.x / 2), Y(0) + 17, "x", "hi", "middle");
+      s += T(X(0) + 4, 13, "sommet", "", "start");
+      s += T(W - 10, 13, "touche ou glisse : x", "", "end");
+      $("top").setAttribute("viewBox", "0 0 " + W + " " + H);
+      $("top").innerHTML = s;
+    }
+
+    function drawBot() {
+      var m = MODES[S.mode], H = heightFor($("botW")), W = 360;
+      var bx = 10, bw = W - 20, lab = 16, top = 8, bh = H - lab - top - 6;
+      var gap = 0.7, extra = m.s > 0 ? m.xmax + 0.4 : 0;
+      var totW = m.ymax + gap + m.xmax + extra, totH = Math.max(P, m.ymax);
+      var u = Math.min(bw / totW, bh / totH);
+      var x0 = bx + (bw - totW * u) / 2, base = top + bh;
+      var y2v = y2(m, S.x), y = Math.sqrt(y2v), x = S.x;
+      var sp = 4.2, s = "";
+      // carré de côté y
+      s += hatch(x0, base - y * u, y * u, y * u, "v", "#2a8f5c", sp);
+      s += rectO(x0, base - y * u, y * u, y * u, "#6dffb0", 1.6);
+      s += T(x0 + y * u / 2, base - y * u - 4, "y", "hi", "middle");
+      // rectangle 4 × x
+      var rx = x0 + (m.ymax + gap) * u, rw = x * u, rh = P * u;
+      if (m.s < 0) {
+        var miss = Math.min(x / 2, P) * u;
+        s += hatch(rx, base - rh + miss, rw, rh - miss, "h", "#2a8f5c", sp);
+        s += rectO(rx, base - rh + miss, rw, rh - miss, "#6dffb0", 1.6);
+        s += rectO(rx, base - rh, rw, miss, "#3be08a", 1.2, "3 3");
+        s += T(rx + rw / 2, base - rh - 4, "manque", "", "middle");
+      } else {
+        s += hatch(rx, base - rh, rw, rh, "h", "#2a8f5c", sp);
+        s += rectO(rx, base - rh, rw, rh, "#6dffb0", 1.6);
+        if (m.s > 0) {
+          var ex = x * u, eh = x / 2 * u, ex0 = rx + rw + .4 * u;
+          s += hatch(ex0, base - eh, ex, eh, "v", "#3be08a", sp * 1.6);
+          s += rectO(ex0, base - eh, ex, eh, "#3be08a", 1.2, "3 3");
+          s += T(ex0 + ex / 2, base - eh - 4, "en plus", "", "middle");
+        }
+        s += T(rx + rw / 2, base - rh - 4, "x", "hi", "middle");
+      }
+      s += T(rx - 3, base - rh / 2 + 4, "4", "hi", "end");
+      s += line(rx - 1, base - rh, rx - 1, base, "#3be08a", 1);
+      // étiquettes de calcul
+      var lt = "carré  y × y = " + fmt(y2v);
+      var rt = m.s === 0 ? "rectangle  4 × x = " + fmt(P * x) : m.s < 0 ? "rect. " + fmt(P * x) + " − " + fmt(x * x / 2) + " = " + fmt(y2v) : "rect. " + fmt(P * x) + " + " + fmt(x * x / 2) + " = " + fmt(y2v);
+      s += T(bx, H - 5, lt, "hi", "start");
+      s += T(W - 10, H - 5, rt, "hi", "end");
+      $("bot").setAttribute("viewBox", "0 0 " + W + " " + H);
+      $("bot").innerHTML = s;
+    }
+
+    function draw() { drawTop(); drawBot(); }
+    function setX(x) {
+      var m = MODES[S.mode], nx = Math.max(m.lo, Math.min(m.xmax - (m.s < 0 ? .2 : 0), x));
+      if (Math.floor(nx * 2) !== Math.floor(S.x * 2)) tone(420 + nx * 40, 0, .05, .02);
+      S.x = nx; $("sl").value = (nx - m.lo) / (m.xmax - (m.s < 0 ? .2 : 0) - m.lo); draw();
+    }
+    function setMode(k, silent) {
+      S.mode = k; persist();
+      var m = MODES[k], i;
+      var ch = ""; for (i = 0; i < order.length; i++) { var mm = MODES[order[i]]; ch += '<button class="chip' + (order[i] === k ? " on" : "") + '" data-m="' + order[i] + '">' + mm.tab + "<small>" + mm.sub + "</small></button>"; }
+      $("chips").innerHTML = ch;
+      $("expl").innerHTML = m.txt + '<span class="mn">' + m.mn + "</span>";
+      S.x = (m.lo + m.xmax) / (m.s < 0 ? 3 : 2.4);
+      setX(S.x);
+      if (!silent) { tone(520, 0, .08); tone(780, .07, .1); }
+    }
+    $("chips").addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) { S.playing = false; syncPlay(); setMode(c.getAttribute("data-m")); } });
+
+    // ---------- Glisser ----------
+    $("sl").addEventListener("input", function () {
+      var m = MODES[S.mode], hi = m.xmax - (m.s < 0 ? .2 : 0);
+      S.playing = false; syncPlay(); setX(m.lo + parseFloat($("sl").value) * (hi - m.lo));
+    });
+    var dragging = false;
+    function fromPointer(e) {
+      var r = $("topW").getBoundingClientRect(), W = 360, px = (e.clientX - r.left) / r.width * W;
+      if (geo.top) { S.playing = false; syncPlay(); setX((px - geo.top.ox) / geo.top.u); }
+    }
+    $("topW").addEventListener("pointerdown", function (e) { dragging = true; try { $("topW").setPointerCapture(e.pointerId); } catch (x) {} fromPointer(e); });
+    $("topW").addEventListener("pointermove", function (e) { if (dragging) fromPointer(e); });
+    ["pointerup", "pointercancel"].forEach(function (ty) { $("topW").addEventListener(ty, function () { dragging = false; }); });
+
+    // ---------- Lecture automatique ----------
+    function syncPlay() { $("play").textContent = S.playing ? "❚❚" : "▶"; }
+    $("play").addEventListener("click", function () { S.playing = !S.playing; syncPlay(); tone(600, 0, .06); });
+    var t0 = performance.now();
+    function loop(now) {
+      if (S.playing && !document.hidden) {
+        var m = MODES[S.mode], hi = m.xmax - (m.s < 0 ? .2 : 0), ph = 0.5 - 0.5 * Math.cos((now - t0) / 3200);
+        S.x = m.lo + (hi - m.lo) * ph; $("sl").value = ph; draw();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // ---------- Menu, historique ----------
+    var VERSIONS = [
+      { v: "v1", text: "Première version : l'origine des noms parabole, ellipse, hyperbole (application des aires, Apollonius). Glisse le point sur la courbe : le carré de côté y et le rectangle de côtés 4 et x gardent la même aire (parabole), il manque un petit rectangle (ellipse) ou il en déborde un (hyperbole). Lecture automatique, curseur, son." }
+    ];
+    $("mVersion").textContent = "Version " + VERSIONS[0].v;
+    function soundLabel() { $("mSound").textContent = "Son : " + (S.sound ? "oui" : "non"); }
+    soundLabel();
+    $("menuBtn").addEventListener("click", function () { $("menuOverlay").hidden = false; });
+    $("menuClose").addEventListener("click", function () { $("menuOverlay").hidden = true; });
+    $("mSound").addEventListener("click", function () { S.sound = !S.sound; persist(); soundLabel(); });
+    var openHist = function () { $("histList").innerHTML = VERSIONS.map(function (x) { return "<li><b>" + x.v + "</b>" + x.text + "</li>"; }).join(""); $("histOverlay").hidden = false; };
+    $("mHist").addEventListener("click", openHist); $("mVersion").addEventListener("click", openHist);
+    $("histClose").addEventListener("click", function () { $("histOverlay").hidden = true; });
+
+    // ---------- Écran figé ----------
+    document.addEventListener("touchmove", function (e) { if (e.target.closest && e.target.closest(".hist-list")) return; e.preventDefault(); }, { passive: false });
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (ty) { document.addEventListener(ty, function (e) { e.preventDefault(); }, { passive: false }); });
+    document.addEventListener("dblclick", function (e) { e.preventDefault(); }, { passive: false });
+    window.addEventListener("resize", draw);
+
+    window.__pb = { S: S, MODES: MODES, setMode: setMode, setX: setX };
+    setMode(S.mode, true); syncPlay(); requestAnimationFrame(loop);
+    if ("serviceWorker" in navigator && location.protocol === "https:") { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+  })();
+  </script>
+
+  <script>
+    // Mise à jour automatique (même principe que la page d'accueil du
+    // portfolio). L'état est dans localStorage et survit au rechargement.
+    // Le paramètre anti-cache est nécessaire : `cache: 'no-store'` ne
+    // contourne pas le CDN devant GitHub Pages.
+    (function () {
+      var PAGE = "parabole-aires";
+      var lastCheck = 0;
+      async function checkForUpdate() {
+        var now0 = Date.now();
+        if (now0 - lastCheck < 1500) return;
+        lastCheck = now0;
+        try {
+          var url = (location.pathname || "index.html") + "?_cb=" + now0;
+          var res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) return;
+          var tag = res.headers.get("etag") || res.headers.get("last-modified");
+          if (!tag) return;
+          var key = "pm_pageVersion_" + PAGE;
+          var stored = localStorage.getItem(key);
+          if (stored === null) { localStorage.setItem(key, tag); return; }
+          if (tag !== stored) {
+            var now = Date.now();
+            var guard = "pm_lastUpdateReload_" + PAGE;
+            var lastReload = 0;
+            try { lastReload = Number(sessionStorage.getItem(guard)) || 0; } catch (e) {}
+            if (now - lastReload < 10000) return;
+            try { localStorage.setItem(key, tag); sessionStorage.setItem(guard, String(now)); } catch (e) {}
+            location.replace(location.pathname + "?_r=" + now);
+          }
+        } catch (e) {}
+      }
+      checkForUpdate();
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) checkForUpdate(); });
+      document.addEventListener("pointerdown", checkForUpdate, { passive: true });
+    })();
+  </script>
+</body>
+</html>
