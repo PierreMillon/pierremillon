@@ -1,0 +1,16 @@
+{
+  "name": "Parabole & Aires",
+  "short_name": "Parabole & Aires",
+  "description": "L origine des noms parabole, ellipse, hyperbole : un carré égal à un rectangle, avec un manque ou un excès.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05100a",
+  "theme_color": "#05100a",
+  "icons": [
+    { "src": "../apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "../favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
